@@ -44,10 +44,12 @@ const proc = spawn(chromeBin, [
 const PROFILES = [
   { id: 'se_port', w: 375, h: 667, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'and_360x640', w: 360, h: 640, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
+  { id: 'samsung_port', w: 360, h: 702, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_web', w: 390, h: 664, sat: 0, sab: 0, sal: 0, sar: 0, shot: false },
   { id: 'ip15_pwa', w: 390, h: 844, sat: 59, sab: 34, sal: 0, sar: 0, shot: true },
   { id: 'and_412x820', w: 412, h: 820, sat: 0, sab: 0, sal: 0, sar: 0, shot: false },
   { id: 'se_land', w: 667, h: 375, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
+  { id: 'samsung_land', w: 747, h: 365, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_land_web', w: 844, h: 320, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_land_pwa', w: 844, h: 390, sat: 0, sab: 21, sal: 47, sar: 47, shot: true },
   { id: 'and_land_pwa', w: 915, h: 412, sat: 0, sab: 0, sal: 36, sar: 36, shot: false },
@@ -185,6 +187,21 @@ async function checkClips(cdp, p, screen) {
       }
     }
 
+    // 5. Title screen must fit cleanly on one viewport without slicing faction deck
+    const th = document.querySelector('.title-hero');
+    const deck = document.querySelector('.title-deck');
+    if (th && isVis(th) && !modal) {
+      if (th.scrollHeight > H + 3) {
+        issues.push({ type: 'TITLE_SCROLL_Y', sh: Math.round(th.scrollHeight), H });
+      }
+      if (deck && isVis(deck)) {
+        const dr = deck.getBoundingClientRect();
+        if (dr.bottom > H - sab + 2) {
+          issues.push({ type: 'TITLE_DECK_CUT', db: Math.round(dr.bottom), limit: H - sab });
+        }
+      }
+    }
+
     // Deduplicate same type+txt
     const seen = new Set();
     const uniq = issues.filter((it) => {
@@ -203,6 +220,8 @@ async function checkClips(cdp, p, screen) {
   }
 }
 
+const byId = (id) => PROFILES.find((x) => x.id === id);
+
 try {
   const targets = await waitForJson(`http://127.0.0.1:${port}/json/list`);
   const pageTarget = targets.find((t) => t.type === 'page') || targets[0];
@@ -220,64 +239,83 @@ try {
   for (const p of PROFILES) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'title');
-    if (p.shot && ['se_port', 'ip15_pwa', 'ip14_land_web', 'ip14_land_pwa', 'ipad_land'].includes(p.id)) {
+    if (['se_port', 'samsung_port', 'ip15_pwa', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'ipad_land'].includes(p.id)) {
       await cdp.shot(`title_${p.id}`, 160);
     }
   }
 
-  // Start game -> map
-  await applyProfile(cdp, PROFILES[3]); // 390x844
+  // Start game -> creates real autosave for returning-player title check!
+  await applyProfile(cdp, byId('ip15_pwa'));
   await cdp.click('[data-act="start-game"]');
   await cdp.click('[data-act="reveal-west"]');
   for (const p of PROFILES) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'map');
-    if (p.shot && ['and_360x640', 'ip15_pwa', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
+    if (['and_360x640', 'samsung_port', 'ip15_pwa', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
       await cdp.shot(`map_${p.id}`, 180);
     }
   }
 
   // Battle
-  await applyProfile(cdp, PROFILES[3]);
+  await applyProfile(cdp, byId('ip15_pwa'));
   await cdp.click('[data-act="select-city"][data-id="10"]');
   await cdp.click('[data-act="start-battle"]');
   for (const p of PROFILES) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'battle');
-    if (p.shot && ['and_360x640', 'ip15_pwa', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
+    if (['and_360x640', 'samsung_port', 'ip15_pwa', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
       await cdp.shot(`battle_${p.id}`, 180);
     }
   }
 
-  // Court + Night CG replay check (via siege? just check court + banter)
-  await applyProfile(cdp, PROFILES[3]);
+  // Court
+  await applyProfile(cdp, byId('ip15_pwa'));
   await cdp.click('[data-act="retreat"]');
   await cdp.click('[data-act="go-tab"][data-tab="court"]');
-  for (const p of [PROFILES[0], PROFILES[1], PROFILES[3], PROFILES[6], PROFILES[7]]) {
+  for (const p of [byId('se_port'), byId('and_360x640'), byId('ip15_pwa'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'court');
     if (p.id === 'ip14_land_web' || p.id === 'ip15_pwa') await cdp.shot(`court_${p.id}`, 160);
   }
 
   // Decree modal across tight viewports
-  await applyProfile(cdp, PROFILES[3]);
+  await applyProfile(cdp, byId('ip15_pwa'));
   await cdp.click('[data-act="open-decree"]');
-  for (const p of [PROFILES[1], PROFILES[3], PROFILES[6], PROFILES[7]]) {
+  for (const p of [byId('and_360x640'), byId('ip15_pwa'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'decree_modal');
     if (p.id === 'ip14_land_web' || p.id === 'ip15_pwa') await cdp.shot(`decree_${p.id}`, 160);
   }
   await cdp.click('[data-act="close-modal"]');
 
+  // Archive System (orientation lock controls)
+  await applyProfile(cdp, byId('samsung_port'));
+  await cdp.click('[data-act="go-tab"][data-tab="archive"]');
+  await cdp.click('[data-act="archive-sub"][data-sub="system"]');
+  await checkClips(cdp, byId('samsung_port'), 'archive_sys');
+  await cdp.shot('archive_sys_samsung_port', 160);
+
+  // Returning-player Title Screen WITH autosave ("이어하기" button visible!)
+  await cdp.click('[data-act="to-title"]');
+  await sleep(180);
+  for (const p of [byId('se_port'), byId('and_360x640'), byId('samsung_port'), byId('ip15_pwa'), byId('se_land'), byId('samsung_land'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
+    await applyProfile(cdp, p);
+    await checkClips(cdp, p, 'title_with_save');
+    if (['samsung_port', 'samsung_land', 'and_360x640', 'ip14_land_web'].includes(p.id)) {
+      await cdp.shot(`title_save_${p.id}`, 160);
+    }
+  }
+
   // Conquest preview across tight viewports
-  await applyProfile(cdp, PROFILES[3]);
+  await applyProfile(cdp, byId('ip15_pwa'));
+  await cdp.click('[data-act="continue-auto"]');
   await cdp.click('[data-act="go-tab"][data-tab="archive"]');
   await cdp.click('[data-act="archive-sub"][data-sub="system"]');
   await cdp.click('[data-act="preview-conquest"]');
   await sleep(600);
   await cdp.eval("document.querySelector('[data-fall=skip]')?.click()");
   await sleep(250);
-  for (const p of [PROFILES[1], PROFILES[3], PROFILES[6], PROFILES[7]]) {
+  for (const p of [byId('and_360x640'), byId('ip15_pwa'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'conquest');
     if (p.id === 'ip14_land_web' || p.id === 'ip14_land_pwa') await cdp.shot(`conquest_${p.id}`, 160);

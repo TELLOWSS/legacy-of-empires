@@ -8,6 +8,7 @@ import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
 import { t } from '../data/i18n.js';
 import { esc } from '../engine/state.js';
+import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
 const COURT_MOTIF_FX = {
@@ -580,6 +581,20 @@ export function renderModalOverlay(s) {
             <h2>${esc(t('helpTitle'))}</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
+        </div>
+        <div class="mixer-row" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(226,189,109,0.22);flex-wrap:wrap;gap:6px;">
+          <label style="font-size:12px;color:var(--gold-soft);font-weight:700;">${ico('rotate', 13)} ${esc(t('orientLabel'))}</label>
+          <div class="orient-pills">
+            ${(() => {
+              const om = getOrientMode();
+              const fsOn = isFullscreenActive();
+              return `
+                <button class="mini-pill ${om === 'auto' ? 'on' : ''}" data-act="set-orient" data-mode="auto">${esc(t('orientAuto'))}</button>
+                <button class="mini-pill ${om === 'portrait' ? 'on' : ''}" data-act="set-orient" data-mode="portrait">${esc(t('orientPort'))} 고정</button>
+                <button class="mini-pill ${om === 'landscape' ? 'on' : ''}" data-act="set-orient" data-mode="landscape">${esc(t('orientLand'))} 고정</button>
+                <button class="mini-pill ${fsOn ? 'on' : ''}" data-act="toggle-fullscreen">${ico(fsOn ? 'exitFs' : 'fullscreen', 12)} ${esc(fsOn ? t('fsExit') : t('fsEnter'))}</button>`;
+            })()}
+          </div>
         </div>
         <div class="help-grid" style="margin-top:12px;">
           <div class="help-card">

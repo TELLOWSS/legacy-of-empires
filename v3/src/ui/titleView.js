@@ -5,6 +5,7 @@ import { DIFFICULTIES } from '../data/events.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
 import { getLang, t, nationLabel, heroineLabel } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
+import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
 export function renderTitleView(ui) {
@@ -12,6 +13,9 @@ export function renderTitleView(ui) {
   const heroine = HEROINES[ui.pickNation] || HEROINES[0];
   const saves = listSaves().filter((x) => !x.empty && !x.corrupt);
   const meta = loadMeta();
+  const orient = getOrientMode();
+  const orientLbl = orient === 'portrait' ? t('orientPort') : orient === 'landscape' ? t('orientLand') : t('orientAuto');
+  const fsOn = isFullscreenActive();
   const bgUrl = ui.favoriteTitleCg != null && window.ASSETS?.cgs?.[ui.favoriteTitleCg]
     ? window.ASSETS.cgs[ui.favoriteTitleCg]
     : (window.ASSETS?.bg?.title || '');
@@ -26,16 +30,17 @@ export function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
+        <span class="title-eyebrow">${ico('compass', 12)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
         <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
       <div class="title-top-actions">
-        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
-        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} ${esc(t('metaGallery'))} (${meta.nightCgs.length}/10)</button>
-        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} ${esc(t('titleOpts'))}</button>
+        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 13)} <span class="tact-full">${esc(t('metaGallery'))}</span><span class="tact-short">갤러리</span> (${meta.nightCgs.length}/10)</button>
+        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 13)} <span class="tact-full">${esc(t('titleOpts'))}</span><span class="tact-short">설정</span></button>
+        <button class="btn ghost sm" data-act="cycle-orient" title="${esc(t('orientLabel'))}: ${esc(orientLbl)}">${ico('rotate', 13)} ${esc(orientLbl)}</button>
+        <button class="icon-btn" data-act="toggle-fullscreen" title="${esc(fsOn ? t('fsExit') : t('fsEnter'))}">${ico(fsOn ? 'exitFs' : 'fullscreen', 14)}</button>
         <button class="btn ghost sm" data-act="toggle-lang" title="KR / EN">${getLang() === 'en' ? 'EN' : 'KR'}</button>
-        <button class="icon-btn" data-act="toggle-audio" title="소리 토글 (M)">${ico(sound.enabled ? 'volume' : 'mute', 15)}</button>
+        <button class="icon-btn" data-act="toggle-audio" title="소리 토글 (M)">${ico(sound.enabled ? 'volume' : 'mute', 14)}</button>
       </div>
     </div>
 
@@ -48,7 +53,7 @@ export function renderTitleView(ui) {
         </div>
         <div class="hero-faction-info">
           <div class="hero-crest-row">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${picked.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${picked.sealPath}"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${picked.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${picked.sealPath}"/></svg>
             <div>
               <h2>${esc(nationLabel(picked.id, picked.name))}</h2>
               <span class="muted">${esc(picked.rulerTitle)} · ${esc(picked.doctrine)}</span>
@@ -62,7 +67,8 @@ export function renderTitleView(ui) {
             <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 16)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
+            ${saves.length ? `<button class="btn ghost lg continue-cta" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 15)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)}<span class="cont-when"> (${esc(saves[0].when)})</span></button>` : ''}
           </div>
         </div>
       </div>

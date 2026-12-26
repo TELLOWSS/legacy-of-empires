@@ -15,7 +15,7 @@ import { getLang, setLang, t } from './data/i18n.js';
 import { equipWeapon, useTool, giftHeroine } from './engine/relics.js';
 import { educateHeir, sponsorHeir, appointHeir, triggerManualSuccession, executeSuccession, fastForwardToEvent, resolveHeirYouthEvent } from './engine/dynasty.js';
 import { ensureAutopilot, stepAutopilot } from './engine/autoPilot.js';
-import { haptic, startGamepadLoop } from './engine/platform.js';
+import { haptic, startGamepadLoop, getOrientMode, applyOrientLock, toggleFullscreen, bindOrientAutoSync } from './engine/platform.js';
 import { ico } from './ui/icons.js';
 import { renderTitleView } from './ui/titleView.js';
 import { renderMapView } from './ui/mapView.js';
@@ -354,6 +354,29 @@ function handleAction(el) {
     const next = setLang(getLang() === 'en' ? 'ko' : 'en');
     toast(next === 'en' ? 'Language: English (UI Preview)' : '언어: 한국어');
     renderApp(); return;
+  }
+  if (act === 'cycle-orient' || act === 'set-orient') {
+    const cur = getOrientMode();
+    const next = act === 'set-orient'
+      ? (el.dataset.mode || 'auto')
+      : (cur === 'auto' ? 'portrait' : cur === 'portrait' ? 'landscape' : 'auto');
+    applyOrientLock(next, { requestFs: next !== 'auto' }).then((res) => {
+      if (next === 'auto') toast('화면 방향: 자동 회전');
+      else if (res.locked) toast(next === 'portrait' ? '세로 고정 완료 (폰을 눕혀도 회전되지 않습니다)' : '가로 고정 완료 (폰을 세워도 회전되지 않습니다)');
+      else toast(`${next === 'portrait' ? '세로' : '가로'} 모드 저장됨 · 회전 잠금은 전체화면/홈화면 앱 또는 기기 회전 잠금에서 작동합니다`);
+      syncMapViewportForResize();
+      renderApp();
+    });
+    return;
+  }
+  if (act === 'toggle-fullscreen') {
+    toggleFullscreen().then((res) => {
+      if (!res.ok) toast('이 브라우저에서는 전체화면을 지원하지 않습니다.');
+      else toast(res.active ? '전체화면 전환 완료' : '전체화면 종료');
+      syncMapViewportForResize();
+      renderApp();
+    });
+    return;
   }
 
   // 19+ 성인 확인 게이트
@@ -945,6 +968,8 @@ startGamepadLoop((action) => {
     renderApp();
   }
 });
+
+bindOrientAutoSync(() => { syncMapViewportForResize(); renderApp(); });
 
 if (window.STEAM_BRIDGE?.cloudLoad) {
   document.getElementById('app').textContent = '저장 기록을 확인하고 있습니다…';

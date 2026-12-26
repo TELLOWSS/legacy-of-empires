@@ -104,6 +104,12 @@ const DICT = {
     navDynastyShort: '혈통',
     skipCoach: '닫기',
     helpTitle: '제국의 혈통 V3.9 조작 안내',
+    orientLabel: '화면 방향',
+    orientAuto: '자동',
+    orientPort: '세로',
+    orientLand: '가로',
+    fsEnter: '전체화면',
+    fsExit: '창모드',
   },
   en: {
     brandTitle: 'Legacy of Empires',
@@ -204,6 +210,12 @@ const DICT = {
     navDynastyShort: 'Line',
     skipCoach: 'Dismiss',
     helpTitle: 'Legacy of Empires V3.9 Controls',
+    orientLabel: 'Orientation',
+    orientAuto: 'Auto',
+    orientPort: 'Portrait',
+    orientLand: 'Landscape',
+    fsEnter: 'Fullscreen',
+    fsExit: 'Exit FS',
   },
 };
 

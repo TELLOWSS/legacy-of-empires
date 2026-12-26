@@ -34,6 +34,9 @@ const ICON_PATHS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2 6-6 2 2-6 6-2z"/>',
   trophy: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4zm0 2H3v2a3 3 0 0 0 3 3m12-5h3v2a3 3 0 0 1-3 3M12 15v4m-4 2h8"/>',
+  rotate: '<rect x="5" y="7" width="10" height="14" rx="2"/><path d="M13 3h3a4 4 0 0 1 4 4v4m0 0l-2.5-2.5M20 11l2.5-2.5"/>',
+  fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  exitFs: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
 };
 
 export function ico(name, size = 16, cls = '') {

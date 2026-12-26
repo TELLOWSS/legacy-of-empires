@@ -5,6 +5,7 @@ import { NATIONS } from '../data/world.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
 import { getLang, t } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
+import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
 export function renderArchiveView(s) {
@@ -96,6 +97,20 @@ export function renderArchiveView(s) {
       <div class="sys-grid">
         <div class="panel-card glass-2">
           <h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3>
+          <div class="mixer-row">
+            <label>${esc(t('orientLabel'))} (회전 잠금)</label>
+            <div class="orient-pills">
+              ${(() => {
+                const om = getOrientMode();
+                const fsOn = isFullscreenActive();
+                return `
+                  <button class="mini-pill ${om === 'auto' ? 'on' : ''}" data-act="set-orient" data-mode="auto">${esc(t('orientAuto'))}</button>
+                  <button class="mini-pill ${om === 'portrait' ? 'on' : ''}" data-act="set-orient" data-mode="portrait">${esc(t('orientPort'))} 고정</button>
+                  <button class="mini-pill ${om === 'landscape' ? 'on' : ''}" data-act="set-orient" data-mode="landscape">${esc(t('orientLand'))} 고정</button>
+                  <button class="mini-pill ${fsOn ? 'on' : ''}" data-act="toggle-fullscreen">${ico(fsOn ? 'exitFs' : 'fullscreen', 12)} ${esc(fsOn ? t('fsExit') : t('fsEnter'))}</button>`;
+              })()}
+            </div>
+          </div>
           <div class="mixer-row">
             <label>${esc(t('langLabel'))} (Global Preview)</label>
             <button class="btn ghost sm" data-act="toggle-lang">${getLang() === 'en' ? 'English (EN) → KR' : '한국어 (KR) → EN'}</button>

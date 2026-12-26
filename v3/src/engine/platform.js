@@ -47,3 +47,100 @@ export function startGamepadLoop(onBtn) {
     }
   }, 120);
 }
+
+const ORIENT_KEY = 'bloodline_v3_orient';
+
+export function getOrientMode() {
+  if (typeof localStorage === 'undefined') return 'auto';
+  try {
+    const v = localStorage.getItem(ORIENT_KEY);
+    return v === 'portrait' || v === 'landscape' ? v : 'auto';
+  } catch { return 'auto'; }
+}
+
+export function setOrientMode(mode) {
+  const next = mode === 'portrait' || mode === 'landscape' ? mode : 'auto';
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.setItem(ORIENT_KEY, next); } catch {}
+  }
+  return next;
+}
+
+export function isFullscreenActive() {
+  if (typeof document === 'undefined') return false;
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+export function canUseFullscreen() {
+  if (typeof document === 'undefined') return false;
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+
+export async function toggleFullscreen() {
+  if (typeof document === 'undefined') return { ok: false, active: false };
+  try {
+    if (isFullscreenActive()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) await exit.call(document);
+      return { ok: true, active: false };
+    }
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+      return { ok: true, active: true };
+    }
+    if (el.webkitRequestFullscreen) {
+      await el.webkitRequestFullscreen();
+      return { ok: true, active: true };
+    }
+    return { ok: false, active: false };
+  } catch {
+    return { ok: false, active: isFullscreenActive() };
+  }
+}
+
+export async function applyOrientLock(mode, { requestFs = false } = {}) {
+  const next = setOrientMode(mode);
+  const so = typeof screen !== 'undefined' ? screen.orientation : null;
+  if (next === 'auto') {
+    try { so?.unlock?.(); } catch {}
+    return { ok: true, locked: false, mode: next };
+  }
+  const target = next === 'portrait' ? 'portrait' : 'landscape';
+  if (!so || typeof so.lock !== 'function') {
+    return { ok: false, locked: false, mode: next, reason: 'unsupported' };
+  }
+  try {
+    await so.lock(target);
+    return { ok: true, locked: true, mode: next };
+  } catch {
+    if (requestFs && !isFullscreenActive() && canUseFullscreen()) {
+      try {
+        const fsRes = await toggleFullscreen();
+        if (fsRes.active) {
+          await so.lock(target);
+          return { ok: true, locked: true, mode: next, enteredFs: true };
+        }
+      } catch {
+        return { ok: false, locked: false, mode: next, reason: 'fs_or_lock_denied' };
+      }
+    }
+    return { ok: false, locked: false, mode: next, reason: 'needs_fullscreen_or_pwa' };
+  }
+}
+
+export function bindOrientAutoSync(onChange) {
+  if (typeof document === 'undefined') return;
+  const reapply = () => {
+    const mode = getOrientMode();
+    if (mode !== 'auto' && (isFullscreenActive() || window.matchMedia?.('(display-mode: standalone)').matches)) {
+      screen?.orientation?.lock?.(mode).catch(() => {});
+    }
+    if (typeof onChange === 'function') onChange();
+  };
+  document.addEventListener('fullscreenchange', reapply);
+  document.addEventListener('webkitfullscreenchange', reapply);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reapply(); });
+}
+
