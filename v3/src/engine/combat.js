@@ -220,8 +220,13 @@ export function executeTactic(s, cmd) {
   const isGreekFire = cmd === '공성' && !!wBonus.greekFire;
 
   if (cmd === pn.bonusCmd) atkMult *= pn.bonusMult;
-  if (cmd === '돌격') { atkMult *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.68 : 1.0); if (b.wall > 40) { atkMult *= 0.56; defMult *= 1.85; } }
-  else if (cmd === '우회') { atkMult *= tm.flank * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.62 : 1.0) * b.weather.flank; if (b.wall > 50) atkMult *= 0.65; }
+  // 수성전(b.isDefense)에서는 자기 성벽 페널티 대신 성벽 수성 보너스 적용!
+  if (b.isDefense && b.wall > 20) {
+    atkMult *= 1.12;
+    defMult *= 0.72;
+  }
+  if (cmd === '돌격') { atkMult *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.68 : 1.0); if (!b.isDefense && b.wall > 40) { atkMult *= 0.56; defMult *= 1.85; } }
+  else if (cmd === '우회') { atkMult *= tm.flank * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.62 : 1.0) * b.weather.flank; if (!b.isDefense && b.wall > 50) atkMult *= 0.65; }
   else if (cmd === '화살') { atkMult *= tm.volley * (1 + (wBonus.volley || 0)) * (ai.cmd === '돌격' ? 1.25 : ai.cmd === '우회' ? 0.72 : 1.0) * b.weather.volley; }
   else if (cmd === '공성') {
     atkMult *= isGreekFire ? 1.15 : 0.74;

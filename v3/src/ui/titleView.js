@@ -3,7 +3,7 @@ import { NATIONS } from '../data/world.js';
 import { HEROINES } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
-import { getLang, t } from '../data/i18n.js';
+import { getLang, t, nationLabel, heroineLabel } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
 import { ico } from './icons.js';
 
@@ -50,19 +50,19 @@ export function renderTitleView(ui) {
           <div class="hero-crest-row">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${picked.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${picked.sealPath}"/></svg>
             <div>
-              <h2>${esc(picked.name)}</h2>
+              <h2>${esc(nationLabel(picked.id, picked.name))}</h2>
               <span class="muted">${esc(picked.rulerTitle)} · ${esc(picked.doctrine)}</span>
             </div>
           </div>
           <p class="hero-fantasy">“${esc(picked.fantasy)}”</p>
           <div class="hero-meta-grid">
-            <div><span class="k">인연 인물</span><strong>${esc(heroine.name)} (${heroine.age}세)</strong></div>
+            <div><span class="k">인연 인물</span><strong>${esc(heroineLabel(heroine.id, heroine.name))} (${heroine.age}세)</strong></div>
             <div><span class="k">주력 전술</span><strong>${esc(picked.bonusCmd)} ×${picked.bonusMult.toFixed(2)}</strong></div>
             <div><span class="k">초기 군비</span><strong>병력 ${picked.startTroops.toLocaleString()}</strong></div>
             <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(picked.name)}</button>
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
           </div>
         </div>
       </div>
@@ -93,17 +93,17 @@ export function renderTitleView(ui) {
           <button class="deck-card glass-2 ${ui.pickNation === n.id ? 'on' : ''}" style="--c:${n.color}" data-act="pick-nation" data-id="${n.id}">
             <div class="deck-top">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${n.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${n.sealPath}"/></svg>
-              <strong>${esc(n.name)}</strong>
+              <strong>${esc(nationLabel(n.id, n.name))}</strong>
             </div>
             <span class="deck-sub">${esc(n.doctrine)}</span>
-            <span class="deck-heroine">${esc(HEROINES[n.id].name)} · ${esc(n.bonusCmd)}</span>
+            <span class="deck-heroine">${esc(heroineLabel(n.id, HEROINES[n.id].name))} · ${esc(n.bonusCmd)}</span>
           </button>
         `).join('')}
       </div>
     </div>
 
     <div class="title-footer">
-      <span>19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.6)</span>
+      <span>${esc(t('footerNote'))}</span>
       <span>단축키: <kbd>1~5</kbd> 탭 · <kbd>P</kbd> 칙령 반자동 · <kbd>Space</kbd> 대사 · <kbd>M</kbd> 음소거</span>
     </div>
     ${!ui.ageConfirmed ? `
@@ -111,7 +111,7 @@ export function renderTitleView(ui) {
         <div class="std-modal glass-4 siege-modal" style="text-align:center;">
           <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} ${esc(t('ageEyebrow'))}</span>
           <h2>${esc(t('ageTitle'))}</h2>
-          <p class="cm-text">본 작품 <b>「제국의 혈통」</b>은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 <b>성인 전용(19+) 전략 시뮬레이션</b>입니다. 만 19세 이상 성인만 입장할 수 있습니다.</p>
+          <p class="cm-text">${esc(t('ageDesc'))}</p>
           <div class="cm-choices two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button class="btn gold lg" data-act="confirm-age">${esc(t('ageEnter'))}</button>
             <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>

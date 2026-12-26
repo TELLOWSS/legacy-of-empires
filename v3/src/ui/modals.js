@@ -6,6 +6,7 @@ import { getYouthEventData } from '../engine/dynasty.js';
 import { RELIC_BY_ID, RARITY_META } from '../data/relics.js';
 import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
+import { t } from '../data/i18n.js';
 import { esc } from '../engine/state.js';
 import { ico } from './icons.js';
 
@@ -479,15 +480,15 @@ export function renderModalOverlay(s) {
         <div class="mg-head">
           <div>
             <span class="cm-kicker">${ico('compass', 13)} 두 손 편하게 즐기는 제국 운영 · 단축키 P</span>
-            <h2>군주 칙령 반자동 &amp; 감상 오토</h2>
+            <h2>${esc(t('decreeTitle'))}</h2>
           </div>
-          <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
+          <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} ${esc(t('closeBtn'))}</button>
         </div>
 
         <div class="decree-mode-row">
-          <button class="decree-mode-card ${ap.mode === 'manual' ? 'on' : ''}" data-act="ap-mode" data-v="manual"><strong>수동 지휘</strong><span>한 수 한 수 직접 손맛</span></button>
-          <button class="decree-mode-card ${ap.mode === 'decree' ? 'on' : ''}" data-act="ap-mode" data-v="decree"><strong>칙령 반자동 ★</strong><span>성향대로 진행 · 핵심 순간 정지</span></button>
-          <button class="decree-mode-card ${ap.mode === 'watch' ? 'on' : ''}" data-act="ap-mode" data-v="watch"><strong>감상 오토</strong><span>무터치 드라마 관전 (언제든 개입)</span></button>
+          <button class="decree-mode-card ${ap.mode === 'manual' ? 'on' : ''}" data-act="ap-mode" data-v="manual"><strong>${esc(t('decreeManual'))}</strong><span>한 수 한 수 직접 손맛</span></button>
+          <button class="decree-mode-card ${ap.mode === 'decree' ? 'on' : ''}" data-act="ap-mode" data-v="decree"><strong>${esc(t('decreeSemi'))}</strong><span>성향대로 진행 · 핵심 순간 정지</span></button>
+          <button class="decree-mode-card ${ap.mode === 'watch' ? 'on' : ''}" data-act="ap-mode" data-v="watch"><strong>${esc(t('decreeWatch'))}</strong><span>무터치 드라마 관전 (언제든 개입)</span></button>
         </div>
 
         <div class="decree-grid">
@@ -539,7 +540,7 @@ export function renderModalOverlay(s) {
           </div>
         </div>
         <div class="io-btns">
-          <button class="btn gold" data-act="close-modal">설정 적용하고 돌아가기</button>
+          <button class="btn gold" data-act="close-modal">${esc(t('applyClose'))}</button>
         </div>
       </div>
     </div>`;

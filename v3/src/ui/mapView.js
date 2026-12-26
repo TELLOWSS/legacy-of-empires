@@ -6,6 +6,7 @@ import { esc, getAttackableTargets, getOwnedCities } from '../engine/state.js';
 import { canStartBattle } from '../engine/combat.js';
 import { getExpectedRecruit } from '../engine/economy.js';
 import { getActivePromiseSummary } from '../engine/promises.js';
+import { t, nationLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
 
 export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = false) {
@@ -118,11 +119,11 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
       <div class="map-top-stack">
         <div class="map-top-left glass-3">
           <span class="dot" style="background:${pn.color}"></span>
-          <strong>${esc(pn.name)}</strong>
+          <strong>${esc(nationLabel(pn.id, pn.name))}</strong>
           <span class="conq-chip" title="패업 목표 22거점">${ownedCount}/40</span>
           <div class="conq-mini-bar desk-only"><div style="width:${Math.min(100, Math.round(ownedCount / 22 * 100))}%;background:${pn.color}"></div></div>
-          <button class="btn ghost sm" data-act="open-diplo">${ico('scroll', 13)} 외교·첩보</button>
-          ${!westOpen ? `<button class="btn gold sm" data-act="reveal-west">${ico('fog', 13)} 서방 정찰</button>` : `<span class="badge-ok desk-only">전역 해방</span>`}
+          <button class="btn ghost sm" data-act="open-diplo">${ico('scroll', 13)} ${esc(t('diploBtn'))}</button>
+          ${!westOpen ? `<button class="btn gold sm" data-act="reveal-west">${ico('fog', 13)} ${esc(t('revealWest'))}</button>` : `<span class="badge-ok desk-only">${esc(t('allOpen'))}</span>`}
         </div>
 
         <div class="mob-ctrl-row">
@@ -237,19 +238,19 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
 
       <div class="map-bottom-dock glass-4">
         <div class="dock-row-eco">
-          <button class="dock-btn" data-act="recruit" title="금 480 · 식량 380 소모 → 병력 +${expRec}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('troops', 14)}<span>징병 <small class="dock-meta">+${expRec}</small></span></button>
-          <button class="dock-btn" data-act="farm" title="금 300 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('food', 14)}<span>둔전</span></button>
-          <button class="dock-btn" data-act="trade" title="식량 500 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('gold', 14)}<span>교역</span></button>
+          <button class="dock-btn" data-act="recruit" title="금 480 · 식량 380 소모 → 병력 +${expRec}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('troops', 14)}<span>${esc(t('recruit'))} <small class="dock-meta">+${expRec}</small></span></button>
+          <button class="dock-btn" data-act="farm" title="금 300 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('food', 14)}<span>${esc(t('farm'))}</span></button>
+          <button class="dock-btn" data-act="trade" title="식량 500 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('gold', 14)}<span>${esc(t('trade'))}</span></button>
           <div class="dock-tax">
-            <span class="desk-only">세율</span>
-            <button class="mini-pill ${s.tax === 0 ? 'on' : ''}" data-act="tax" data-v="0">하</button>
-            <button class="mini-pill ${s.tax === 1 ? 'on' : ''}" data-act="tax" data-v="1">중</button>
-            <button class="mini-pill ${s.tax === 2 ? 'on' : ''}" data-act="tax" data-v="2">상</button>
+            <span class="desk-only">${esc(t('tax'))}</span>
+            <button class="mini-pill ${s.tax === 0 ? 'on' : ''}" data-act="tax" data-v="0">${esc(t('taxLow'))}</button>
+            <button class="mini-pill ${s.tax === 1 ? 'on' : ''}" data-act="tax" data-v="1">${esc(t('taxMid'))}</button>
+            <button class="mini-pill ${s.tax === 2 ? 'on' : ''}" data-act="tax" data-v="2">${esc(t('taxHigh'))}</button>
           </div>
         </div>
         <div class="dock-row-turn">
-          <button class="dock-btn night-cta" data-act="go-tab" data-tab="court">${ico('night', 14)}<span>밤의 궁정으로 →</span></button>
-          <button class="dock-btn gold-cta" data-act="next-season">${ico('day', 14)}<span>다음 계절</span></button>
+          <button class="dock-btn night-cta" data-act="go-tab" data-tab="court">${ico('night', 14)}<span>${esc(t('toCourt'))}</span></button>
+          <button class="dock-btn gold-cta" data-act="next-season">${ico('day', 14)}<span>${esc(t('nextSeason'))}</span></button>
         </div>
       </div>
     </div>

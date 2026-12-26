@@ -274,7 +274,7 @@ function tickAI(s, diff) {
       if (borderTargets.length && n.troops >= pTroops * minRatio && Math.random() < (diff.aiAggro || 0.25)) {
         const tgt = borderTargets[0].city;
         s.pendingInvasion = { cityId: tgt.id, cityName: tgt.name, attackerId: n.id, enemyTroops: Math.max(1200, Math.round(n.troops * 0.78)) };
-        s.nextInvasionAllowed = s.t + Math.max(4, 7 - diff.id);
+        s.nextInvasionAllowed = s.t + Math.max(5, 8 - diff.id);
         pushChronicle(s, 'war', `긴급! ${prof.name} 대군이 ${tgt.name} 수성전으로 진격 개시!`);
         pushLog(s, `⚔ 긴급 방어전! ${prof.name}군이 ${tgt.name}을(를) 향해 진군했습니다!`);
       }

@@ -60,8 +60,8 @@ export function renderBattleView(s) {
             <span>투지 ${b.spirit || 0}%</span>
             <div class="spirit-track"><div class="spirit-fill ${ultReady ? 'full' : ''}" style="width:${Math.min(100, b.spirit || 0)}%"></div></div>
           </div>
-          <button class="btn ghost sm" data-act="battle-speed">배속 ${s.battleSpeed === 2 ? '2×' : '1×'}</button>
-          <button class="btn danger sm" data-act="retreat">퇴각</button>
+          <button class="btn ghost sm" data-act="battle-speed">${esc(t('speedBtn'))} ${s.battleSpeed === 2 ? '2×' : '1×'}</button>
+          <button class="btn danger sm" data-act="retreat">${esc(t('retreatBtn'))}</button>
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import { RELIC_BY_ID, RARITY_META } from '../data/relics.js';
 import { esc } from '../engine/state.js';
 import { canEnterNightChamber } from '../engine/relationship.js';
 import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
-import { t } from '../data/i18n.js';
+import { t, nationLabel, heroineLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
 
 function renderTensionDiamond(h, accent) {
@@ -180,7 +180,7 @@ export function renderCourtView(s) {
         </div>
 
         <div class="gift-drawer glass-2">
-          <div class="gd-head"><strong>${ico('gift', 14)} 보물창고 선물하기</strong><span class="muted xs">최애 선물 전달 시 욕망·신뢰 1.8배 상승!</span></div>
+          <div class="gd-head"><strong>${ico('gift', 14)} ${esc(t('giftHead'))}</strong><span class="muted xs">최애 선물 전달 시 욕망·신뢰 1.8배 상승!</span></div>
           ${ownedGifts.length ? `
             <div class="gift-list">
               ${ownedGifts.map(({ relic, cnt }) => {
@@ -196,7 +196,7 @@ export function renderCourtView(s) {
         </div>
 
         <div class="memories-box">
-          <h4>${ico('scroll', 14)} 기억된 밀회 기록</h4>
+          <h4>${ico('scroll', 14)} ${esc(t('memHead'))}</h4>
           <ul>
             ${h.memories.slice(0, 4).map((m) => `<li>${esc(m)}</li>`).join('')}
           </ul>

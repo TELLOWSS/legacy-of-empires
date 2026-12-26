@@ -1822,8 +1822,11 @@ function getHeroineArc(id, act, hName, nationName) {
 
 
 /* === data/i18n.js === */
-// 제국의 혈통 V3.7 — 글로벌 Steam용 KR / EN i18n 기반 레이어
+// 제국의 혈통 V3.7 — 글로벌 Steam용 KR / EN i18n 레이어 (전 핵심 UI · 세력명 · 인물명 · 칙령 · 전투 지원)
 const LANG_KEY = 'bloodline_v3_lang';
+
+const NATION_EN = ['Goryeo', 'Mongol', 'Jin', 'Southern Song', 'Japan', 'Khwarazm', 'Kievan Rus', 'Byzantium', 'Hungary', 'France'];
+const HEROINE_EN = ['Seoyeon', 'Arna', 'Yeonhwa', 'Soran', 'Ayame', 'Sharia', 'Yelena', 'Theodora', 'Valeria', 'Camilla'];
 
 const DICT = {
   ko: {
@@ -1831,6 +1834,7 @@ const DICT = {
     brandSub: '동방에서 유럽까지 — 10대 제국 · 40거점 · 10인의 치명적 권력자',
     ageEyebrow: '19+ ADULT ONLY · 성인 전용 작품',
     ageTitle: '만 19세 이상 연령 확인',
+    ageDesc: '본 작품 「제국의 혈통」은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 성인 전용(19+) 전략 시뮬레이션입니다. 만 19세 이상 성인만 입장할 수 있습니다.',
     ageEnter: '만 19세 이상 · 입장',
     ageLeave: '나가기',
     continueBtn: '이어하기',
@@ -1852,6 +1856,17 @@ const DICT = {
     recruit: '징병',
     farm: '둔전',
     trade: '교역',
+    tax: '세율',
+    taxLow: '하',
+    taxMid: '중',
+    taxHigh: '상',
+    diploBtn: '외교·첩보',
+    revealWest: '서방 정찰',
+    allOpen: '전역 해방',
+    attackBtn: '출정',
+    fortifyBtn: '성곽 보수',
+    retreatBtn: '퇴각',
+    speedBtn: '배속',
     talk: '심야 접견',
     feast: '밀실 야연',
     bribe: '황금 밀약',
@@ -1859,15 +1874,25 @@ const DICT = {
     marry: '정실 책봉',
     conceive: '후계자 잉태',
     banquet: '황실 대연회',
+    giftHead: '보물창고 선물하기',
+    memHead: '기억된 밀회 기록',
     promiseTitle: '고유 서약 결단',
     rivalBadge: '숙적',
     langLabel: '언어',
+    decreeTitle: '군주 칙령 반자동 & 감상 오토',
+    decreeManual: '수동 지휘',
+    decreeSemi: '칙령 반자동 ★',
+    decreeWatch: '감상 오토',
+    closeBtn: '닫기',
+    applyClose: '설정 적용하고 돌아가기',
+    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.7)',
   },
   en: {
     brandTitle: 'Legacy of Empires',
     brandSub: 'East Asia to Europe — 10 Empires · 40 Strongholds · 10 Sovereign Heroines',
     ageEyebrow: '19+ ADULT ONLY · MATURE DRAMA',
     ageTitle: 'Age Verification (19+)',
+    ageDesc: 'Legacy of Empires is an adult-only (19+) strategy simulation featuring consensual sensual romance, court intrigue, jealousy, betrayal, and conquest. All characters are adults aged 26–32.',
     ageEnter: 'I am 19+ · Enter',
     ageLeave: 'Exit',
     continueBtn: 'Continue',
@@ -1889,6 +1914,17 @@ const DICT = {
     recruit: 'Levy',
     farm: 'Farm',
     trade: 'Trade',
+    tax: 'Tax',
+    taxLow: 'Low',
+    taxMid: 'Mid',
+    taxHigh: 'High',
+    diploBtn: 'Diplomacy',
+    revealWest: 'Scout West',
+    allOpen: 'Map Open',
+    attackBtn: 'Attack',
+    fortifyBtn: 'Fortify',
+    retreatBtn: 'Retreat',
+    speedBtn: 'Speed',
     talk: 'Audience',
     feast: 'Private Feast',
     bribe: 'Golden Pact',
@@ -1896,9 +1932,18 @@ const DICT = {
     marry: 'Crown Queen',
     conceive: 'Bear Heir',
     banquet: 'Grand Banquet',
+    giftHead: 'Give Relic Gift',
+    memHead: 'Court Memories',
     promiseTitle: 'Royal Vow',
     rivalBadge: 'RIVAL',
     langLabel: 'Language',
+    decreeTitle: 'Royal Decree Semi-Auto & Watch Mode',
+    decreeManual: 'Manual',
+    decreeSemi: 'Decree Auto ★',
+    decreeWatch: 'Watch Mode',
+    closeBtn: 'Close',
+    applyClose: 'Apply & Return',
+    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V3.7)',
   },
 };
 function getLang() {
@@ -1916,6 +1961,12 @@ function setLang(lang) {
 function t(key, fallback = '') {
   const lang = getLang();
   return DICT[lang]?.[key] ?? DICT.ko[key] ?? fallback ?? key;
+}
+function nationLabel(id, koFallback) {
+  return getLang() === 'en' ? (NATION_EN[id] || koFallback) : koFallback;
+}
+function heroineLabel(id, koFallback) {
+  return getLang() === 'en' ? (HEROINE_EN[id] || koFallback) : koFallback;
 }
 
 
@@ -3867,8 +3918,13 @@ function executeTactic(s, cmd) {
   const isGreekFire = cmd === '공성' && !!wBonus.greekFire;
 
   if (cmd === pn.bonusCmd) atkMult *= pn.bonusMult;
-  if (cmd === '돌격') { atkMult *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.68 : 1.0); if (b.wall > 40) { atkMult *= 0.56; defMult *= 1.85; } }
-  else if (cmd === '우회') { atkMult *= tm.flank * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.62 : 1.0) * b.weather.flank; if (b.wall > 50) atkMult *= 0.65; }
+  // 수성전(b.isDefense)에서는 자기 성벽 페널티 대신 성벽 수성 보너스 적용!
+  if (b.isDefense && b.wall > 20) {
+    atkMult *= 1.12;
+    defMult *= 0.72;
+  }
+  if (cmd === '돌격') { atkMult *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.68 : 1.0); if (!b.isDefense && b.wall > 40) { atkMult *= 0.56; defMult *= 1.85; } }
+  else if (cmd === '우회') { atkMult *= tm.flank * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.62 : 1.0) * b.weather.flank; if (!b.isDefense && b.wall > 50) atkMult *= 0.65; }
   else if (cmd === '화살') { atkMult *= tm.volley * (1 + (wBonus.volley || 0)) * (ai.cmd === '돌격' ? 1.25 : ai.cmd === '우회' ? 0.72 : 1.0) * b.weather.volley; }
   else if (cmd === '공성') {
     atkMult *= isGreekFire ? 1.15 : 0.74;
@@ -4345,7 +4401,7 @@ function tickAI(s, diff) {
       if (borderTargets.length && n.troops >= pTroops * minRatio && Math.random() < (diff.aiAggro || 0.25)) {
         const tgt = borderTargets[0].city;
         s.pendingInvasion = { cityId: tgt.id, cityName: tgt.name, attackerId: n.id, enemyTroops: Math.max(1200, Math.round(n.troops * 0.78)) };
-        s.nextInvasionAllowed = s.t + Math.max(4, 7 - diff.id);
+        s.nextInvasionAllowed = s.t + Math.max(5, 8 - diff.id);
         pushChronicle(s, 'war', `긴급! ${prof.name} 대군이 ${tgt.name} 수성전으로 진격 개시!`);
         pushLog(s, `⚔ 긴급 방어전! ${prof.name}군이 ${tgt.name}을(를) 향해 진군했습니다!`);
       }
@@ -4903,19 +4959,19 @@ function renderTitleView(ui) {
           <div class="hero-crest-row">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${picked.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${picked.sealPath}"/></svg>
             <div>
-              <h2>${esc(picked.name)}</h2>
+              <h2>${esc(nationLabel(picked.id, picked.name))}</h2>
               <span class="muted">${esc(picked.rulerTitle)} · ${esc(picked.doctrine)}</span>
             </div>
           </div>
           <p class="hero-fantasy">“${esc(picked.fantasy)}”</p>
           <div class="hero-meta-grid">
-            <div><span class="k">인연 인물</span><strong>${esc(heroine.name)} (${heroine.age}세)</strong></div>
+            <div><span class="k">인연 인물</span><strong>${esc(heroineLabel(heroine.id, heroine.name))} (${heroine.age}세)</strong></div>
             <div><span class="k">주력 전술</span><strong>${esc(picked.bonusCmd)} ×${picked.bonusMult.toFixed(2)}</strong></div>
             <div><span class="k">초기 군비</span><strong>병력 ${picked.startTroops.toLocaleString()}</strong></div>
             <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(picked.name)}</button>
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
           </div>
         </div>
       </div>
@@ -4946,17 +5002,17 @@ function renderTitleView(ui) {
           <button class="deck-card glass-2 ${ui.pickNation === n.id ? 'on' : ''}" style="--c:${n.color}" data-act="pick-nation" data-id="${n.id}">
             <div class="deck-top">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${n.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${n.sealPath}"/></svg>
-              <strong>${esc(n.name)}</strong>
+              <strong>${esc(nationLabel(n.id, n.name))}</strong>
             </div>
             <span class="deck-sub">${esc(n.doctrine)}</span>
-            <span class="deck-heroine">${esc(HEROINES[n.id].name)} · ${esc(n.bonusCmd)}</span>
+            <span class="deck-heroine">${esc(heroineLabel(n.id, HEROINES[n.id].name))} · ${esc(n.bonusCmd)}</span>
           </button>
         `).join('')}
       </div>
     </div>
 
     <div class="title-footer">
-      <span>19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.6)</span>
+      <span>${esc(t('footerNote'))}</span>
       <span>단축키: <kbd>1~5</kbd> 탭 · <kbd>P</kbd> 칙령 반자동 · <kbd>Space</kbd> 대사 · <kbd>M</kbd> 음소거</span>
     </div>
     ${!ui.ageConfirmed ? `
@@ -4964,7 +5020,7 @@ function renderTitleView(ui) {
         <div class="std-modal glass-4 siege-modal" style="text-align:center;">
           <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} ${esc(t('ageEyebrow'))}</span>
           <h2>${esc(t('ageTitle'))}</h2>
-          <p class="cm-text">본 작품 <b>「제국의 혈통」</b>은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 <b>성인 전용(19+) 전략 시뮬레이션</b>입니다. 만 19세 이상 성인만 입장할 수 있습니다.</p>
+          <p class="cm-text">${esc(t('ageDesc'))}</p>
           <div class="cm-choices two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button class="btn gold lg" data-act="confirm-age">${esc(t('ageEnter'))}</button>
             <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>
@@ -5089,11 +5145,11 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
       <div class="map-top-stack">
         <div class="map-top-left glass-3">
           <span class="dot" style="background:${pn.color}"></span>
-          <strong>${esc(pn.name)}</strong>
+          <strong>${esc(nationLabel(pn.id, pn.name))}</strong>
           <span class="conq-chip" title="패업 목표 22거점">${ownedCount}/40</span>
           <div class="conq-mini-bar desk-only"><div style="width:${Math.min(100, Math.round(ownedCount / 22 * 100))}%;background:${pn.color}"></div></div>
-          <button class="btn ghost sm" data-act="open-diplo">${ico('scroll', 13)} 외교·첩보</button>
-          ${!westOpen ? `<button class="btn gold sm" data-act="reveal-west">${ico('fog', 13)} 서방 정찰</button>` : `<span class="badge-ok desk-only">전역 해방</span>`}
+          <button class="btn ghost sm" data-act="open-diplo">${ico('scroll', 13)} ${esc(t('diploBtn'))}</button>
+          ${!westOpen ? `<button class="btn gold sm" data-act="reveal-west">${ico('fog', 13)} ${esc(t('revealWest'))}</button>` : `<span class="badge-ok desk-only">${esc(t('allOpen'))}</span>`}
         </div>
 
         <div class="mob-ctrl-row">
@@ -5208,19 +5264,19 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
 
       <div class="map-bottom-dock glass-4">
         <div class="dock-row-eco">
-          <button class="dock-btn" data-act="recruit" title="금 480 · 식량 380 소모 → 병력 +${expRec}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('troops', 14)}<span>징병 <small class="dock-meta">+${expRec}</small></span></button>
-          <button class="dock-btn" data-act="farm" title="금 300 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('food', 14)}<span>둔전</span></button>
-          <button class="dock-btn" data-act="trade" title="식량 500 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('gold', 14)}<span>교역</span></button>
+          <button class="dock-btn" data-act="recruit" title="금 480 · 식량 380 소모 → 병력 +${expRec}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('troops', 14)}<span>${esc(t('recruit'))} <small class="dock-meta">+${expRec}</small></span></button>
+          <button class="dock-btn" data-act="farm" title="금 300 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('food', 14)}<span>${esc(t('farm'))}</span></button>
+          <button class="dock-btn" data-act="trade" title="식량 500 소모" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('gold', 14)}<span>${esc(t('trade'))}</span></button>
           <div class="dock-tax">
-            <span class="desk-only">세율</span>
-            <button class="mini-pill ${s.tax === 0 ? 'on' : ''}" data-act="tax" data-v="0">하</button>
-            <button class="mini-pill ${s.tax === 1 ? 'on' : ''}" data-act="tax" data-v="1">중</button>
-            <button class="mini-pill ${s.tax === 2 ? 'on' : ''}" data-act="tax" data-v="2">상</button>
+            <span class="desk-only">${esc(t('tax'))}</span>
+            <button class="mini-pill ${s.tax === 0 ? 'on' : ''}" data-act="tax" data-v="0">${esc(t('taxLow'))}</button>
+            <button class="mini-pill ${s.tax === 1 ? 'on' : ''}" data-act="tax" data-v="1">${esc(t('taxMid'))}</button>
+            <button class="mini-pill ${s.tax === 2 ? 'on' : ''}" data-act="tax" data-v="2">${esc(t('taxHigh'))}</button>
           </div>
         </div>
         <div class="dock-row-turn">
-          <button class="dock-btn night-cta" data-act="go-tab" data-tab="court">${ico('night', 14)}<span>밤의 궁정으로 →</span></button>
-          <button class="dock-btn gold-cta" data-act="next-season">${ico('day', 14)}<span>다음 계절</span></button>
+          <button class="dock-btn night-cta" data-act="go-tab" data-tab="court">${ico('night', 14)}<span>${esc(t('toCourt'))}</span></button>
+          <button class="dock-btn gold-cta" data-act="next-season">${ico('day', 14)}<span>${esc(t('nextSeason'))}</span></button>
         </div>
       </div>
     </div>
@@ -5530,8 +5586,8 @@ function renderBattleView(s) {
             <span>투지 ${b.spirit || 0}%</span>
             <div class="spirit-track"><div class="spirit-fill ${ultReady ? 'full' : ''}" style="width:${Math.min(100, b.spirit || 0)}%"></div></div>
           </div>
-          <button class="btn ghost sm" data-act="battle-speed">배속 ${s.battleSpeed === 2 ? '2×' : '1×'}</button>
-          <button class="btn danger sm" data-act="retreat">퇴각</button>
+          <button class="btn ghost sm" data-act="battle-speed">${esc(t('speedBtn'))} ${s.battleSpeed === 2 ? '2×' : '1×'}</button>
+          <button class="btn danger sm" data-act="retreat">${esc(t('retreatBtn'))}</button>
         </div>
       </div>
 
@@ -5817,7 +5873,7 @@ function renderCourtView(s) {
         </div>
 
         <div class="gift-drawer glass-2">
-          <div class="gd-head"><strong>${ico('gift', 14)} 보물창고 선물하기</strong><span class="muted xs">최애 선물 전달 시 욕망·신뢰 1.8배 상승!</span></div>
+          <div class="gd-head"><strong>${ico('gift', 14)} ${esc(t('giftHead'))}</strong><span class="muted xs">최애 선물 전달 시 욕망·신뢰 1.8배 상승!</span></div>
           ${ownedGifts.length ? `
             <div class="gift-list">
               ${ownedGifts.map(({ relic, cnt }) => {
@@ -5833,7 +5889,7 @@ function renderCourtView(s) {
         </div>
 
         <div class="memories-box">
-          <h4>${ico('scroll', 14)} 기억된 밀회 기록</h4>
+          <h4>${ico('scroll', 14)} ${esc(t('memHead'))}</h4>
           <ul>
             ${h.memories.slice(0, 4).map((m) => `<li>${esc(m)}</li>`).join('')}
           </ul>
@@ -6168,6 +6224,7 @@ function renderArchiveView(s) {
 
 /* === ui/modals.js === */
 // 제국의 혈통 V3.0 — 반응형 시네마틱 모달 (전리품 언박싱 · 19+ 암전 침전 · 밀당 · 도장 연출 · 스캔들)
+
 
 
 
@@ -6646,15 +6703,15 @@ function renderModalOverlay(s) {
         <div class="mg-head">
           <div>
             <span class="cm-kicker">${ico('compass', 13)} 두 손 편하게 즐기는 제국 운영 · 단축키 P</span>
-            <h2>군주 칙령 반자동 &amp; 감상 오토</h2>
+            <h2>${esc(t('decreeTitle'))}</h2>
           </div>
-          <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
+          <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} ${esc(t('closeBtn'))}</button>
         </div>
 
         <div class="decree-mode-row">
-          <button class="decree-mode-card ${ap.mode === 'manual' ? 'on' : ''}" data-act="ap-mode" data-v="manual"><strong>수동 지휘</strong><span>한 수 한 수 직접 손맛</span></button>
-          <button class="decree-mode-card ${ap.mode === 'decree' ? 'on' : ''}" data-act="ap-mode" data-v="decree"><strong>칙령 반자동 ★</strong><span>성향대로 진행 · 핵심 순간 정지</span></button>
-          <button class="decree-mode-card ${ap.mode === 'watch' ? 'on' : ''}" data-act="ap-mode" data-v="watch"><strong>감상 오토</strong><span>무터치 드라마 관전 (언제든 개입)</span></button>
+          <button class="decree-mode-card ${ap.mode === 'manual' ? 'on' : ''}" data-act="ap-mode" data-v="manual"><strong>${esc(t('decreeManual'))}</strong><span>한 수 한 수 직접 손맛</span></button>
+          <button class="decree-mode-card ${ap.mode === 'decree' ? 'on' : ''}" data-act="ap-mode" data-v="decree"><strong>${esc(t('decreeSemi'))}</strong><span>성향대로 진행 · 핵심 순간 정지</span></button>
+          <button class="decree-mode-card ${ap.mode === 'watch' ? 'on' : ''}" data-act="ap-mode" data-v="watch"><strong>${esc(t('decreeWatch'))}</strong><span>무터치 드라마 관전 (언제든 개입)</span></button>
         </div>
 
         <div class="decree-grid">
@@ -6706,7 +6763,7 @@ function renderModalOverlay(s) {
           </div>
         </div>
         <div class="io-btns">
-          <button class="btn gold" data-act="close-modal">설정 적용하고 돌아가기</button>
+          <button class="btn gold" data-act="close-modal">${esc(t('applyClose'))}</button>
         </div>
       </div>
     </div>`;
