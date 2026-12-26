@@ -1,6 +1,7 @@
 // 제국의 혈통 V3.0 — 실제 Chrome E2E 검증기 (1920 / 1366 / Steam Deck 1280×800 / 모바일 390×844)
 import { CDP, sleep, waitForJson } from './qa_cdp.mjs';
 import { verifyOffline } from './qa_offline.mjs';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -46,6 +47,7 @@ try {
 
   // 1. Title East & West
   await cdp.shot('01_title_east');
+  await cdp.checkAudio('title');
   await cdp.click('[data-act="title-region"][data-region="west"]');
   await cdp.click('[data-act="pick-nation"][data-id="7"]'); // 비잔티움
   await cdp.shot('02_title_west');
@@ -55,6 +57,7 @@ try {
   await cdp.click('[data-act="pick-nation"][data-id="0"]');
   await cdp.click('[data-act="start-game"]');
   await cdp.shot('03_map_fog');
+  await cdp.checkAudio('map');
 
   // 2. Reveal West Frontier (40 cities!) & inspect Diplomacy Council
   await cdp.click('[data-act="reveal-west"]');
@@ -72,6 +75,7 @@ try {
   await cdp.click('[data-act="start-battle"]');
   await cdp.click('[data-act="tactic"][data-cmd="화살"]', 80);
   await cdp.shot('05_battle_canvas_volley', 100);
+  await cdp.checkAudio('battle');
   await cdp.eval('window.__V3_DEBUG__.getState().battle && (window.__V3_DEBUG__.getState().battle.spirit = 100)');
   await cdp.click('[data-act="tactic"][data-cmd="공성"]', 80);
   await cdp.shot('05b_battle_greekfire_fx', 100);
@@ -104,8 +108,10 @@ try {
   await cdp.shot('06_court_diamond', 350);
   await cdp.click('[data-act="talk"]', 450);
   await cdp.shot('06b_court_banter_cinematic', 380);
+  await cdp.checkAudio('court');
   await cdp.click('[data-act="banter-pick"][data-pick="a"]', 420);
   await cdp.shot('06c_court_banter_reaction', 320);
+  await cdp.checkAudio('court', 'h0_talk_a');
   await cdp.click('[data-act="close-modal"]');
 
   // 5. Loot Unboxing cinematic
@@ -128,6 +134,25 @@ try {
   await cdp.click('[data-act="go-tab"][data-tab="archive"]');
   await cdp.click('[data-act="archive-sub"][data-sub="system"]');
   await cdp.shot('10_archive_audio_mixer', 300);
+  const beforePreview = await cdp.eval('JSON.stringify(window.__V3_DEBUG__.getState())');
+  await cdp.click('[data-act=preview-conquest]', 50);
+  await cdp.shot('fall_breach', 470);
+  await cdp.shot('fall_title', 1040);
+  await cdp.checkAudio('court', 'h2_talk', 5000);
+  await cdp.shot('fall_preview', 550);
+  await cdp.click('[data-fall=exit]');
+  assert.equal(await cdp.eval('JSON.stringify(window.__V3_DEBUG__.getState())'), beforePreview);
+  for (const key of ['h1_talk', 'h2_talk', 'h0_talk_a']) {
+    await cdp.click('[data-clip="' + key + '"]');
+    await cdp.checkAudio('map', key);
+  }
+  await cdp.checkAudio('map', undefined, 5500);
+  await cdp.click('[data-clip=h1_talk]');
+  await cdp.click('[data-act=toggle-audio]');
+  await cdp.checkAudio(undefined);
+  await cdp.click('[data-act=toggle-audio]');
+  await cdp.checkAudio('map');
+  console.log('AUDIO: four loops, text-only skip, dialogue, preview, duck, restore and mute passed');
 
   // 9. Overflow checks across 4 viewports!
   await cdp.click('[data-act="go-tab"][data-tab="map"]');
@@ -183,6 +208,27 @@ try {
   await cdp.shot('17_en_title_i18n', 250);
   await cdp.click('[data-act="toggle-lang"]');
 
+  // Play out the final siege turn through the real UI, then resolve exactly one pact.
+  await cdp.click('[data-act=start-game]');
+  await cdp.click('[data-act=select-city][data-id="10"]');
+  await cdp.click('[data-act=start-battle]');
+  await cdp.checkAudio('battle');
+  await cdp.eval('Object.assign(window.__V3_DEBUG__.getState().battle,{wall:5,b:301,em:1})');
+  await cdp.click('[data-act=tactic][data-cmd="공성"]');
+  assert.equal(await cdp.eval("document.querySelector('.conquest')?.dataset.entry"), 'breach');
+  assert.ok(await cdp.eval('(()=>{const a=window.__V3_DEBUG__.getAudio();return !a.voice&&!a.scene&&!a.synth})()'));
+  await cdp.checkAudio('court','h2_talk',6000);
+  await cdp.shot('fall_choice',600);
+  await cdp.send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await cdp.shot('fall_mobile',420);
+  assert.equal(await cdp.overflow(),false);
+  const gold = await cdp.eval('window.__V3_DEBUG__.getState().gold');
+  await cdp.click('[data-act=capture-pact][data-choice=bargain]');
+  assert.equal(await cdp.eval('window.__V3_DEBUG__.getState().gold'),gold+250);
+  assert.equal(await cdp.eval('window.__V3_DEBUG__.getState().heroines[2].pactStep'),3);
+  assert.equal(await cdp.eval('window.__V3_DEBUG__.getAudio().voice'),undefined);
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  console.log('CONQUEST: archive preview unchanged, live siege, silence, voice, pact and cleanup passed');
   await verifyOffline(cdp);
   console.log('OVERFLOW:', JSON.stringify({ over1920, over1366, over1280, over390, over390Court, over390Decree, over390Battle }));
   console.log('ERRORS_COUNT:', cdp.errors.length);

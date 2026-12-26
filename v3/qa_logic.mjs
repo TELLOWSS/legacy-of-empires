@@ -82,6 +82,25 @@ test('전투(그리스의 불) + 전후 회담 + 전리품 언박싱 체인', ()
   assert.equal(s.modal?.type, 'unbox');
 });
 
+test('요양 함락 · 성벽 붕괴, 항복, 강행, 협상, 재회 및 저장 복귀', () => {
+  for (const [wall, choice, entry] of [[4,null,'breach'],[35,null,'open'],[85,'breach','force'],[85,'negotiate','negotiate'],[85,'negotiate','reunion']]) {
+    const s = createInitialState(0,1);
+    if (entry === 'reunion') s.heroines[2].pactStep = 3;
+    assert.ok(startBattle(s,10).ok);
+    Object.assign(s.battle,{wall, b:301, em:1, spirit:100});
+    assert.equal(executeTactic(s,'필살기').win,true);
+    if (choice) {
+      assert.equal(s.modal.type,'gate_choice');
+      resolveGateChoice(s,choice);
+    }
+    const restored = JSON.parse(serializeState(s));
+    validateState(restored);
+    assert.equal(restored.cities[10].owner,0);
+    assert.equal(restored.modal.type, entry === 'reunion' ? 'capture_reunion' : 'capture');
+    if (entry !== 'reunion') assert.equal(restored.modal.entry,entry);
+  }
+});
+
 // 4. 최애 선물 1.8배 반응 & 비기 도구
 test('최애 선물 1.8배 상승 & 위조 인장 도구 사용', () => {
   const s = createInitialState(0, 1);

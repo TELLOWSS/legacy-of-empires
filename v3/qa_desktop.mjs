@@ -35,6 +35,8 @@ try {
   assert.equal(await cdp.eval('typeof window.STEAM_BRIDGE?.cloudLoad'), 'function');
   assert.equal(await cdp.eval('(async()=> (await window.STEAM_BRIDGE.isSteamAvailable()).available)()'),false);
   await cdp.click('[data-act=confirm-age]');
+  const audioPilot = await cdp.eval('!!window.BLOODLINE_AUDIO');
+  if (audioPilot) await cdp.checkAudio('title');
   await cdp.click('[data-act=toggle-audio]');
   await cdp.click('[data-act=start-game]');
   await cdp.click('[data-act=recruit]');
@@ -56,7 +58,34 @@ try {
   assert.equal(await cdp.eval('JSON.parse(localStorage.bloodline_v3_audio).enabled'),false);
   await cdp.click('[data-act=continue-auto]');
   assert.equal(await cdp.eval('window.__V3_DEBUG__.getSummary().troops'),summary.troops);
-  const loaded = await cdp.eval(`Promise.all(Object.values(window.ASSETS).flatMap(bucket=>Object.values(bucket)).map(src=>{ const image=new Image(); image.src=src; return image.decode().then(()=>image.naturalWidth>0) }))`);
+  if (audioPilot) {
+    await cdp.click('[data-act=toggle-audio]');
+    await cdp.checkAudio('map');
+    await cdp.click('[data-act=go-tab][data-tab=archive]');
+    await cdp.click('[data-act=archive-sub][data-sub=system]');
+    if (await cdp.eval('!!document.querySelector("[data-act=preview-conquest]")')) {
+      await cdp.click('[data-act=preview-conquest]');
+      await cdp.checkAudio('court','h2_talk',6000);
+      await cdp.click('[data-fall=exit]');
+      await cdp.checkAudio('map');
+      console.log('DESKTOP CONQUEST PASS');
+    }
+    await cdp.eval('window.__V3_DEBUG__.forceUnlockHeroineNight(2)');
+    await cdp.click('[data-act=talk]');
+    await cdp.checkAudio('court', 'h2_talk');
+    console.log('DESKTOP AUDIO PASS');
+  }
+  // Hidden Electron windows can defer image.decode() until the next paint.
+  const loaded = await cdp.eval(`Promise.all(Object.values(window.ASSETS).flatMap(bucket => Object.values(bucket)).map(src =>
+    new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => createImageBitmap(image).then(bitmap => {
+        resolve(bitmap.width > 0 && bitmap.height > 0);
+        bitmap.close();
+      }, reject);
+      image.onerror = () => reject(new Error(src));
+      image.src = src;
+    })))`);
   assert.equal(loaded.length,28);
   assert.ok(loaded.every(Boolean));
   assert.deepEqual(cdp.errors,[]);

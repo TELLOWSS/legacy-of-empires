@@ -117,6 +117,7 @@ export function renderTitleView(ui) {
             <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>
           </div>
           <span class="muted xs">등장인물은 전원 만 26~32세 성인이며, 기기 내 localStorage에 확인 상태가 저장됩니다.</span>
+          <span class="muted xs">배경음악과 일부 한국어 대사에 AI 생성 음원을 사용했습니다.</span>
         </div>
       </div>
     ` : ''}

@@ -109,10 +109,18 @@ export function renderArchiveView(s) {
             <input type="range" min="0" max="100" value="${Math.round(sound.sfxVol * 100)}" data-vol="sfx" />
           </div>
           <div class="mixer-row">
-            <label>성우 보이스 훅 <span>${Math.round(sound.voiceVol * 100)}%</span></label>
+            <label>인물 음성 <span>${Math.round(sound.voiceVol * 100)}%</span></label>
             <input type="range" min="0" max="100" value="${Math.round(sound.voiceVol * 100)}" data-vol="voice" />
           </div>
-          <p class="muted sm">※ 외부 성우 파일(<code>dist/audio/voice/h{id}_{cue}.ogg</code>) 배치 시 자동 재생됩니다. 현재는 10대 문명권 Web Audio 선율 + 효과음이 기본 작동합니다.</p>
+          <hr class="hairline" />
+          <h3>${ico('court', 16)} 한국어 음성 미리듣기</h3>
+          <div class="subtab-bar">
+            ${['h0_talk_a','h1_talk','h2_talk'].map((key, id) =>
+              `<button class="btn ghost sm" data-act="preview-voice" data-clip="${key}">${ico('volume', 14)} ${esc(HEROINES[id].name)}</button>`
+            ).join('')}
+          </div>
+          <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 11개가 수록되어 있습니다. 대사 중에는 음악이 작아집니다.</p>
+          <button class="btn gold sm" data-act="preview-conquest">요양 함락 · 연화와의 첫 대면 보기</button>
         </div>
 
         <div class="panel-card glass-2">

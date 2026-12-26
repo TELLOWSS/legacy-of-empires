@@ -1137,6 +1137,72 @@ kbd {
   .ap-pill { padding: 4px 8px; font-size: 10.5px; }
 }
 
+.conquest {
+  position:fixed; inset:0; overflow:hidden; isolation:isolate; color:#f9efdf;
+  background:#090909; font-family:var(--font-serif); word-break:keep-all;
+}
+.fall-land,.fall-breach,.fall-dust,.fall-victory,.fall-meeting {position:absolute; inset:0}
+.fall-land {background:center 44% / cover; opacity:.65; transition:opacity .75s}
+.fall-breach {background:radial-gradient(ellipse,transparent 35%,#100903d9); overflow:hidden}
+.fall-breach canvas {position:absolute; width:max(102vw, 145vh); top:52%; left:50%; transform:translate(-50%,-50%); filter:drop-shadow(0 10px 18px #100907)}
+.fall-dust {background:radial-gradient(ellipse at 50% 70%, #ffd699a6,transparent 53%); animation:fall-plume 1.4s .33s both}
+.fall-victory {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  text-shadow:0 3px 14px black; background:linear-gradient(transparent,#130e09df 55%,#0b0806d9);
+  animation:fall-inscription .64s .85s both;
+}
+.fall-victory strong {font-size:clamp(40px,7vw,102px); font-weight:700; letter-spacing:.075em}
+.fall-victory span,.fall-eyebrow {color:#efcd89; font-size:14px; letter-spacing:.18em}
+.fall-victory small {font-size:18px; color:#f8dca3; border-top:1px solid #e8b96580; padding:14px 52px}
+.fall-tools {position:absolute; top:max(14px,env(safe-area-inset-top)); right:18px; display:flex; gap:8px; font-family:var(--font-sans)}
+.fall-tools .btn {background:#120f0cdf; color:#f9dfb2}
+.fall-tools [hidden] {display:none}
+.fall-breach,.fall-victory,.fall-meeting,.fall-decisions {transition:opacity .5s}
+.conquest[data-phase=impact] .fall-meeting,.fall-decisions[inert] {opacity:0; visibility:hidden}
+.conquest:not([data-phase=impact]) .fall-breach,.conquest:not([data-phase=impact]) .fall-victory {display:none}
+.conquest:not([data-phase=impact]) .fall-land {opacity:.33}
+.fall-meeting {display:grid; grid-template-columns:46% 54%; overflow-y:auto; background:linear-gradient(95deg,#100d08a6,transparent 31%,#120f0aec 56%,#090808db)}
+.fall-portrait {position:sticky; top:0; height:100dvh; mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.fall-portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.fall-meeting article {align-self:center; padding:65px 8vw 44px 1vw; max-width:780px; text-shadow:0 2px 6px #080709}
+.fall-eyebrow {display:flex;align-items:center;gap:10px; padding-bottom:14px;border-bottom:1px solid #d3a35370}
+.fall-meeting h2 {display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; font-size:clamp(35px,4vw,64px); margin:18px 0 14px}
+.fall-meeting h2 small {font-size:16px; color:#c8ae83; font-weight:400}
+.fall-setting,.fall-warning {font-size:15px; line-height:1.65; color:#d9c9b7; margin:0}
+.fall-warning {margin-bottom:20px}
+.fall-meeting blockquote {font-size:clamp(20px,1.8vw,31px); line-height:1.65; margin:12px 0 18px}
+.fall-options {display:grid; gap:8px; font-family:var(--font-sans)}
+.fall-options .choice-btn {background:#191711ac; padding:12px 18px}
+.fall-options .choice-btn:hover,.fall-options .choice-btn:focus-visible {border-color:var(--gold); background:#533821a6}
+.fall-options strong {font-size:15px; font-family:var(--font-serif)}
+.fall-options span {font-size:13px; color:#cebfad}
+@keyframes fall-plume {0% {opacity:0;transform:scale(.55)} 20% {opacity:1} 100% {opacity:0;transform:scale(1.4)}}
+@keyframes fall-inscription {from {opacity:0;letter-spacing:.35em} to {opacity:1;letter-spacing:.02em}}
+@keyframes fall-arrival {from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none}}
+.conquest:not([data-phase=impact]) .fall-meeting,.conquest[data-phase=choose] .fall-decisions {animation:fall-arrival .55s both}
+.conquest.instant * {animation:none!important; transition:none!important}
+@media(max-width:760px) and (orientation:portrait) {
+  .fall-meeting {display:block;background:#0e0c09da}
+  .fall-portrait {position:relative;height:clamp(210px,35dvh,390px); mask-image:linear-gradient(#000 70%,transparent)}
+  .fall-portrait img {object-position:center 18%}
+  .fall-meeting article {position:relative; margin-top:-28px; padding:0 6vw 28px}
+  .fall-eyebrow {font-size:12px;padding-bottom:8px}
+  .fall-meeting h2 {margin:8px 0; font-size:31px}
+  .fall-meeting h2 small,.fall-warning,.fall-setting {font-size:13px}
+  .fall-meeting blockquote {font-size:18px; margin:8px 0 12px}
+  .fall-warning {margin-bottom:13px}
+  .fall-options .choice-btn {padding:9px 12px}
+  .fall-breach canvas {width:185vw}
+}
+@media(max-height:650px) and (orientation:landscape) {
+  .fall-meeting article {padding:54px 4vw 20px 0}
+  .fall-meeting h2 {font-size:32px; margin:6px 0}
+  .fall-meeting blockquote {font-size:17px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .conquest * {animation:none!important; transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1144,7 +1210,7 @@ kbd {
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"}};
-window.__BLOODLINE_VOICE_ENABLED__ = false;
+window.BLOODLINE_AUDIO = {"title":"audio/bgm/title.ogg","map":"audio/bgm/map.ogg","battle":"audio/bgm/battle.ogg","court":"audio/bgm/court.ogg","h0_captured":"audio/voice/h0_captured.ogg","h0_talk_a":"audio/voice/h0_talk_a.ogg","h0_talk_b":"audio/voice/h0_talk_b.ogg","h1_home":"audio/voice/h1_home.ogg","h1_captured":"audio/voice/h1_captured.ogg","h1_talk":"audio/voice/h1_talk.ogg","h1_talk_a":"audio/voice/h1_talk_a.ogg","h1_talk_b":"audio/voice/h1_talk_b.ogg","h2_talk":"audio/voice/h2_talk.ogg","h2_talk_a":"audio/voice/h2_talk_a.ogg","h2_talk_b":"audio/voice/h2_talk_b.ogg"};
 </script>
 <script>
 (() => {
@@ -2045,8 +2111,7 @@ function heroineLabel(id, koFallback) {
 
 
 /* === engine/audio.js === */
-// 제국의 혈통 V3.3 — 저작권 프리 다중 레이어 절차적 오디오 엔진 (드론 패드 + 에코 딜레이 + 10대 문명 음색 + 전장 텐션 + 노이즈 폴리)
-// ※ 외부 저작권 음원 0건! Steam 상업 배포 리스크 제로. (dist/audio/ 확장 슬롯도 그대로 유지)
+// Web Audio mixer. Pre-recorded scene loops and dialogue share the existing SFX context.
 
 class SoundEngine {
   constructor() {
@@ -2067,6 +2132,11 @@ class SoundEngine {
     this.sfxGain = null;
     this.voiceAudio = null;
     this.bgmAudio = null;
+    this.clips = new Map();
+    this.musicRequest = 0;
+    this.voiceRequest = 0;
+    this.visibleCue = '';
+    this.loopKey = null;
     if (typeof localStorage !== 'undefined') {
       try {
         const p = JSON.parse(localStorage.getItem('bloodline_v3_audio') || '{}');
@@ -2093,6 +2163,9 @@ class SoundEngine {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.voiceGain = this.ctx.createGain();
+      this.voiceGain.gain.value = this.voiceVol;
+      this.voiceGain.connect(this.ctx.destination);
       this.bgmGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain.gain.value = this.bgmVol;
@@ -2124,37 +2197,114 @@ class SoundEngine {
   }
 
   setEnabled(on) {
-    this.enabled = !!on; this.savePrefs();
-    if (!this.enabled) { this.stopLoop(); this.stopVoice(); if (this.bgmAudio) this.bgmAudio.pause(); }
-    else { this.ensure(); this.startLoop(); }
+    this.enabled = !!on;
+    this.savePrefs();
+    if (!this.enabled) {
+      this.stopLoop();
+      this.stopVoice();
+      if (this.ctx) {
+        this.bgmGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.bgmGain.gain.value = this.sfxGain.gain.value = 0;
+      }
+    } else if (this.ensure()) {
+      this.sfxGain.gain.value = this.sfxVol;
+      this.mixMusic();
+      this.startLoop();
+    }
+  }
+
+  mixMusic() {
+    if (!this.ctx) return;
+    const param = this.bgmGain.gain, now = this.ctx.currentTime;
+    const duck = !!this.voiceAudio && this.voiceVol > 0;
+    param.cancelScheduledValues(now);
+    param.setTargetAtTime(this.enabled ? this.bgmVol * (duck ? 0.5 : 1) : 0, now, duck ? 0.035 : 0.1);
   }
 
   setVolume(channel, val) {
     const v = Math.max(0, Math.min(1, val));
-    if (channel === 'bgm') { this.bgmVol = v; if (this.bgmGain) this.bgmGain.gain.value = v; if (this.bgmAudio) this.bgmAudio.volume = v; }
-    else if (channel === 'sfx') { this.sfxVol = v; if (this.sfxGain) this.sfxGain.gain.value = v; }
-    else if (channel === 'voice') { this.voiceVol = v; if (this.voiceAudio) this.voiceAudio.volume = v; }
+    if (channel === 'bgm') { this.bgmVol = v; this.mixMusic(); }
+    else if (channel === 'sfx') { this.sfxVol = v; if (this.sfxGain) this.sfxGain.gain.value = this.enabled ? v : 0; }
+    else if (channel === 'voice') {
+      this.voiceVol = v;
+      if (this.voiceGain) this.voiceGain.gain.value = v;
+      this.mixMusic();
+    }
     this.savePrefs();
   }
 
   setScene(scene, nationId = this.nationId) {
-    if (this.scene === scene && this.nationId === nationId) return;
-    this.scene = scene; this.nationId = nationId; this.step = 0;
-    if (this.enabled && this.ctx) { this.stopLoop(); this.startLoop(); }
+    this.scene = scene;
+    this.nationId = nationId;
+    if (this.enabled && this.ctx) this.startLoop();
   }
 
   setBattleIntensity(high) { this.battleHigh = !!high; }
 
-  playVoice(heroineId, cueKey) {
-    this.stopVoice();
-    if (!this.enabled || typeof window === 'undefined' || !window.__BLOODLINE_VOICE_ENABLED__) return;
-    try {
-      const a = new Audio(`audio/voice/h${heroineId}_${cueKey}.ogg`);
-      a.volume = this.voiceVol; this.voiceAudio = a; a.play().catch(() => {});
-    } catch {}
+  // Full-file requests also work with a service worker offline (no HTTP Range requests).
+  clip(key) {
+    if (!this.clips.has(key)) {
+      const url = window.BLOODLINE_AUDIO[key];
+      const bytes = new Promise((resolve, reject) => {
+        const req = new XMLHttpRequest();
+        req.open('GET', url);
+        req.responseType = 'arraybuffer';
+        req.timeout = 12000;
+        req.onload = () => req.response?.byteLength && (req.status === 200 || req.status === 0)
+          ? resolve(req.response) : reject(new Error(key));
+        req.onerror = req.ontimeout = reject;
+        req.send();
+      });
+      this.clips.set(key, bytes.then(data => this.ctx.decodeAudioData(data)).catch(err => {
+        this.clips.delete(key);
+        throw err;
+      }));
+    }
+    return this.clips.get(key);
   }
 
-  stopVoice() { if (this.voiceAudio) { try { this.voiceAudio.pause(); this.voiceAudio = null; } catch {} } }
+  async playClip(key) {
+    this.stopVoice();
+    if (!key || !this.voiceVol || !this.ensure() || !window.BLOODLINE_AUDIO?.[key]) return;
+    const request = this.voiceRequest;
+    try {
+      const buffer = await this.clip(key);
+      if (request !== this.voiceRequest) return;
+      const node = this.ctx.createBufferSource();
+      node.buffer = buffer;
+      node.connect(this.voiceGain);
+      node.onended = () => {
+        if (this.voiceAudio?.node === node) {
+          this.voiceAudio = null;
+          this.mixMusic();
+        }
+      };
+      this.voiceAudio = {key, node};
+      this.mixMusic();
+      node.start();
+      return buffer.duration;
+    } catch {
+      if (request === this.voiceRequest) this.stopVoice();
+    }
+  }
+
+  playVoice(heroineId, cueKey) {
+    this.playClip('h' + heroineId + '_' + cueKey);
+  }
+
+  stopVoice() {
+    this.voiceRequest++;
+    if (!this.voiceAudio) return;
+    this.voiceAudio.node.stop();
+    this.voiceAudio = null;
+    this.mixMusic();
+  }
+
+  syncCue(key) {
+    if (this.visibleCue === key) return;
+    this.visibleCue = key;
+    this.playClip(key);
+  }
 
   noiseBurst(dur, filterType, freq, q = 1, gain = 0.14, delay = 0, bus = 'sfx') {
     const ctx = this.ensure(); if (!ctx || !this.noiseBuf) return;
@@ -2216,6 +2366,17 @@ class SoundEngine {
 
   sfx(kind) {
     if (!this.enabled) return;
+    if (kind === 'breach' || kind === 'gate') {
+      const heavy = kind === 'breach';
+      this.drumHit(heavy ? 78 : 104, 0.64, heavy ? 0.43 : 0.18);
+      this.noiseBurst(0.86, 'lowpass', heavy ? 630 : 340, 1, 0.32);
+      for (let i = 0; i < (heavy ? 13 : 5); i++) {
+        const offset = 0.04 + i * (heavy ? 0.046 : 0.103);
+        this.noiseBurst(0.16, 'bandpass', 430 + (i * 571 % 2300), 2, 0.11, offset);
+        this.drumHit(135 + (i * 73 % 116), 0.12, 0.061, offset);
+      }
+      return;
+    }
     if (kind === 'click') { this.tone(490, 0.05, 'triangle', 0.045, 0, 320); this.noiseBurst(0.022, 'highpass', 2100, 1, 0.018); }
     else if (kind === 'horn') {
       // Deep war horn call
@@ -2275,8 +2436,35 @@ class SoundEngine {
     else if (kind === 'coin') { this.tone(987, 0.1, 'sine', 0.065, 0); this.tone(1318, 0.28, 'sine', 0.065, 0.07, null, 'sfx', true); }
   }
 
-  startLoop() {
-    this.stopLoop(); if (!this.enabled) return;
+  async startLoop() {
+    if (!this.ctx || !this.enabled || this.loopKey === this.scene) return;
+    this.stopLoop(this.scene === 'silence' ? 0.18 : 0.65);
+    const request = this.musicRequest;
+    const key = this.loopKey = this.scene;
+    if (key === 'silence') return;
+    this.step = 0;
+    if (window.BLOODLINE_AUDIO?.[key]) {
+      try {
+        const buffer = await this.clip(key);
+        if (request !== this.musicRequest) return;
+        const node = this.ctx.createBufferSource(), fade = this.ctx.createGain();
+        node.buffer = buffer;
+        node.loop = true;
+        node.connect(fade);
+        fade.connect(this.bgmGain);
+        fade.gain.setValueAtTime(0, this.ctx.currentTime);
+        fade.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 0.55);
+        node.start();
+        this.bgmAudio = {key, node, fade};
+        return;
+      } catch {
+        if (request !== this.musicRequest) return;
+      }
+    }
+    this.startSynth();
+  }
+
+  startSynth() {
     // 10대 문명권 고유 선율 + 악기 음색 (triangle pluck vs sine flute vs low organ/choir pad)
     const nationProfiles = [
       { scale: [196, 220, 261.63, 293.66, 329.63, 261.63], wave: 'triangle', pad: [98, 146.83], drum: false },       // 고려 가야금
@@ -2321,7 +2509,17 @@ class SoundEngine {
     this.timer = setTimeout(tick, 120);
   }
 
-  stopLoop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  stopLoop(seconds = 0) {
+    this.musicRequest++;
+    this.loopKey = null;
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (!this.bgmAudio) return;
+    const {node, fade} = this.bgmAudio, now = this.ctx.currentTime;
+    this.bgmAudio = null;
+    fade.gain.cancelAndHoldAtTime(now);
+    fade.gain.linearRampToValueAtTime(0, now + seconds);
+    node.stop(now + seconds);
+  }
 }
 const sound = new SoundEngine();
 
@@ -3223,7 +3421,7 @@ function talkHeroine(s, id, openModal = true) {
   const res = spendNightAP(s, 0); if (!res.ok) return res;
   if (s.coachStep === 2) s.coachStep = 3;
   if (!openModal) { h.trust = clamp(h.trust + 14); h.desire = clamp(h.desire + 9); h.guard = clamp(h.guard - 10); return { ok: true }; }
-  sound.sfx('silk'); sound.playVoice(id, 'talk');
+  sound.sfx('silk');
   s.modal = { type: 'cine_banter', kind: 'talk', heroineId: id, step: 0 };
   autoSave(s); return { ok: true };
 }
@@ -3972,7 +4170,8 @@ function executeTactic(s, cmd) {
       d = Math.min(b.b, Math.round(b.b * (b.isRival ? 0.24 : 0.20))); b.b -= d; b.em = Math.max(0, b.em - mSwing); b.m = Math.min(100, b.m + (b.isRival ? 22 : 16));
       if (b.isRival) s.prestige = clamp(s.prestige + 8);
       note = b.isRival ? `숙적 ${b.enemyGeneral} 일기토 격파! 명성 +8 · 적 사기 붕괴!` : `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`;
-      sound.sfx('duel'); sound.sfx('win');
+      sound.sfx('duel');
+      if (b.b >= 300 && b.em > 0) sound.sfx('win');
     }
     else { l = Math.min(b.a, Math.round(b.a * 0.12)); b.a -= l; b.m = Math.max(0, b.m - 18); note = `일기토 패배! ${b.enemyGeneral}의 반격!`; sound.sfx('duel'); sound.sfx('lose'); }
     b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
@@ -4049,7 +4248,7 @@ function finishBattle(s, win, retreated = false) {
 
   s.lastBattleReport = { win, retreated, isDefense: !!b.isDefense, cityName: city.name, enemyName: en.name, round: b.round, startA: b.startA, endA: b.a, startB: b.startB, endB: b.b, lootGold: win ? 680 + (city.capital ? 420 : 0) : 0 };
   s.battle = null;
-  sound.setScene('map', s.playerNation);
+  if (!win || b.isDefense) sound.setScene('map', s.playerNation);
 
   if (b.isDefense) {
     if (win) {
@@ -4108,22 +4307,22 @@ function finishBattle(s, win, retreated = false) {
       const up = rollBattleLoot(s, city.origin);
       if (up && (up.rarity === 'epic' || up.rarity === 'legendary')) s.pendingLoot = up;
     }
-    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate };
+    // The occupied city has a 20-point repair floor. Preserve the actual siege outcome before repairs.
+    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate,
+      entry: b.wall <= 0 ? 'breach' : 'open' };
+    sound.setScene(isReunion ? 'map' : 'silence', s.playerNation);
+    if (isReunion) sound.sfx('win');
 
     pushChronicle(s, 'war', `${pn.name}, ${en.name}의 ${city.name} 함락! 전리품 금 +${s.lastBattleReport.lootGold}`);
     pushLog(s, `${city.name} 함락! ${isReunion ? `${h.name} 재회 및 전리품 정리` : `${h.name}와의 전후 회담 및 전리품 상자`}.`);
     if (city.capital) {
       s.modal = { type: 'capital_fall', cityId: city.id, nationId: b.enemyNationId, heroineId: h.id, foeDestroyed: !enemy.alive, lootGold: s.lastBattleReport.lootGold };
-      sound.sfx('bell');
     } else if (needsGate) {
       s.modal = { type: 'gate_choice', cityId: city.id, wall: b.wall, heroineId: h.id };
-      sound.sfx('win');
     } else if (isReunion) {
       s.modal = { type: 'capture_reunion', ...s.pendingCaptureMeta, lootName: s.pendingLoot?.name || '' };
-      sound.sfx('win');
     } else {
       s.modal = { type: 'capture', ...s.pendingCaptureMeta };
-      sound.sfx('win');
     }
   } else {
     s.prestige = clamp(s.prestige - 5);
@@ -4161,7 +4360,7 @@ function resolveGateChoice(s, choice) {
   if (meta?.isReunion) {
     s.modal = { type: 'capture_reunion', ...meta, lootName: s.pendingLoot?.name || '' };
   } else if (meta) {
-    s.modal = { type: 'capture', ...meta };
+    s.modal = { type: 'capture', ...meta, entry: choice === 'breach' ? 'force' : 'negotiate' };
   } else {
     s.modal = null;
   }
@@ -5100,6 +5299,7 @@ function renderTitleView(ui) {
             <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>
           </div>
           <span class="muted xs">등장인물은 전원 만 26~32세 성인이며, 기기 내 localStorage에 확인 상태가 저장됩니다.</span>
+          <span class="muted xs">배경음악과 일부 한국어 대사에 AI 생성 음원을 사용했습니다.</span>
         </div>
       </div>
     ` : ''}
@@ -5843,6 +6043,227 @@ function syncCineFx(kind = 'embers') {
 function stopCineFx() {
   if (cineRaf) { cancelAnimationFrame(cineRaf); cineRaf = null; }
   cinePts = [];
+}
+
+
+/* === ui/conquest.js === */
+// The campaign owns the outcome. This view owns only the brief transition and can be discarded at any time.
+
+
+
+
+function animateGate(canvas, image, entry) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const collapse = entry === 'breach';
+  const force = entry === 'force';
+  // Coordinates are in the original fortress artwork. Each displaced stone has its own impulse and spin.
+  const blocks = [];
+  const left = collapse ? 174 : 210, right = 520 - left, top = collapse ? 123 : 235;
+  for (let y = top; y < 348; y += 19) {
+    let x = left;
+    while (x < right) {
+      const w = Math.min(right - x, 20 + Math.floor(Math.random() * 21));
+      const dir = (x + w / 2 - 260) / 85;
+      blocks.push({x, y, w, h: Math.min(19,348-y), delay: Math.abs(dir)*0.13 + Math.random()*0.08,
+        chip: 0.08 + Math.random()*0.24,
+        vx: dir * 132 + Math.random()*64-32, vy: -50 - Math.random()*115, spin: Math.random()*8-4});
+      x += w;
+    }
+  }
+  const sparks = Array.from({length:100}, () => ({
+    x: 210 + Math.random()*100, y: 205 + Math.random()*78, vx: Math.random()*420-210,
+    vy: -Math.random()*300, radius: 0.5 + Math.random()*1.7,
+  }));
+  let frame;
+  const start = performance.now();
+  const paint = now => {
+    const t = (now-start)/1000 - 0.33;
+    if (image.naturalWidth) {
+      ctx.setTransform(2,0,0,2,0,0);
+      ctx.clearRect(0,0,780,400);
+      const shake = t > 0 && (collapse || force) ? 5 * Math.exp(-6*t) : 0;
+      ctx.translate(130+Math.sin(79*t)*shake, Math.cos(54*t)*shake);
+      const draw = (x,y,w,h,dx=x,dy=y) => ctx.drawImage(image,x,y,w,h,dx,dy,w,h);
+      draw(0,0,520,top);
+      draw(0,top,left,350-top);
+      draw(right,top,left,350-top);
+      if (t <= 0) draw(left,top,right-left,350-top);
+      else if (collapse || force) {
+        for (const b of blocks) {
+          const dt = Math.max(0,t-b.delay);
+          const y = b.y + b.h/2 + b.vy*dt + 470*dt*dt;
+          if (y > 397) continue;
+          ctx.save();
+          ctx.translate(b.x + b.w/2 + b.vx*dt, y);
+          ctx.rotate(b.spin*dt);
+          if (dt > 0.02) {
+            const w = b.w/2, h = b.h/2, c = b.chip;
+            ctx.beginPath();
+            ctx.moveTo(-w,-h+c*h);
+            ctx.lineTo(w*(1-c),-h);
+            ctx.lineTo(w,-h/2);
+            ctx.lineTo(w*(1-c/2),h);
+            ctx.lineTo(-w*(1-c),h*(1-c));
+            ctx.lineTo(-w,0);
+            ctx.closePath();
+            ctx.fillStyle = '#34261a';
+            ctx.translate(0,2);
+            ctx.fill();
+            ctx.translate(0,-2);
+            ctx.clip();
+          }
+          draw(b.x,b.y,b.w,b.h,-b.w/2,-b.h/2);
+          ctx.restore();
+        }
+        // Suspended dust rolls out along the ground behind the glowing fragments.
+        for (let i=0; i<13; i++) {
+          const x=260+(i-6)*(9+15*t), y=325-70*t-24*Math.sin(i*7);
+          const cloud = ctx.createRadialGradient(x,y,0,x,y,25+60*t);
+          cloud.addColorStop(0,'rgba(206,168,119,' + Math.max(0,Math.sin(Math.min(1,t/1.5)*Math.PI)*0.47) + ')');
+          cloud.addColorStop(1,'rgba(116,85,59,0)');
+          ctx.fillStyle = cloud;
+          ctx.fillRect(x-165,y-165,330,330);
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of sparks) {
+          const x = p.x+p.vx*t, y = p.y+p.vy*t+190*t*t;
+          ctx.fillStyle = 'rgba(255,151,58,' + Math.max(0,1-t) + ')';
+          ctx.fillRect(x,y,p.radius,p.radius*2);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        // Raise the portcullis intact for an orderly surrender.
+        const lift = Math.min(112, Math.round(112 * Math.min(1,t/0.92)**1.6));
+        draw(left,top+lift,right-left,350-top-lift,left,top);
+      }
+    }
+    if (t < 2.2) frame = requestAnimationFrame(paint);
+  };
+  frame = requestAnimationFrame(paint);
+  return () => cancelAnimationFrame(frame);
+}
+function showConquest(root, s, m, preview, onReady, onExit) {
+  const h = HEROINES[m.heroineId], city = s.cities[m.cityId];
+  const mode = m.entry || 'open';
+  const caption = {breach:'성벽 붕괴', force:'성문 돌파', negotiate:'협상 입성', open:'수비대 항복'}[mode];
+  const assets = window.ASSETS;
+  const recorded = 'h' + h.id + '_captured';
+  // Yeonhwa's verified line addresses the disarmed ruler. Keep her original warning for the decision.
+  const disarmed = h.id === 2 && !window.BLOODLINE_AUDIO?.[recorded] && !!window.BLOODLINE_AUDIO?.h2_talk;
+  const key = disarmed ? 'h2_talk' : recorded;
+  const quote = disarmed ? getBanterScene(h.id).talk.prompt : h.firstCaptured;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wall = new Image();
+  wall.src = assets.bg.fortressWall;
+  sound.syncCue('');
+  sound.stopVoice();
+  sound.setScene('silence');
+  if (sound.ctx && sound.enabled && window.BLOODLINE_AUDIO?.[key]) sound.clip(key).catch(() => {});
+  root.innerHTML = `
+    <section class="conquest" role="dialog" aria-modal="true" aria-labelledby="fall-city" data-phase="impact" data-entry="${esc(mode)}">
+      <div class="fall-land" style="background-image:url('${assets.bg.war}')"></div>
+      <div class="fall-breach" aria-hidden="true">
+        <canvas width="1560" height="800"></canvas>
+        <div class="fall-dust"></div>
+      </div>
+      <div class="fall-victory">
+        <span>${esc(caption)} &nbsp; ◆ &nbsp; ${esc(city.name)}</span>
+        <strong>${esc(city.name)} 함락</strong>
+        <small>${preview ? '회상 · 고려군의 승리' : '전리품  +' + Number(m.lootGold).toLocaleString() + '금' + (m.foeDestroyed ? '　·　적국 멸망' : '')}</small>
+      </div>
+      <div class="fall-meeting" inert>
+        <div class="fall-portrait"><img src="${assets.heroines[h.id]}" alt="${esc(h.name)}"></div>
+        <article>
+          <div class="fall-eyebrow" id="fall-city">${ico('battle',16)} ${esc(city.name)} 함락　/　${preview ? '장면 미리보기' : '금 +' + Number(m.lootGold).toLocaleString()}</div>
+          <h2>${esc(h.name)}<small>${esc(h.title)}</small></h2>
+          ${disarmed ? '<p class="fall-setting">두 사람은 검을 내려놓고 마주 앉았다.</p>' : ''}
+          <blockquote aria-live="polite"></blockquote>
+          <div class="fall-decisions" inert>
+            ${disarmed ? `<p class="fall-warning">${esc(h.firstCaptured)}</p>` : ''}
+            ${preview ? '<button class="btn gold" data-fall="exit">서고로 돌아가기</button>' : `
+              <div class="fall-options">
+                <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="brutal"><strong>군정으로 제압한다　+600금</strong><span>경계 +24 · 신뢰 −16 · 욕망 +8</span></button>
+                <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="bargain"><strong>가문 인장으로 밀약한다　+250금</strong><span>욕망 +16 · 신뢰 +10 · 경계 −10</span></button>
+                <button class="choice-btn gold-edge" data-act="capture-pact" data-hid="${h.id}" data-choice="honor"><strong>명예를 지켜 준다　−300금</strong><span>신뢰 +22 · 경계 −22 · 충성 +22</span></button>
+              </div>`}
+          </div>
+        </article>
+      </div>
+      <div class="fall-tools">
+        <button class="btn ghost sm" data-fall="mute"></button>
+        <button class="btn ghost sm" data-fall="skip">연출 건너뛰기</button>
+      </div>
+    </section>`;
+  const stage = root.querySelector('.conquest');
+  const find = sel => stage.querySelector(sel);
+  const timers = new Set();
+  let disposed = false, unlocked = false;
+  const later = (ms, fn) => {
+    const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms);
+    timers.add(id);
+  };
+  const stopGate = reduced ? () => {} : animateGate(find('canvas'), wall, mode);
+  const mute = find('[data-fall="mute"]'), skip = find('[data-fall="skip"]');
+  function updateMute() {
+    mute.textContent = sound.enabled ? '음소거' : '소리 켜기';
+  }
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    stage.dataset.phase = 'choose';
+    find('.fall-decisions').inert = false;
+    skip.hidden = true;
+    if (document.activeElement === skip) find('.fall-decisions button').focus({preventScroll:true});
+  }
+  function reveal() {
+    stopGate();
+    stage.dataset.phase = 'speak';
+    find('.fall-meeting').inert = false;
+    find('blockquote').textContent = quote;
+    // Leave the opening words exposed, then let the court theme enter under the dialogue.
+    later(1300, () => sound.setScene('court'));
+    later(reduced ? 0 : 1150, unlock);
+    sound.playClip(key).then(seconds => {
+      if (!disposed && !preview) later(Math.max(3400, (seconds || 0) * 1000 + 350), waitForSpeech);
+    });
+  }
+  function waitForSpeech() {
+    if (sound.voiceAudio?.key === key || document.hidden) later(250, waitForSpeech);
+    else onReady();
+  }
+  function skipIntro() {
+    if (unlocked) return;
+    if (stage.dataset.phase === 'impact') {
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
+      reveal();
+    }
+    stage.classList.add('instant');
+    unlock();
+  }
+  function toggleMute() {
+    sound.setEnabled(!sound.enabled);
+    updateMute();
+  }
+  updateMute();
+  mute.onclick = toggleMute;
+  skip.onclick = skipIntro;
+  if (preview) find('[data-fall="exit"]').onclick = onExit;
+  if (reduced) reveal();
+  else {
+    later(330, () => sound.sfx(mode === 'breach' || mode === 'force' ? 'breach' : 'gate'));
+    later(2480, reveal);
+  }
+  return {
+    modal: m, preview, skipIntro, toggleMute,
+    dispose() {
+      disposed = true;
+      for (const id of timers) clearTimeout(id);
+      stopGate();
+      sound.stopVoice();
+    },
+  };
 }
 
 
@@ -6607,10 +7028,18 @@ function renderArchiveView(s) {
             <input type="range" min="0" max="100" value="${Math.round(sound.sfxVol * 100)}" data-vol="sfx" />
           </div>
           <div class="mixer-row">
-            <label>성우 보이스 훅 <span>${Math.round(sound.voiceVol * 100)}%</span></label>
+            <label>인물 음성 <span>${Math.round(sound.voiceVol * 100)}%</span></label>
             <input type="range" min="0" max="100" value="${Math.round(sound.voiceVol * 100)}" data-vol="voice" />
           </div>
-          <p class="muted sm">※ 외부 성우 파일(<code>dist/audio/voice/h{id}_{cue}.ogg</code>) 배치 시 자동 재생됩니다. 현재는 10대 문명권 Web Audio 선율 + 효과음이 기본 작동합니다.</p>
+          <hr class="hairline" />
+          <h3>${ico('court', 16)} 한국어 음성 미리듣기</h3>
+          <div class="subtab-bar">
+            ${['h0_talk_a','h1_talk','h2_talk'].map((key, id) =>
+              `<button class="btn ghost sm" data-act="preview-voice" data-clip="${key}">${ico('volume', 14)} ${esc(HEROINES[id].name)}</button>`
+            ).join('')}
+          </div>
+          <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 11개가 수록되어 있습니다. 대사 중에는 음악이 작아집니다.</p>
+          <button class="btn gold sm" data-act="preview-conquest">요양 함락 · 연화와의 첫 대면 보기</button>
         </div>
 
         <div class="panel-card glass-2">
@@ -6721,8 +7150,6 @@ function renderModalOverlay(s) {
   if (m.type === 'capital_fall') {
     const city = s.cities[m.cityId];
     const en = NATIONS[m.nationId];
-    const h = s.heroines[m.heroineId];
-    const tpl = HEROINES[m.heroineId];
     const w = WONDER_BY_CITY[city.id];
     return `
     <div class="modal-backdrop blackout">
@@ -6733,10 +7160,6 @@ function renderModalOverlay(s) {
           <h1 class="cf-title">${esc(city.name)} 함락</h1>
           <p class="cf-sub">${esc(en.name)}의 깃발이 꺾이고 전리품 금 <b>+${m.lootGold.toLocaleString()}</b>이 국고로 쏟아집니다.</p>
           ${w ? `<div class="cf-wonder">${ico('trophy', 15)} 불가사의 해금: <strong>${esc(w.name)}</strong> — ${esc(w.desc)}</div>` : ''}
-          <div class="cf-heroine-strip">
-            <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
-            <p class="cm-text" data-typewriter="${esc(tpl.firstCaptured)}"></p>
-          </div>
           <button class="btn gold lg pulse-btn" data-act="capital-fall-next">전후 대면 및 전리품 확인 →</button>
         </div>
       </div>
@@ -6799,37 +7222,7 @@ function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 1. 거점 함락 후 최초 대면 (풀블리드 시네마틱 무대!)
-  if (m.type === 'capture') {
-    const city = s.cities[m.cityId];
-    const h = s.heroines[m.heroineId];
-    const tpl = HEROINES[m.heroineId];
-    const bgCg = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.war || '';
-    return `
-    <div class="modal-backdrop blackout cine-stage-backdrop" data-cine-fx="${COURT_PARTICLE_KIND[h.id] || 'embers'}">
-      <div class="cine-stage-aura" style="background-image:url('${bgCg}')"></div>
-      <canvas id="cine-fx-canvas" class="cine-fx-canvas" aria-hidden="true"></canvas>
-      <div class="cine-letterbox top"></div><div class="cine-letterbox bottom"></div>
-      <div class="cine-modal fullbleed-cine glass-4" style="--h-accent:${tpl.accent}">
-        <div class="cm-bg ken-burns" style="background-image:url('${bgCg}')"></div>
-        <div class="cm-vignette"></div>
-        <div class="cm-body">
-          <div class="cm-portrait cine-enter"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /><span class="cm-nameplate">${esc(tpl.motif)}</span></div>
-          <div class="cm-content">
-            <span class="cm-kicker">${ico('battle', 13)} ${esc(city.name)} 함락 · 전리품 금 +${m.lootGold.toLocaleString()}${m.foeDestroyed ? ' · 적국 멸망!' : ''}</span>
-            <h2>${esc(h.name)} — 전후의 대면</h2>
-            <p class="cm-text" data-typewriter="${esc(tpl.firstCaptured)}"></p>
-            <p class="muted xs">※ 회담 직후 전리품 보물 상자가 열립니다!</p>
-            <div class="cm-choices">
-              <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="brutal"><strong>군정 제압 · 수탈 (+600금)</strong><span>경계 +24 · 신뢰 −16 · 욕망 +8</span></button>
-              <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="bargain"><strong>가문 인장을 담보로 밀약 (+250금)</strong><span>욕망 +16 · 신뢰 +10 · 경계 −10</span></button>
-              <button class="choice-btn gold-edge" data-act="capture-pact" data-hid="${h.id}" data-choice="honor"><strong>자존심을 지켜 위무 (−300금)</strong><span>신뢰 +22 · 경계 −22 · 도시 충성 +22</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
+  // First capture is staged separately by showConquest.
 
   // 1.1 동일 세대 재회 카드 (반복 첫 대면 피로 제거!)
   if (m.type === 'capture_reunion') {
@@ -7353,7 +7746,10 @@ function renderModalOverlay(s) {
 
 
 
+
+
 let S = null;
+let conquest = null;
 const UI = {
   pickNation: 0,
   pickDiff: 1,
@@ -7382,6 +7778,7 @@ function stopApTimer() {
 
 function scheduleAutopilot() {
   stopApTimer();
+  if (conquest && !conquest.ready) return;
   if (!S || apPaused || S.ended) return;
   const ap = ensureAutopilot(S);
   if (ap.mode === 'manual') return;
@@ -7399,7 +7796,7 @@ function scheduleAutopilot() {
     }
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason) toast(`칙령 · ${res.reason}`);
+    else if (res.reason && !conquest) toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -7474,11 +7871,57 @@ function saveWarn(res) {
   if (res && res.ok === false) toast('저장 실패: ' + res.error);
 }
 
+// One scene decision covers buttons, shortcuts, controller, restored saves and automatic turns.
+function syncAudio() {
+  const m = S?.modal;
+  const waiting = m?.type === 'capital_fall' || m?.type === 'gate_choice';
+  const court = m?.type === 'cine_banter' || m?.type === 'night' || S?.activeTab === 'court';
+  const scene = !S ? 'title' : waiting ? 'silence' : court ? 'court' : S.battle && S.activeTab === 'battle' ? 'battle' : 'map';
+  sound.setScene(scene, S?.playerNation ?? 0);
+  let key = '';
+  if (m?.type === 'cine_banter' && m.kind === 'talk') {
+    const sc = getBanterScene(m.heroineId).talk;
+    const pick = ['a','b'].find(p => m.reply?.startsWith(sc[p].reply));
+    if (!m.step || pick) key = 'h' + m.heroineId + '_talk' + (m.step ? '_' + pick : '');
+  } else if (!m && court) {
+    const h = S.heroines[S.selectedHeroine];
+    if (h?.open && !h.sceneNote && !h.capturedFrom) key = 'h' + h.id + '_home';
+  }
+  sound.syncCue(key);
+}
+
+function enterConquest(modal, preview = false) {
+  stopApTimer();
+  stopBattleFx();
+  stopCineFx();
+  stopTypewriter();
+  toast('');
+  conquest = showConquest(document.getElementById('app'), S, modal, preview, () => {
+    if (preview) return;
+    conquest.ready = true;
+    scheduleAutopilot();
+  }, exitPreview);
+}
+
+function exitPreview() {
+  if (!conquest?.preview) return;
+  renderApp();
+  scheduleAutopilot();
+}
+
 function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
+  if (conquest && conquest.modal === S?.modal) return;
+  conquest?.dispose();
+  conquest = null;
   document.body.style.overflow = S?.modal ? 'hidden' : '';
   document.documentElement.style.overflow = S?.modal ? 'hidden' : '';
+  if (S?.modal?.type === 'capture') {
+    enterConquest(S.modal);
+    return;
+  }
+  syncAudio();
   if (!S) {
     const titleModal = UI.metaReplay
       ? renderModalOverlay({ modal: { type: 'night', heroineId: UI.metaReplay.heroineId, step: UI.metaReplay.step, style: UI.metaReplay.style, replay: true }, heroines: Array.from({ length: 10 }, (_, i) => ({ id: i })), cities: [] })
@@ -7588,6 +8031,21 @@ function updateMapTransformDom() {
 function handleAction(el) {
   const act = el.dataset.act;
   if (!act) return;
+  if (act === 'preview-conquest' && S && !S.modal) {
+    sound.ensure();
+    enterConquest({cityId:10, heroineId:2, entry:'breach'}, true);
+    return;
+  }
+  if (act === 'preview-voice') {
+    if (!sound.enabled || !sound.voiceVol) return toast('음소거와 인물 음량을 확인하세요.');
+    sound.visibleCue = el.dataset.clip;
+    sound.playClip(el.dataset.clip);
+    return;
+  }
+  if (UI.ageConfirmed && act !== 'toggle-audio') {
+    sound.ensure();
+    sound.startLoop();
+  }
 
   if (act === 'toggle-lang') {
     const next = setLang(getLang() === 'en' ? 'ko' : 'en');
@@ -7598,6 +8056,8 @@ function handleAction(el) {
   // 19+ 성인 확인 게이트
   if (act === 'confirm-age') {
     UI.ageConfirmed = true;
+    sound.ensure();
+    sound.startLoop();
     try { localStorage.setItem('bloodline_v3_age_ok', '1'); } catch {}
     sound.sfx('click'); renderApp(); return;
   }
@@ -7627,7 +8087,7 @@ function handleAction(el) {
     UI.mapVT = window.innerWidth <= 820
       ? { zoom: 1.0, panX: pnReg === 'east' ? -460 : pnReg === 'west' ? 460 : 0, panY: 0 }
       : { zoom: 1, panX: 0, panY: 0 };
-    sound.ensure(); sound.setScene('map', S.playerNation); sound.startLoop(); sound.sfx('bell');
+    sound.sfx('bell');
     saveWarn(autoSave(S)); renderApp(); return;
   }
   if (act === 'continue-auto' || act === 'load-key') {
@@ -7635,7 +8095,6 @@ function handleAction(el) {
       const loaded = loadFromKey(el.dataset.key);
       if (loaded) {
         S = loaded; syncMetaFromState(S); UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null;
-        sound.ensure(); sound.setScene(S.battle ? 'battle' : S.activeTab === 'court' ? 'court' : 'map', S.playerNation); sound.startLoop();
         renderApp();
         const resume = getActivePromiseSummary(S);
         toast(resume ? `복귀 완료 · ${resume}` : '저장 기록을 불러왔습니다.');
@@ -7645,7 +8104,7 @@ function handleAction(el) {
   }
 
   if (!S) return;
-  if (act === 'to-title') { stopApTimer(); apPaused = false; S = null; UI.helpReturnModal = null; sound.setScene('title'); renderApp(); return; }
+  if (act === 'to-title') { stopApTimer(); apPaused = false; S = null; UI.helpReturnModal = null; renderApp(); return; }
   if (act === 'toggle-audio') { sound.setEnabled(!sound.enabled); renderApp(); return; }
   if (act === 'open-help') { toggleHelpModal(); renderApp(); return; }
   if (act === 'open-decree') {
@@ -7686,7 +8145,6 @@ function handleAction(el) {
   if (act === 'go-tab') {
     if (S.activeTab === 'battle' && el.dataset.tab !== 'battle') stopBattleFx();
     S.activeTab = el.dataset.tab;
-    sound.setScene(S.battle && S.activeTab === 'battle' ? 'battle' : S.activeTab === 'court' ? 'court' : 'map', S.playerNation);
     sound.sfx('click'); renderApp(); return;
   }
   if (act === 'toggle-ins') { UI.mobileInsOpen = !UI.mobileInsOpen; renderApp(); return; }
@@ -7772,7 +8230,11 @@ function handleAction(el) {
   if (act === 'manual-throne') { const r = triggerManualSuccession(S); if (!r.ok) toast(r.msg); renderApp(); return; }
 
   // 모달 액션
-  if (act === 'capture-pact') { resolveCapturePact(S, Number(el.dataset.hid), el.dataset.choice); renderApp(); return; }
+  if (act === 'capture-pact' && S.modal?.type === 'capture' && Number(el.dataset.hid) === S.modal.heroineId) {
+    stopApTimer();
+    resolveCapturePact(S, S.modal.heroineId, el.dataset.choice);
+    renderApp(); scheduleAutopilot(); return;
+  }
   if (act === 'gate-pick') { resolveGateChoice(S, el.dataset.choice); renderApp(); return; }
   if (act === 'reunion-next') {
     if (S.pendingGeneral) S.modal = { type: 'general_fate', general: S.pendingGeneral, heroineId: S.selectedHeroine };
@@ -7870,7 +8332,21 @@ document.addEventListener('change', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  if (k === 'm') { sound.setEnabled(!sound.enabled); if (S) renderApp(); return; }
+  if (conquest) {
+    if (k === 'm') conquest.toggleMute();
+    if (e.key === 'Escape' && conquest.preview) exitPreview();
+    else if (e.key === 'Escape' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) {
+      e.preventDefault();
+      conquest.skipIntro();
+    }
+    if (k === 'p' && !conquest?.preview && ensureAutopilot(S).mode !== 'manual') {
+      apPaused = !apPaused;
+      scheduleAutopilot();
+      toast(apPaused ? '반자동 일시정지' : '반자동 재개');
+    }
+    return;
+  }
+  if (k === 'm' && UI.ageConfirmed) { sound.setEnabled(!sound.enabled); renderApp(); return; }
   if (e.key === 'Escape') {
     if (typeTimer) { stopTypewriter(); return; }
     if (UI.showMetaGallery && !S) { UI.showMetaGallery = false; UI.metaReplay = null; renderApp(); return; }
@@ -8023,7 +8499,17 @@ document.addEventListener('touchend', (e) => {
 });
 
 // 읽기 전용 디버그 훅 (QA/테스트 검증용)
+document.addEventListener('visibilitychange', () => {
+  if (!sound.ctx) return;
+  if (document.hidden) sound.ctx.suspend().catch(() => {});
+  else if (sound.enabled) sound.ensure();
+});
+
 window.__V3_DEBUG__ = {
+  getAudio: () => ({
+    scene: sound.bgmAudio?.key, voice: sound.voiceAudio?.key, gain: sound.bgmGain?.gain.value,
+    state: sound.ctx?.state, time: sound.ctx?.currentTime, synth: !!sound.timer,
+  }),
   getState: () => S,
   getSummary: () => S ? {
     nation: S.playerNation, era: S.era, t: S.t, gold: S.gold, food: S.food,
@@ -8076,6 +8562,10 @@ window.__V3_DEBUG__ = {
 // Steam Deck / XInput 게임패드 지원 (LB/RB 탭 · B 닫기 · Y 도움말 · Start 반자동 칙령)
 startGamepadLoop((action) => {
   if (!S) return;
+  if (conquest) {
+    if (action === 'back') conquest.preview ? exitPreview() : conquest.skipIntro();
+    return;
+  }
   const tabs = ['map', 'battle', 'court', 'dynasty', 'archive'];
   if (action === 'prev_tab' || action === 'next_tab') {
     const i = Math.max(0, tabs.indexOf(S.activeTab));

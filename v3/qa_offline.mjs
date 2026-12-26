@@ -57,7 +57,31 @@ export async function verifyOffline(cdp) {
   assert.equal(report.loadedFonts,3);
   assert.ok(report.images >= 29);
   await cdp.click('[data-act=confirm-age]');
+  await cdp.checkAudio('title');
   await cdp.click('[data-act=start-game]');
+  await cdp.checkAudio('map');
   assert.equal(await cdp.eval('window.__V3_DEBUG__.getSummary().tab'), 'map');
+  for (const id of [1, 2, 0]) {
+    for (const pick of ['a', 'b']) {
+      await cdp.eval('window.__V3_DEBUG__.forceUnlockHeroineNight(' + id + ')');
+      if (id === 1 && pick === 'a') await cdp.checkAudio('court', 'h1_home');
+      await cdp.click('[data-act=talk]');
+      await cdp.checkAudio('court', id === 0 ? undefined : 'h' + id + '_talk');
+      await cdp.click('[data-act=banter-pick][data-pick=' + pick + ']');
+      await cdp.checkAudio('court', 'h' + id + '_talk_' + pick);
+      await cdp.click('[data-act=close-modal]');
+    }
+  }
+  for (const id of [0,1,2,3]) {
+    await cdp.eval('window.__V3_DEBUG__.getState().pendingCaptureMeta=' + JSON.stringify({cityId:id*4,heroineId:id,lootGold:1100,entry:'open'}));
+    await cdp.eval('window.__V3_DEBUG__.forceCapitalFall(' + (4 * id) + ')');
+    const audio = await cdp.eval('window.__V3_DEBUG__.getAudio()');
+    assert.ok(!audio.voice && !audio.scene && !audio.synth);
+    await cdp.click('[data-act=capital-fall-next]');
+    await cdp.click('[data-fall=skip]');
+    await cdp.checkAudio('court', ['h0_captured','h1_captured','h2_talk',undefined][id]);
+    assert.ok(await cdp.eval('document.querySelector(".fall-meeting blockquote").textContent.length > 12'));
+  }
+  console.log('OFFLINE AUDIO: 11 recorded lines, both dialogue branches and unvoiced scenes passed');
   console.log('OFFLINE: server stopped, files', files.length, 'decoded images', report.images, 'fonts', report.loadedFonts, 'game started');
 }

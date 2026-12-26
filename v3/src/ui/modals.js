@@ -74,8 +74,6 @@ export function renderModalOverlay(s) {
   if (m.type === 'capital_fall') {
     const city = s.cities[m.cityId];
     const en = NATIONS[m.nationId];
-    const h = s.heroines[m.heroineId];
-    const tpl = HEROINES[m.heroineId];
     const w = WONDER_BY_CITY[city.id];
     return `
     <div class="modal-backdrop blackout">
@@ -86,10 +84,6 @@ export function renderModalOverlay(s) {
           <h1 class="cf-title">${esc(city.name)} 함락</h1>
           <p class="cf-sub">${esc(en.name)}의 깃발이 꺾이고 전리품 금 <b>+${m.lootGold.toLocaleString()}</b>이 국고로 쏟아집니다.</p>
           ${w ? `<div class="cf-wonder">${ico('trophy', 15)} 불가사의 해금: <strong>${esc(w.name)}</strong> — ${esc(w.desc)}</div>` : ''}
-          <div class="cf-heroine-strip">
-            <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
-            <p class="cm-text" data-typewriter="${esc(tpl.firstCaptured)}"></p>
-          </div>
           <button class="btn gold lg pulse-btn" data-act="capital-fall-next">전후 대면 및 전리품 확인 →</button>
         </div>
       </div>
@@ -152,37 +146,7 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 1. 거점 함락 후 최초 대면 (풀블리드 시네마틱 무대!)
-  if (m.type === 'capture') {
-    const city = s.cities[m.cityId];
-    const h = s.heroines[m.heroineId];
-    const tpl = HEROINES[m.heroineId];
-    const bgCg = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.war || '';
-    return `
-    <div class="modal-backdrop blackout cine-stage-backdrop" data-cine-fx="${COURT_PARTICLE_KIND[h.id] || 'embers'}">
-      <div class="cine-stage-aura" style="background-image:url('${bgCg}')"></div>
-      <canvas id="cine-fx-canvas" class="cine-fx-canvas" aria-hidden="true"></canvas>
-      <div class="cine-letterbox top"></div><div class="cine-letterbox bottom"></div>
-      <div class="cine-modal fullbleed-cine glass-4" style="--h-accent:${tpl.accent}">
-        <div class="cm-bg ken-burns" style="background-image:url('${bgCg}')"></div>
-        <div class="cm-vignette"></div>
-        <div class="cm-body">
-          <div class="cm-portrait cine-enter"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /><span class="cm-nameplate">${esc(tpl.motif)}</span></div>
-          <div class="cm-content">
-            <span class="cm-kicker">${ico('battle', 13)} ${esc(city.name)} 함락 · 전리품 금 +${m.lootGold.toLocaleString()}${m.foeDestroyed ? ' · 적국 멸망!' : ''}</span>
-            <h2>${esc(h.name)} — 전후의 대면</h2>
-            <p class="cm-text" data-typewriter="${esc(tpl.firstCaptured)}"></p>
-            <p class="muted xs">※ 회담 직후 전리품 보물 상자가 열립니다!</p>
-            <div class="cm-choices">
-              <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="brutal"><strong>군정 제압 · 수탈 (+600금)</strong><span>경계 +24 · 신뢰 −16 · 욕망 +8</span></button>
-              <button class="choice-btn" data-act="capture-pact" data-hid="${h.id}" data-choice="bargain"><strong>가문 인장을 담보로 밀약 (+250금)</strong><span>욕망 +16 · 신뢰 +10 · 경계 −10</span></button>
-              <button class="choice-btn gold-edge" data-act="capture-pact" data-hid="${h.id}" data-choice="honor"><strong>자존심을 지켜 위무 (−300금)</strong><span>신뢰 +22 · 경계 −22 · 도시 충성 +22</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }
+  // First capture is staged separately by showConquest.
 
   // 1.1 동일 세대 재회 카드 (반복 첫 대면 피로 제거!)
   if (m.type === 'capture_reunion') {

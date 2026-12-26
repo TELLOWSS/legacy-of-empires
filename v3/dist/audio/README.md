@@ -1,5 +1,8 @@
-# V3.0 오디오 · 성우 보이스 배치 안내
+# 제국의 혈통 오디오 시연판
 
-- **BGM 슬롯**: `audio/bgm/nation_{0..9}.ogg` (미배치 시 내장 Web Audio 10대 문명권 선율 자동 재생)
-- **성우 보이스 슬롯**: `audio/voice/h{0..9}_{cue}.ogg` (`cue`: `talk`, `feast`, `bribe`, `night_intro`, `night_wild`, `night_tender`, `marry`, `child`, `betray`)
-- 보이스 파일 배치 후 `dist/index.html`에서 `window.__BLOODLINE_VOICE_ENABLED__ = true;` 로 전환하면 자동 재생됩니다.
+서고 → 시스템에서 인물 음성을 미리 듣고 채널별 음량을 조절할 수 있습니다.
+BGM은 타이틀·지도·전투·궁정에 맞춰 바뀝니다. 파일을 읽지 못하면 기존 합성 음악으로 전환합니다.
+음성이 없는 장면은 자막만 표시합니다. 인물 음성은 한국어입니다.
+
+원본 OGG는 v3/assets_src/audio에 두고 녹음한 문장은 lines.json에 등록한 뒤 node v3/build.mjs로 빌드합니다.
+[수록 목록과 검토 상태](AUDIO_PROVENANCE.md)

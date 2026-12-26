@@ -1,5 +1,4 @@
-// 제국의 혈통 V3.3 — 저작권 프리 다중 레이어 절차적 오디오 엔진 (드론 패드 + 에코 딜레이 + 10대 문명 음색 + 전장 텐션 + 노이즈 폴리)
-// ※ 외부 저작권 음원 0건! Steam 상업 배포 리스크 제로. (dist/audio/ 확장 슬롯도 그대로 유지)
+// Web Audio mixer. Pre-recorded scene loops and dialogue share the existing SFX context.
 
 class SoundEngine {
   constructor() {
@@ -20,6 +19,11 @@ class SoundEngine {
     this.sfxGain = null;
     this.voiceAudio = null;
     this.bgmAudio = null;
+    this.clips = new Map();
+    this.musicRequest = 0;
+    this.voiceRequest = 0;
+    this.visibleCue = '';
+    this.loopKey = null;
     if (typeof localStorage !== 'undefined') {
       try {
         const p = JSON.parse(localStorage.getItem('bloodline_v3_audio') || '{}');
@@ -46,6 +50,9 @@ class SoundEngine {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.voiceGain = this.ctx.createGain();
+      this.voiceGain.gain.value = this.voiceVol;
+      this.voiceGain.connect(this.ctx.destination);
       this.bgmGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain.gain.value = this.bgmVol;
@@ -77,37 +84,114 @@ class SoundEngine {
   }
 
   setEnabled(on) {
-    this.enabled = !!on; this.savePrefs();
-    if (!this.enabled) { this.stopLoop(); this.stopVoice(); if (this.bgmAudio) this.bgmAudio.pause(); }
-    else { this.ensure(); this.startLoop(); }
+    this.enabled = !!on;
+    this.savePrefs();
+    if (!this.enabled) {
+      this.stopLoop();
+      this.stopVoice();
+      if (this.ctx) {
+        this.bgmGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.bgmGain.gain.value = this.sfxGain.gain.value = 0;
+      }
+    } else if (this.ensure()) {
+      this.sfxGain.gain.value = this.sfxVol;
+      this.mixMusic();
+      this.startLoop();
+    }
+  }
+
+  mixMusic() {
+    if (!this.ctx) return;
+    const param = this.bgmGain.gain, now = this.ctx.currentTime;
+    const duck = !!this.voiceAudio && this.voiceVol > 0;
+    param.cancelScheduledValues(now);
+    param.setTargetAtTime(this.enabled ? this.bgmVol * (duck ? 0.5 : 1) : 0, now, duck ? 0.035 : 0.1);
   }
 
   setVolume(channel, val) {
     const v = Math.max(0, Math.min(1, val));
-    if (channel === 'bgm') { this.bgmVol = v; if (this.bgmGain) this.bgmGain.gain.value = v; if (this.bgmAudio) this.bgmAudio.volume = v; }
-    else if (channel === 'sfx') { this.sfxVol = v; if (this.sfxGain) this.sfxGain.gain.value = v; }
-    else if (channel === 'voice') { this.voiceVol = v; if (this.voiceAudio) this.voiceAudio.volume = v; }
+    if (channel === 'bgm') { this.bgmVol = v; this.mixMusic(); }
+    else if (channel === 'sfx') { this.sfxVol = v; if (this.sfxGain) this.sfxGain.gain.value = this.enabled ? v : 0; }
+    else if (channel === 'voice') {
+      this.voiceVol = v;
+      if (this.voiceGain) this.voiceGain.gain.value = v;
+      this.mixMusic();
+    }
     this.savePrefs();
   }
 
   setScene(scene, nationId = this.nationId) {
-    if (this.scene === scene && this.nationId === nationId) return;
-    this.scene = scene; this.nationId = nationId; this.step = 0;
-    if (this.enabled && this.ctx) { this.stopLoop(); this.startLoop(); }
+    this.scene = scene;
+    this.nationId = nationId;
+    if (this.enabled && this.ctx) this.startLoop();
   }
 
   setBattleIntensity(high) { this.battleHigh = !!high; }
 
-  playVoice(heroineId, cueKey) {
-    this.stopVoice();
-    if (!this.enabled || typeof window === 'undefined' || !window.__BLOODLINE_VOICE_ENABLED__) return;
-    try {
-      const a = new Audio(`audio/voice/h${heroineId}_${cueKey}.ogg`);
-      a.volume = this.voiceVol; this.voiceAudio = a; a.play().catch(() => {});
-    } catch {}
+  // Full-file requests also work with a service worker offline (no HTTP Range requests).
+  clip(key) {
+    if (!this.clips.has(key)) {
+      const url = window.BLOODLINE_AUDIO[key];
+      const bytes = new Promise((resolve, reject) => {
+        const req = new XMLHttpRequest();
+        req.open('GET', url);
+        req.responseType = 'arraybuffer';
+        req.timeout = 12000;
+        req.onload = () => req.response?.byteLength && (req.status === 200 || req.status === 0)
+          ? resolve(req.response) : reject(new Error(key));
+        req.onerror = req.ontimeout = reject;
+        req.send();
+      });
+      this.clips.set(key, bytes.then(data => this.ctx.decodeAudioData(data)).catch(err => {
+        this.clips.delete(key);
+        throw err;
+      }));
+    }
+    return this.clips.get(key);
   }
 
-  stopVoice() { if (this.voiceAudio) { try { this.voiceAudio.pause(); this.voiceAudio = null; } catch {} } }
+  async playClip(key) {
+    this.stopVoice();
+    if (!key || !this.voiceVol || !this.ensure() || !window.BLOODLINE_AUDIO?.[key]) return;
+    const request = this.voiceRequest;
+    try {
+      const buffer = await this.clip(key);
+      if (request !== this.voiceRequest) return;
+      const node = this.ctx.createBufferSource();
+      node.buffer = buffer;
+      node.connect(this.voiceGain);
+      node.onended = () => {
+        if (this.voiceAudio?.node === node) {
+          this.voiceAudio = null;
+          this.mixMusic();
+        }
+      };
+      this.voiceAudio = {key, node};
+      this.mixMusic();
+      node.start();
+      return buffer.duration;
+    } catch {
+      if (request === this.voiceRequest) this.stopVoice();
+    }
+  }
+
+  playVoice(heroineId, cueKey) {
+    this.playClip('h' + heroineId + '_' + cueKey);
+  }
+
+  stopVoice() {
+    this.voiceRequest++;
+    if (!this.voiceAudio) return;
+    this.voiceAudio.node.stop();
+    this.voiceAudio = null;
+    this.mixMusic();
+  }
+
+  syncCue(key) {
+    if (this.visibleCue === key) return;
+    this.visibleCue = key;
+    this.playClip(key);
+  }
 
   noiseBurst(dur, filterType, freq, q = 1, gain = 0.14, delay = 0, bus = 'sfx') {
     const ctx = this.ensure(); if (!ctx || !this.noiseBuf) return;
@@ -169,6 +253,17 @@ class SoundEngine {
 
   sfx(kind) {
     if (!this.enabled) return;
+    if (kind === 'breach' || kind === 'gate') {
+      const heavy = kind === 'breach';
+      this.drumHit(heavy ? 78 : 104, 0.64, heavy ? 0.43 : 0.18);
+      this.noiseBurst(0.86, 'lowpass', heavy ? 630 : 340, 1, 0.32);
+      for (let i = 0; i < (heavy ? 13 : 5); i++) {
+        const offset = 0.04 + i * (heavy ? 0.046 : 0.103);
+        this.noiseBurst(0.16, 'bandpass', 430 + (i * 571 % 2300), 2, 0.11, offset);
+        this.drumHit(135 + (i * 73 % 116), 0.12, 0.061, offset);
+      }
+      return;
+    }
     if (kind === 'click') { this.tone(490, 0.05, 'triangle', 0.045, 0, 320); this.noiseBurst(0.022, 'highpass', 2100, 1, 0.018); }
     else if (kind === 'horn') {
       // Deep war horn call
@@ -228,8 +323,35 @@ class SoundEngine {
     else if (kind === 'coin') { this.tone(987, 0.1, 'sine', 0.065, 0); this.tone(1318, 0.28, 'sine', 0.065, 0.07, null, 'sfx', true); }
   }
 
-  startLoop() {
-    this.stopLoop(); if (!this.enabled) return;
+  async startLoop() {
+    if (!this.ctx || !this.enabled || this.loopKey === this.scene) return;
+    this.stopLoop(this.scene === 'silence' ? 0.18 : 0.65);
+    const request = this.musicRequest;
+    const key = this.loopKey = this.scene;
+    if (key === 'silence') return;
+    this.step = 0;
+    if (window.BLOODLINE_AUDIO?.[key]) {
+      try {
+        const buffer = await this.clip(key);
+        if (request !== this.musicRequest) return;
+        const node = this.ctx.createBufferSource(), fade = this.ctx.createGain();
+        node.buffer = buffer;
+        node.loop = true;
+        node.connect(fade);
+        fade.connect(this.bgmGain);
+        fade.gain.setValueAtTime(0, this.ctx.currentTime);
+        fade.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 0.55);
+        node.start();
+        this.bgmAudio = {key, node, fade};
+        return;
+      } catch {
+        if (request !== this.musicRequest) return;
+      }
+    }
+    this.startSynth();
+  }
+
+  startSynth() {
     // 10대 문명권 고유 선율 + 악기 음색 (triangle pluck vs sine flute vs low organ/choir pad)
     const nationProfiles = [
       { scale: [196, 220, 261.63, 293.66, 329.63, 261.63], wave: 'triangle', pad: [98, 146.83], drum: false },       // 고려 가야금
@@ -274,7 +396,17 @@ class SoundEngine {
     this.timer = setTimeout(tick, 120);
   }
 
-  stopLoop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  stopLoop(seconds = 0) {
+    this.musicRequest++;
+    this.loopKey = null;
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (!this.bgmAudio) return;
+    const {node, fade} = this.bgmAudio, now = this.ctx.currentTime;
+    this.bgmAudio = null;
+    fade.gain.cancelAndHoldAtTime(now);
+    fade.gain.linearRampToValueAtTime(0, now + seconds);
+    node.stop(now + seconds);
+  }
 }
 
 export const sound = new SoundEngine();

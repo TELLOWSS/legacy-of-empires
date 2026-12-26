@@ -200,7 +200,8 @@ export function executeTactic(s, cmd) {
       d = Math.min(b.b, Math.round(b.b * (b.isRival ? 0.24 : 0.20))); b.b -= d; b.em = Math.max(0, b.em - mSwing); b.m = Math.min(100, b.m + (b.isRival ? 22 : 16));
       if (b.isRival) s.prestige = clamp(s.prestige + 8);
       note = b.isRival ? `숙적 ${b.enemyGeneral} 일기토 격파! 명성 +8 · 적 사기 붕괴!` : `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`;
-      sound.sfx('duel'); sound.sfx('win');
+      sound.sfx('duel');
+      if (b.b >= 300 && b.em > 0) sound.sfx('win');
     }
     else { l = Math.min(b.a, Math.round(b.a * 0.12)); b.a -= l; b.m = Math.max(0, b.m - 18); note = `일기토 패배! ${b.enemyGeneral}의 반격!`; sound.sfx('duel'); sound.sfx('lose'); }
     b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
@@ -278,7 +279,7 @@ function finishBattle(s, win, retreated = false) {
 
   s.lastBattleReport = { win, retreated, isDefense: !!b.isDefense, cityName: city.name, enemyName: en.name, round: b.round, startA: b.startA, endA: b.a, startB: b.startB, endB: b.b, lootGold: win ? 680 + (city.capital ? 420 : 0) : 0 };
   s.battle = null;
-  sound.setScene('map', s.playerNation);
+  if (!win || b.isDefense) sound.setScene('map', s.playerNation);
 
   if (b.isDefense) {
     if (win) {
@@ -337,22 +338,22 @@ function finishBattle(s, win, retreated = false) {
       const up = rollBattleLoot(s, city.origin);
       if (up && (up.rarity === 'epic' || up.rarity === 'legendary')) s.pendingLoot = up;
     }
-    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate };
+    // The occupied city has a 20-point repair floor. Preserve the actual siege outcome before repairs.
+    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate,
+      entry: b.wall <= 0 ? 'breach' : 'open' };
+    sound.setScene(isReunion ? 'map' : 'silence', s.playerNation);
+    if (isReunion) sound.sfx('win');
 
     pushChronicle(s, 'war', `${pn.name}, ${en.name}의 ${city.name} 함락! 전리품 금 +${s.lastBattleReport.lootGold}`);
     pushLog(s, `${city.name} 함락! ${isReunion ? `${h.name} 재회 및 전리품 정리` : `${h.name}와의 전후 회담 및 전리품 상자`}.`);
     if (city.capital) {
       s.modal = { type: 'capital_fall', cityId: city.id, nationId: b.enemyNationId, heroineId: h.id, foeDestroyed: !enemy.alive, lootGold: s.lastBattleReport.lootGold };
-      sound.sfx('bell');
     } else if (needsGate) {
       s.modal = { type: 'gate_choice', cityId: city.id, wall: b.wall, heroineId: h.id };
-      sound.sfx('win');
     } else if (isReunion) {
       s.modal = { type: 'capture_reunion', ...s.pendingCaptureMeta, lootName: s.pendingLoot?.name || '' };
-      sound.sfx('win');
     } else {
       s.modal = { type: 'capture', ...s.pendingCaptureMeta };
-      sound.sfx('win');
     }
   } else {
     s.prestige = clamp(s.prestige - 5);
@@ -392,7 +393,7 @@ export function resolveGateChoice(s, choice) {
   if (meta?.isReunion) {
     s.modal = { type: 'capture_reunion', ...meta, lootName: s.pendingLoot?.name || '' };
   } else if (meta) {
-    s.modal = { type: 'capture', ...meta };
+    s.modal = { type: 'capture', ...meta, entry: choice === 'breach' ? 'force' : 'negotiate' };
   } else {
     s.modal = null;
   }

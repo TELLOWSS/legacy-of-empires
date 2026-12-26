@@ -1,5 +1,6 @@
 // 제국의 혈통 V3.0 — 메인 컨트롤러 (이벤트 위임 · 타이프라이터 · 줌/팬 · 핫키 · 5턴 되감기 · 90초 코치마크)
 import { NATIONS } from './data/world.js';
+import { getBanterScene } from './data/heroines.js';
 import {
   createInitialState, yearSeason, pushLog, loadFromKey, saveToSlot, deleteSlotKey,
   autoSave, backupAutoSave, validateState, serializeState, rollbackTurn, getOwnedCities,
@@ -25,8 +26,10 @@ import { renderCourtView } from './ui/courtView.js';
 import { renderDynastyView } from './ui/dynastyView.js';
 import { renderArchiveView } from './ui/archiveView.js';
 import { renderModalOverlay } from './ui/modals.js';
+import { showConquest } from './ui/conquest.js';
 
 let S = null;
+let conquest = null;
 const UI = {
   pickNation: 0,
   pickDiff: 1,
@@ -55,6 +58,7 @@ function stopApTimer() {
 
 function scheduleAutopilot() {
   stopApTimer();
+  if (conquest && !conquest.ready) return;
   if (!S || apPaused || S.ended) return;
   const ap = ensureAutopilot(S);
   if (ap.mode === 'manual') return;
@@ -72,7 +76,7 @@ function scheduleAutopilot() {
     }
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason) toast(`칙령 · ${res.reason}`);
+    else if (res.reason && !conquest) toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -147,11 +151,57 @@ function saveWarn(res) {
   if (res && res.ok === false) toast('저장 실패: ' + res.error);
 }
 
+// One scene decision covers buttons, shortcuts, controller, restored saves and automatic turns.
+function syncAudio() {
+  const m = S?.modal;
+  const waiting = m?.type === 'capital_fall' || m?.type === 'gate_choice';
+  const court = m?.type === 'cine_banter' || m?.type === 'night' || S?.activeTab === 'court';
+  const scene = !S ? 'title' : waiting ? 'silence' : court ? 'court' : S.battle && S.activeTab === 'battle' ? 'battle' : 'map';
+  sound.setScene(scene, S?.playerNation ?? 0);
+  let key = '';
+  if (m?.type === 'cine_banter' && m.kind === 'talk') {
+    const sc = getBanterScene(m.heroineId).talk;
+    const pick = ['a','b'].find(p => m.reply?.startsWith(sc[p].reply));
+    if (!m.step || pick) key = 'h' + m.heroineId + '_talk' + (m.step ? '_' + pick : '');
+  } else if (!m && court) {
+    const h = S.heroines[S.selectedHeroine];
+    if (h?.open && !h.sceneNote && !h.capturedFrom) key = 'h' + h.id + '_home';
+  }
+  sound.syncCue(key);
+}
+
+function enterConquest(modal, preview = false) {
+  stopApTimer();
+  stopBattleFx();
+  stopCineFx();
+  stopTypewriter();
+  toast('');
+  conquest = showConquest(document.getElementById('app'), S, modal, preview, () => {
+    if (preview) return;
+    conquest.ready = true;
+    scheduleAutopilot();
+  }, exitPreview);
+}
+
+function exitPreview() {
+  if (!conquest?.preview) return;
+  renderApp();
+  scheduleAutopilot();
+}
+
 function renderApp() {
   const root = document.getElementById('app');
   if (!root) return;
+  if (conquest && conquest.modal === S?.modal) return;
+  conquest?.dispose();
+  conquest = null;
   document.body.style.overflow = S?.modal ? 'hidden' : '';
   document.documentElement.style.overflow = S?.modal ? 'hidden' : '';
+  if (S?.modal?.type === 'capture') {
+    enterConquest(S.modal);
+    return;
+  }
+  syncAudio();
   if (!S) {
     const titleModal = UI.metaReplay
       ? renderModalOverlay({ modal: { type: 'night', heroineId: UI.metaReplay.heroineId, step: UI.metaReplay.step, style: UI.metaReplay.style, replay: true }, heroines: Array.from({ length: 10 }, (_, i) => ({ id: i })), cities: [] })
@@ -261,6 +311,21 @@ function updateMapTransformDom() {
 function handleAction(el) {
   const act = el.dataset.act;
   if (!act) return;
+  if (act === 'preview-conquest' && S && !S.modal) {
+    sound.ensure();
+    enterConquest({cityId:10, heroineId:2, entry:'breach'}, true);
+    return;
+  }
+  if (act === 'preview-voice') {
+    if (!sound.enabled || !sound.voiceVol) return toast('음소거와 인물 음량을 확인하세요.');
+    sound.visibleCue = el.dataset.clip;
+    sound.playClip(el.dataset.clip);
+    return;
+  }
+  if (UI.ageConfirmed && act !== 'toggle-audio') {
+    sound.ensure();
+    sound.startLoop();
+  }
 
   if (act === 'toggle-lang') {
     const next = setLang(getLang() === 'en' ? 'ko' : 'en');
@@ -271,6 +336,8 @@ function handleAction(el) {
   // 19+ 성인 확인 게이트
   if (act === 'confirm-age') {
     UI.ageConfirmed = true;
+    sound.ensure();
+    sound.startLoop();
     try { localStorage.setItem('bloodline_v3_age_ok', '1'); } catch {}
     sound.sfx('click'); renderApp(); return;
   }
@@ -300,7 +367,7 @@ function handleAction(el) {
     UI.mapVT = window.innerWidth <= 820
       ? { zoom: 1.0, panX: pnReg === 'east' ? -460 : pnReg === 'west' ? 460 : 0, panY: 0 }
       : { zoom: 1, panX: 0, panY: 0 };
-    sound.ensure(); sound.setScene('map', S.playerNation); sound.startLoop(); sound.sfx('bell');
+    sound.sfx('bell');
     saveWarn(autoSave(S)); renderApp(); return;
   }
   if (act === 'continue-auto' || act === 'load-key') {
@@ -308,7 +375,6 @@ function handleAction(el) {
       const loaded = loadFromKey(el.dataset.key);
       if (loaded) {
         S = loaded; syncMetaFromState(S); UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null;
-        sound.ensure(); sound.setScene(S.battle ? 'battle' : S.activeTab === 'court' ? 'court' : 'map', S.playerNation); sound.startLoop();
         renderApp();
         const resume = getActivePromiseSummary(S);
         toast(resume ? `복귀 완료 · ${resume}` : '저장 기록을 불러왔습니다.');
@@ -318,7 +384,7 @@ function handleAction(el) {
   }
 
   if (!S) return;
-  if (act === 'to-title') { stopApTimer(); apPaused = false; S = null; UI.helpReturnModal = null; sound.setScene('title'); renderApp(); return; }
+  if (act === 'to-title') { stopApTimer(); apPaused = false; S = null; UI.helpReturnModal = null; renderApp(); return; }
   if (act === 'toggle-audio') { sound.setEnabled(!sound.enabled); renderApp(); return; }
   if (act === 'open-help') { toggleHelpModal(); renderApp(); return; }
   if (act === 'open-decree') {
@@ -359,7 +425,6 @@ function handleAction(el) {
   if (act === 'go-tab') {
     if (S.activeTab === 'battle' && el.dataset.tab !== 'battle') stopBattleFx();
     S.activeTab = el.dataset.tab;
-    sound.setScene(S.battle && S.activeTab === 'battle' ? 'battle' : S.activeTab === 'court' ? 'court' : 'map', S.playerNation);
     sound.sfx('click'); renderApp(); return;
   }
   if (act === 'toggle-ins') { UI.mobileInsOpen = !UI.mobileInsOpen; renderApp(); return; }
@@ -445,7 +510,11 @@ function handleAction(el) {
   if (act === 'manual-throne') { const r = triggerManualSuccession(S); if (!r.ok) toast(r.msg); renderApp(); return; }
 
   // 모달 액션
-  if (act === 'capture-pact') { resolveCapturePact(S, Number(el.dataset.hid), el.dataset.choice); renderApp(); return; }
+  if (act === 'capture-pact' && S.modal?.type === 'capture' && Number(el.dataset.hid) === S.modal.heroineId) {
+    stopApTimer();
+    resolveCapturePact(S, S.modal.heroineId, el.dataset.choice);
+    renderApp(); scheduleAutopilot(); return;
+  }
   if (act === 'gate-pick') { resolveGateChoice(S, el.dataset.choice); renderApp(); return; }
   if (act === 'reunion-next') {
     if (S.pendingGeneral) S.modal = { type: 'general_fate', general: S.pendingGeneral, heroineId: S.selectedHeroine };
@@ -543,7 +612,21 @@ document.addEventListener('change', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  if (k === 'm') { sound.setEnabled(!sound.enabled); if (S) renderApp(); return; }
+  if (conquest) {
+    if (k === 'm') conquest.toggleMute();
+    if (e.key === 'Escape' && conquest.preview) exitPreview();
+    else if (e.key === 'Escape' || (e.key === ' ' && e.target.tagName !== 'BUTTON')) {
+      e.preventDefault();
+      conquest.skipIntro();
+    }
+    if (k === 'p' && !conquest?.preview && ensureAutopilot(S).mode !== 'manual') {
+      apPaused = !apPaused;
+      scheduleAutopilot();
+      toast(apPaused ? '반자동 일시정지' : '반자동 재개');
+    }
+    return;
+  }
+  if (k === 'm' && UI.ageConfirmed) { sound.setEnabled(!sound.enabled); renderApp(); return; }
   if (e.key === 'Escape') {
     if (typeTimer) { stopTypewriter(); return; }
     if (UI.showMetaGallery && !S) { UI.showMetaGallery = false; UI.metaReplay = null; renderApp(); return; }
@@ -696,7 +779,17 @@ document.addEventListener('touchend', (e) => {
 });
 
 // 읽기 전용 디버그 훅 (QA/테스트 검증용)
+document.addEventListener('visibilitychange', () => {
+  if (!sound.ctx) return;
+  if (document.hidden) sound.ctx.suspend().catch(() => {});
+  else if (sound.enabled) sound.ensure();
+});
+
 window.__V3_DEBUG__ = {
+  getAudio: () => ({
+    scene: sound.bgmAudio?.key, voice: sound.voiceAudio?.key, gain: sound.bgmGain?.gain.value,
+    state: sound.ctx?.state, time: sound.ctx?.currentTime, synth: !!sound.timer,
+  }),
   getState: () => S,
   getSummary: () => S ? {
     nation: S.playerNation, era: S.era, t: S.t, gold: S.gold, food: S.food,
@@ -749,6 +842,10 @@ window.__V3_DEBUG__ = {
 // Steam Deck / XInput 게임패드 지원 (LB/RB 탭 · B 닫기 · Y 도움말 · Start 반자동 칙령)
 startGamepadLoop((action) => {
   if (!S) return;
+  if (conquest) {
+    if (action === 'back') conquest.preview ? exitPreview() : conquest.skipIntro();
+    return;
+  }
   const tabs = ['map', 'battle', 'court', 'dynasty', 'archive'];
   if (action === 'prev_tab' || action === 'next_tab') {
     const i = Math.max(0, tabs.indexOf(S.activeTab));

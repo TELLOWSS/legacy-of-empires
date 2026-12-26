@@ -114,7 +114,7 @@ export function talkHeroine(s, id, openModal = true) {
   const res = spendNightAP(s, 0); if (!res.ok) return res;
   if (s.coachStep === 2) s.coachStep = 3;
   if (!openModal) { h.trust = clamp(h.trust + 14); h.desire = clamp(h.desire + 9); h.guard = clamp(h.guard - 10); return { ok: true }; }
-  sound.sfx('silk'); sound.playVoice(id, 'talk');
+  sound.sfx('silk');
   s.modal = { type: 'cine_banter', kind: 'talk', heroineId: id, step: 0 };
   autoSave(s); return { ok: true };
 }

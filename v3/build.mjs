@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { STEAM_ACHIEVEMENTS } from './src/data/events.js';
+import { HEROINES, getBanterScene } from './src/data/heroines.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -194,6 +195,7 @@ const moduleOrder = [
   'ui/mapView.js',
   'ui/battleFx.js',
   'ui/cineFx.js',
+  'ui/conquest.js',
   'ui/battleView.js',
   'ui/courtView.js',
   'ui/dynastyView.js',
@@ -219,8 +221,28 @@ const wrappedJs = `(() => {\n'use strict';\n${bundleBody}\n})();\n`;
 new Script(wrappedJs, { filename: 'bloodline_v3_bundle.js' });
 console.log('[OK] Classic script syntax passed!');
 
-const css = fs.readFileSync(path.join(SRC, 'styles', 'main.css'), 'utf8');
+const css = ['main.css', 'conquest.css'].map(name => fs.readFileSync(path.join(SRC, 'styles', name), 'utf8')).join('\n');
 
+// Only mastered clips listed here enter either build. Compare the recording script to live dialogue.
+const lines = JSON.parse(fs.readFileSync(path.join(ASSETS_SRC, 'audio/lines.json'), 'utf8'));
+const tracks = {title:'왕관의 무게', map:'국경 너머', battle:'공성의 북', court:'등불 아래'};
+const audioFiles = {}, audioInline = {};
+const inventory = [];
+for (const key of [...Object.keys(tracks), ...Object.keys(lines)]) {
+  const rel = 'audio/' + (tracks[key] ? 'bgm/' : 'voice/') + key + '.ogg';
+  if (!tracks[key]) {
+    const [,id,cue] = /^h([0-9])_(home|captured|talk|talk_a|talk_b)$/.exec(key) || [];
+    const h = HEROINES[id], sc = getBanterScene(Number(id)).talk;
+    const text = {home:h.firstHome, captured:h.firstCaptured, talk:sc.prompt, talk_a:sc.a.reply, talk_b:sc.b.reply}[cue];
+    if (!lines[key] || text?.match(/“([^”]+)”/)?.[1] !== lines[key]) throw Error('Voice script mismatch: ' + key);
+  }
+  const bytes = fs.readFileSync(path.join(ASSETS_SRC, rel));
+  if (bytes.toString('ascii',0,4) !== 'OggS' || !bytes.includes('vorbis')) throw Error(rel);
+  fs.writeFileSync(path.join(DIST, rel), bytes);
+  audioFiles[key] = rel;
+  audioInline[key] = 'data:audio/ogg;base64,' + bytes.toString('base64');
+  inventory.push('| ' + rel + ' | ' + (tracks[key] || lines[key]) + ' | ' + createHash('sha256').update(bytes).digest('hex') + ' |');
+}
 function buildHtml(assetsObj, isDist = false) {
   const pwaHead = isDist ? `\n<link rel="manifest" href="manifest.json" />\n<link rel="apple-touch-icon" href="assets/icons/icon-192.png" />` : '';
   const fontFaceCss = (isDist && copiedFonts.length) ? `
@@ -247,7 +269,7 @@ ${fontFaceCss}${css}
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 window.ASSETS = ${JSON.stringify(assetsObj)};
-window.__BLOODLINE_VOICE_ENABLED__ = false;
+window.BLOODLINE_AUDIO = ${JSON.stringify(isDist ? audioFiles : audioInline)};
 </script>
 <script>
 ${wrappedJs}
@@ -287,11 +309,29 @@ const worker = template.replace('__REVISION__', revision.digest('hex').slice(0, 
 fs.writeFileSync(path.join(DIST, 'sw.js'), worker);
 console.log('[OK] Offline precache:', core.length, 'files');
 
-fs.writeFileSync(path.join(DIST, 'audio', 'README.md'), `# V3.0 오디오 · 성우 보이스 배치 안내\n\n- **BGM 슬롯**: \`audio/bgm/nation_{0..9}.ogg\` (미배치 시 내장 Web Audio 10대 문명권 선율 자동 재생)\n- **성우 보이스 슬롯**: \`audio/voice/h{0..9}_{cue}.ogg\` (\`cue\`: \`talk\`, \`feast\`, \`bribe\`, \`night_intro\`, \`night_wild\`, \`night_tender\`, \`marry\`, \`child\`, \`betray\`)\n- 보이스 파일 배치 후 \`dist/index.html\`에서 \`window.__BLOODLINE_VOICE_ENABLED__ = true;\` 로 전환하면 자동 재생됩니다.\n`, 'utf8');
+fs.writeFileSync(path.join(DIST, 'audio', 'README.md'), `# 제국의 혈통 오디오 시연판
+
+서고 → 시스템에서 인물 음성을 미리 듣고 채널별 음량을 조절할 수 있습니다.
+BGM은 타이틀·지도·전투·궁정에 맞춰 바뀝니다. 파일을 읽지 못하면 기존 합성 음악으로 전환합니다.
+음성이 없는 장면은 자막만 표시합니다. 인물 음성은 한국어입니다.
+
+원본 OGG는 v3/assets_src/audio에 두고 녹음한 문장은 lines.json에 등록한 뒤 node v3/build.mjs로 빌드합니다.
+[수록 목록과 검토 상태](AUDIO_PROVENANCE.md)
+`);
 
 fs.writeFileSync(path.join(DIST, 'fonts', 'README.md'), `# V3.6 오프라인 폰트 (SIL OFL 1.1 · Steam/Mobile dist 번들 완료)\n\n- \`NotoSerifKR-Bold.woff2\` (1,008.5 KB · \`@fontsource/noto-serif-kr@5.1.0\`)\n- \`Pretendard-Regular.woff2\` (747.9 KB · \`pretendard@1.3.9\`)\n- \`Pretendard-SemiBold.woff2\` (767.4 KB · \`pretendard@1.3.9\`)\n\n상업적 재배포·게임 내 번들링 허용 (SIL Open Font License 1.1). \`dist/index.html\`에는 자동 \`@font-face\` 연결되어 있습니다.\n`, 'utf8');
 
-fs.writeFileSync(path.join(DIST, 'audio', 'AUDIO_PROVENANCE.md'), `# V3.2 외부 음원 · 성우 보이스 출처 및 상업적 라이선스 대장 (Steam 제출용)\n\n> Steam 상점 등록 시 AI 생성 오디오/보이스 사용 여부를 반드시 **AI Content Disclosure**에 기재하고, 아래 표에 각 파일의 생성 플랫폼·플랜·날짜·프롬프트를 기록하세요.\n\n| 파일명 | 종류 | 생성 도구 / 플랜 | 상업적 이용 확인 | 비고 |\n| --- | --- | --- | --- | --- |\n| \`bgm/nation_0.ogg\` | 고려 테마 | (예: Google AI Studio Paid / Manus / CC0) | □ 확인 | 가야금·현악·북 |\n| \`voice/h0_talk.ogg\` | 서연 접견 | (예: 유료 TTS API / 성우 녹음) | □ 확인 | 타인 목소리 복제 금지 |\n`, 'utf8');
+fs.writeFileSync(path.join(DIST, 'audio', 'AUDIO_PROVENANCE.md'), `# 오디오 제작 기록 · 2026-12-26
+
+OpenAI Sound로 사전 생성한 오리지널 기악곡과 가상 성인 인물의 한국어 합성 음성을 사용했습니다.
+기존 곡이나 실존 인물의 녹음을 입력하지 않았습니다. 대사는 게임 원문에서 가져왔습니다.
+음악 반복 구간과 대사 여백을 편집하고 음량을 맞춰 48 kHz OGG Vorbis로 변환했습니다. 효과음과 대체 음악은 기존 Web Audio 합성입니다.
+게임 실행 중 생성이나 음성 전송은 없습니다. 내부 시연용이며 상업 배포 전 이용 조건과 유사성 검토, Steam 설문 확인이 남았습니다.
+
+| 파일 | 곡명 또는 녹음 대본 | SHA-256 |
+| --- | --- | --- |
+${inventory.join('\n')}
+`);
 
 const mbStandalone = (fs.statSync(OUT_STANDALONE).size / (1024 * 1024)).toFixed(2);
 const kbDist = (fs.statSync(path.join(DIST, 'index.html')).size / 1024).toFixed(1);
