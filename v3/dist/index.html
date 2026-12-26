@@ -291,9 +291,11 @@ kbd {
 .map-pan-layer {
   position: absolute; inset: 0; transform-origin: center center;
   display: flex; align-items: center; justify-content: center;
-  transition: transform 0.08s linear;
+  transition: transform 0.14s cubic-bezier(.2,.7,.3,1);
+  will-change: transform;
   background: radial-gradient(circle at center, #141923, #090b10 82%);
 }
+.map-pan-layer.interacting { transition: none !important; }
 .map-canvas-box {
   position: relative; width: 100%; aspect-ratio: 1400 / 580; max-height: 100%; max-width: 100%;
   display: flex; align-items: center; justify-content: center;
@@ -883,7 +885,24 @@ kbd {
 
 @media (max-width: 820px) {
   html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+  button, .map-stage, .mobile-nav, .topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   button:active:not(:disabled), .mnav-btn:active { transform: scale(0.97); }
+  /* Mobile GPU optimization: replace stacked backdrop blurs & animated SVG drop-shadows with crisp translucent lacquer */
+  .glass-1, .glass-2, .glass-3, .glass-4, .topbar, .map-top-left, .map-inspector, .mobile-nav, .modal-backdrop, .modal-backdrop.blackout, .fullbleed-cine .cm-content {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-1 { background: rgba(14,16,22,0.88); }
+  .glass-2 { background: rgba(16,18,26,0.91); }
+  .glass-3 { background: rgba(14,16,24,0.94); }
+  .glass-4 { background: rgba(12,14,20,0.96); }
+  .march-ribbon, .march-ribbon.active, .sel-ring-solid, .fortress-svg, .fortress-art-img, .royal-chest-svg, .royal-chest-art img {
+    filter: none !important;
+  }
+  .cine-stage-aura { filter: none !important; opacity: 0.28; }
+  .court-bg.ken-burns-slow, .fullbleed-cine .cm-bg.ken-burns { animation: none !important; filter: brightness(0.62) !important; }
+  .royal-chest-art::before { filter: none !important; opacity: 0.3; }
+  .mob-zoom-extra { display: none !important; }
   .mob-only-inline { display: inline; }
   .title-hero { height: auto; min-height: 100dvh; padding: 12px 12px 20px; gap: 8px; }
   .title-logo { font-size: 32px; }
@@ -901,71 +920,76 @@ kbd {
   .title-deck { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .deck-card { padding: 9px 10px; min-height: 44px; }
 
-  .topbar { flex-wrap: wrap; padding: 6px 9px; gap: 4px; }
+  .topbar { flex-wrap: wrap; padding: 4px 8px; gap: 3px; background: rgba(10,12,18,0.97); }
   .top-nav { display: none; }
-  .topbar .icon-btn { min-width: 34px; min-height: 34px; padding: 0; }
+  .topbar .icon-btn { min-width: 32px; min-height: 32px; padding: 0; }
   .hud-stats { flex: 1 0 100%; justify-content: space-between; font-size: 11px; gap: 4px; overflow-x: auto; align-items: center; }
-  .coach-bar { padding: 5px 9px; font-size: 11px; gap: 6px; }
-  .coach-bar .mini-pill { min-height: 30px; padding: 4px 10px; flex-shrink: 0; }
+  .coach-bar { padding: 3px 8px; font-size: 10.5px; gap: 6px; white-space: nowrap; }
+  .coach-bar > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  .coach-bar .mini-pill { min-height: 26px; padding: 2px 9px; flex-shrink: 0; }
   .mg-head { flex-wrap: nowrap; align-items: center; }
   .mg-head h2 { font-size: 18px; }
 
   .desk-only { display: none !important; }
-  .mob-toggle-btn { display: inline-flex; min-height: 34px; padding: 5px 10px; align-items: center; }
+  .mob-toggle-btn { display: inline-flex; min-height: 32px; padding: 4px 9px; align-items: center; }
   .mob-only-meta { display: inline; font-family: var(--font-sans); font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 6px; }
 
   .app-shell.tab-map, .app-shell.tab-battle { height: 100dvh; overflow: hidden; }
-  .app-shell.tab-map { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .app-shell.tab-map { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
   .app-shell.tab-battle .coach-bar { display: none; }
   .map-stage { flex: 1; height: auto; min-height: 0; touch-action: none; }
-  .battle-stage { flex: 1; height: auto; min-height: 0; padding: 5px 8px calc(62px + env(safe-area-inset-bottom)); gap: 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .battle-stage { flex: 1; height: auto; min-height: 0; padding: 5px 8px calc(58px + env(safe-area-inset-bottom)); gap: 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .map-canvas-box { width: auto; height: 100%; max-width: none; }
-  .map-top-stack { top: 5px; left: 7px; right: 7px; max-width: none; gap: 4px; align-items: stretch; }
-  .map-top-left { font-size: 11px; padding: 4px 8px; gap: 6px; justify-content: space-between; background: rgba(11,13,19,0.88); backdrop-filter: blur(8px); }
-  .map-top-left .btn.sm { min-height: 34px; padding: 4px 9px; }
-  .mob-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
-  .mobile-region-jump { display: flex; gap: 3px; padding: 3px; }
+  .map-top-stack { top: 4px; left: 6px; right: 6px; max-width: none; gap: 3px; align-items: stretch; }
+  .map-top-left { font-size: 11px; padding: 3px 7px; gap: 5px; justify-content: space-between; background: rgba(11,13,19,0.92); }
+  .map-top-left .btn.sm { min-height: 30px; padding: 3px 8px; font-size: 10.5px; }
+  .mob-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .mobile-region-jump { display: flex; gap: 3px; padding: 2px; flex: 1; }
   .mrj-btn {
-    padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); font-size: 11px; font-weight: 700; min-height: 34px;
+    flex: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); font-size: 11px; font-weight: 700; min-height: 30px;
   }
-  .map-zoom-controls .icon-btn, .mob-ctrl-row .icon-btn { min-width: 34px; min-height: 34px; }
-  .target-strip { padding: 4px 6px; background: rgba(11,13,19,0.86); }
-  .tgt-chip { min-height: 32px; display: inline-flex; align-items: center; gap: 4px; }
-  .raid-alert-bar, .promise-top-pill { padding: 5px 8px; font-size: 10.5px; gap: 5px; }
-  .raid-alert-bar .mini-pill { padding: 5px 8px; font-size: 10.5px; min-height: 32px; }
+  .map-zoom-controls-mob { display: flex; align-items: center; padding: 2px; }
+  .map-zoom-controls .icon-btn, .mob-ctrl-row .icon-btn { min-width: 30px; min-height: 30px; }
+  .target-strip { padding: 3px 5px; background: rgba(11,13,19,0.9); gap: 4px; }
+  .tgt-chip { min-height: 28px; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; padding: 2px 7px; }
+  .next-goal-chip { padding: 3px 9px; font-size: 10.5px; }
+  .raid-alert-bar, .promise-top-pill { padding: 4px 7px; font-size: 10.5px; gap: 5px; }
+  .raid-alert-bar .mini-pill { padding: 4px 7px; font-size: 10.5px; min-height: 30px; }
   .dock-meta { display: block; font-size: 10px; line-height: 1.05; opacity: 0.9; }
   .dock-row-eco .dock-btn { flex-direction: row; flex-wrap: wrap; line-height: 1.1; }
 
-  /* 모바일 접이식 바텀시트 인스펙터 (컴팩트 액션 그리드 → 지도 시야 확보!) */
+  /* 모바일 접이식 바텀시트 인스펙터 (컴팩트 액션 그리드 → 지도 시야 극대화!) */
   .map-inspector {
-    top: auto; left: 7px; right: 7px; bottom: 106px; width: auto;
-    padding: 8px 10px; gap: 6px; max-height: min(46dvh, calc(100% - 210px));
+    top: auto; left: 6px; right: 6px; bottom: 92px; width: auto;
+    padding: 6px 8px; gap: 4px; max-height: min(44dvh, calc(100% - 178px));
     overflow-y: auto; -webkit-overflow-scrolling: touch;
-    background: rgba(12,14,20,0.92); backdrop-filter: blur(10px);
+    background: rgba(12,14,20,0.95);
   }
   .map-inspector.mob-compact .ins-detail-body,
   .map-inspector.mob-compact .ins-log,
-  .map-inspector.mob-compact .btn-row { display: none; }
-  .map-inspector.mob-compact .ins-head h3 { font-size: 16.5px; }
+  .map-inspector.mob-compact .btn-row,
+  .map-inspector.mob-compact .ledger-mini { display: none; }
+  .map-inspector.mob-compact .ins-head h3 { font-size: 15.5px; }
+  .map-inspector.mob-compact .ins-owner { font-size: 10px; }
   .map-inspector.mob-compact .ins-actions {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 5px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 4px;
   }
   .map-inspector.mob-compact .ins-actions .btn {
-    padding: 7px 6px; font-size: 11px; min-height: 38px; line-height: 1.15;
+    padding: 5px 5px; font-size: 10.5px; min-height: 36px; line-height: 1.15;
     justify-content: center; text-align: center;
   }
 
   /* 모바일 하단 명령 독 (2행 균등 배치 — 가로 스크롤 제로!) */
   .map-bottom-dock {
-    bottom: 5px; left: 7px; right: 7px; transform: none; max-width: none;
-    display: flex; flex-direction: column; gap: 4px; padding: 5px; overflow: visible;
+    bottom: 4px; left: 6px; right: 6px; transform: none; max-width: none;
+    display: flex; flex-direction: column; gap: 3px; padding: 4px; overflow: visible;
   }
-  .dock-row-eco { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 4px; width: 100%; }
-  .dock-row-turn { display: grid; grid-template-columns: 1.25fr 1fr; gap: 5px; width: 100%; }
-  .dock-btn { justify-content: center; padding: 7px 5px; font-size: 11.5px; min-height: 38px; }
-  .dock-tax { padding: 0; gap: 3px; }
-  .dock-tax .mini-pill { padding: 6px 7px; min-height: 36px; min-width: 30px; }
+  .dock-row-eco { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 3px; width: 100%; }
+  .dock-row-turn { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4px; width: 100%; }
+  .dock-btn { justify-content: center; padding: 5px 4px; font-size: 11px; min-height: 36px; }
+  .dock-tax { padding: 0; gap: 2px; }
+  .dock-tax .mini-pill { padding: 5px 6px; min-height: 34px; min-width: 28px; }
 
   .battle-topbar { padding: 4px 7px; gap: 4px; font-size: 11px; }
   .battle-topbar .btn.sm { min-height: 34px; padding: 4px 8px; }
@@ -1018,19 +1042,19 @@ kbd {
   .archive-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
   .mobile-nav {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: rgba(10,12,17,0.985); backdrop-filter: blur(12px); border-top: 1px solid var(--border);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(10,12,17,0.985); border-top: 1px solid var(--border);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
   }
   .mnav-btn {
     display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; justify-content: center;
-    background: transparent; border: 0; color: var(--muted); font-size: 10.5px; padding: 4px 2px;
+    background: transparent; border: 0; color: var(--muted); font-size: 10.5px; padding: 3px 2px;
   }
   .mnav-btn.on { color: var(--gold-soft); }
   .toast { top: calc(4px + env(safe-area-inset-top)); z-index: 140; max-width: 92vw; text-align: center; font-size: 11px; padding: 5px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 820px) and (max-height: 770px) {
-  .battle-stage { gap: 3px; padding: 4px 6px calc(60px + env(safe-area-inset-bottom)); }
+  .battle-stage { gap: 3px; padding: 4px 6px calc(56px + env(safe-area-inset-bottom)); }
   .battle-topbar { padding: 3px 6px; font-size: 10.5px; }
   .battle-topbar .btn.sm { min-height: 32px; font-size: 10.5px; padding: 3px 7px; }
   .tug-wrap { padding: 3px 7px; }
@@ -1039,7 +1063,7 @@ kbd {
   .battle-note { padding: 2px 7px; font-size: 10px; }
   .tactic-btn { min-height: 40px; padding: 3px 4px; }
   .map-top-stack { gap: 3px; }
-  .map-inspector { max-height: min(42dvh, calc(100% - 216px)); }
+  .map-inspector { max-height: min(40dvh, calc(100% - 178px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1048,6 +1072,13 @@ kbd {
 
 /* 스마트폰 가로모드(예: 844×390) 전용 컴팩트 레이아웃 */
 @media (max-width: 960px) and (max-height: 520px) {
+  .glass-1, .glass-2, .glass-3, .glass-4, .topbar, .map-top-left, .map-inspector, .modal-backdrop, .fullbleed-cine .cm-content {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .march-ribbon, .march-ribbon.active, .sel-ring-solid, .fortress-art-img { filter: none !important; }
+  .court-bg.ken-burns-slow, .fullbleed-cine .cm-bg.ken-burns { animation: none !important; filter: brightness(0.62) !important; }
+  button, .map-stage, .topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .title-hero { height: auto; min-height: 100dvh; padding: 8px 14px 14px; gap: 6px; }
   .title-head { gap: 8px; }
   .title-logo { font-size: 26px; }
@@ -2456,6 +2487,8 @@ class SoundEngine {
   preloadMusic() {
     if (this._preloaded || typeof window === 'undefined' || !window.BLOODLINE_AUDIO) return;
     this._preloaded = true;
+    const isMobOrSaver = window.innerWidth <= 820 || !!navigator.connection?.saveData;
+    if (isMobOrSaver) return;
     const keys = ['title', 'map', 'battle', 'court'].filter((k) => window.BLOODLINE_AUDIO[k]);
     keys.forEach((k, idx) => {
       setTimeout(() => {
@@ -5521,7 +5554,7 @@ function renderTitleView(ui) {
     <div class="title-center-stage">
       <div class="hero-faction-card glass-3">
         <div class="hero-portrait-frame">
-          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" />
+          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" decoding="async" />
           <div class="hero-portrait-grad"></div>
           <span class="hero-region-pill">${picked.region === 'west' ? '서방·유럽' : picked.region === 'silk' ? '비단길' : '동방'}</span>
         </div>
@@ -5722,9 +5755,9 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
   return `
   <section class="map-view season-${s.t % 4}">
     <div class="map-stage" id="map-stage">
-      <div class="map-pan-layer" id="map-pan-layer" style="transform:translate(${vt.panX}px,${vt.panY}px) scale(${vt.zoom})">
+      <div class="map-pan-layer" id="map-pan-layer" style="transform:translate3d(${vt.panX}px,${vt.panY}px,0) scale(${vt.zoom})">
         <div class="map-canvas-box">
-          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" />
+          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" decoding="async" />
           <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet">
             <defs>
               <marker id="marchHeadRed" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -5763,9 +5796,9 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
             <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>${esc(t('regionBtnWest'))}</button>
           </div>
           <div class="map-zoom-controls-mob glass-3">
-            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
-            <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
+            <button class="icon-btn mob-zoom-extra" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
+            <span class="zoom-lbl mob-zoom-extra">${Math.round(vt.zoom * 100)}%</span>
+            <button class="icon-btn mob-zoom-extra" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
             <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 14)}</button>
           </div>
         </div>
@@ -6486,20 +6519,25 @@ function drawFrame(c, dt) {
     rg.life -= dt;
   }
 
-  // Sword/Lance slashes
+  // Sword/Lance slashes (two-pass glow, zero shadowBlur for smooth mobile FPS)
   fxSlashes = fxSlashes.filter((s) => s.life > 0);
   for (const s of fxSlashes) {
     const a = s.life / s.maxLife;
     ctx.save();
     ctx.translate(s.x, s.y); ctx.rotate(s.ang);
-    ctx.globalAlpha = a; ctx.strokeStyle = s.color;
-    ctx.lineWidth = 6 * a + 1.5; ctx.shadowColor = s.color; ctx.shadowBlur = 18;
+    ctx.strokeStyle = s.color;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = a * 0.28;
+    ctx.lineWidth = 14 * a + 4;
+    ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 5 * a + 1.4;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
     s.life -= dt;
   }
 
-  // Projectiles, flames, sparks, rubble
+  // Projectiles, flames, sparks, rubble (no shadowBlur for crisp 60fps on phones)
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
     const alpha = Math.max(0, p.life / p.maxLife);
@@ -6512,14 +6550,22 @@ function drawFrame(c, dt) {
       ctx.fillStyle = '#fff3d6';
       ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fill();
     } else if (p.kind === 'flame') {
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 16;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 1.5, 0, Math.PI * 2); ctx.fill();
+      const r = p.r * alpha + 1.5;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.32;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     } else if (p.kind === 'rubble') {
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     } else {
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 0.8, 0, Math.PI * 2); ctx.fill();
+      const r = p.r * alpha + 0.8;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.30;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
@@ -6538,6 +6584,10 @@ function startFxLoop() {
   const tick = (now) => {
     const c = ensureCanvas();
     if (!c) { fxRaf = null; return; }
+    if (document.hidden) { lastFrameTs = now; fxRaf = requestAnimationFrame(tick); return; }
+    const isIdle = fxAction.timer <= 0 && fxParticles.length === 0 && fxSlashes.length === 0 && fxRings.length === 0 && fxAction.foeHitFlash <= 0.01 && fxAction.allyHitFlash <= 0.01;
+    const isMob = typeof window !== 'undefined' && window.innerWidth <= 820;
+    if (isMob && isIdle && now - lastFrameTs < 32) { fxRaf = requestAnimationFrame(tick); return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
     lastFrameTs = now;
     drawFrame(c, dt);
@@ -6559,7 +6609,9 @@ let cinePts = [];
 let cineKind = 'embers';
 
 function seedParticles(w, h, kind) {
-  const count = kind === 'rain' ? 42 : kind === 'snow' ? 32 : 26;
+  const isMob = typeof window !== 'undefined' && window.innerWidth <= 820;
+  const base = kind === 'rain' ? 42 : kind === 'snow' ? 32 : 26;
+  const count = isMob ? Math.max(12, Math.round(base * 0.55)) : base;
   return Array.from({ length: count }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
@@ -6585,6 +6637,7 @@ function syncCineFx(kind = 'embers') {
     const loop = () => {
       const el = document.getElementById('cine-fx-canvas');
       if (!el) { cineRaf = null; return; }
+      if (document.hidden) { cineRaf = requestAnimationFrame(loop); return; }
       const ctx = el.getContext('2d');
       const w = el.width, h = el.height;
       ctx.clearRect(0, 0, w, h);
@@ -6602,8 +6655,11 @@ function syncCineFx(kind = 'embers') {
           ctx.fillStyle = 'rgba(235,245,255,0.85)';
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = cineKind === 'embers' ? '#f5b864' : '#f2d98c';
-          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+          const col = cineKind === 'embers' ? '#f5b864' : '#f2d98c';
+          ctx.fillStyle = col;
+          ctx.globalAlpha = p.a * 0.28;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = p.a;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
@@ -7215,7 +7271,7 @@ function renderCourtView(s) {
           const st = item.estranged ? '단절' : item.married ? '정실' : item.lover ? '연인' : item.open ? '교류' : '봉인';
           return `
             <button class="roster-card ${item.id === h.id ? 'on' : ''} ${item.open ? '' : 'locked'}" data-act="select-heroine" data-id="${item.id}">
-              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" />
+              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" decoding="async" />
               <div class="rc-info">
                 <strong>${esc(item.name)}</strong>
                 <span>${esc(n.name)} · ${st}</span>
@@ -7229,7 +7285,7 @@ function renderCourtView(s) {
     <div class="court-stage">
       <div class="portrait-col">
         <div class="portrait-wrap" id="court-portrait">
-          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
+          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" decoding="async" />
           <div class="portrait-glow"></div>
           <span class="motif-chip">${esc(tpl.motif)}</span>
           ${!h.open ? `<div class="portrait-lock glass-4">${ico('lock', 26)}<strong>아직 만나지 못한 인연</strong><span>${esc(nation.name)} 거점 정복 또는 외교 60+ 달성 시 개방</span></div>` : ''}
@@ -7569,7 +7625,7 @@ function renderArchiveView(s) {
               const met = metSet.has(h.id);
               return `
                 <div class="gp-card ${met ? '' : 'locked'}">
-                  <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
+                  <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" loading="lazy" decoding="async" />
                   <div class="gp-meta">
                     <strong>${met ? esc(h.name) : '미조우'}</strong>
                     <span>${esc(NATIONS[h.nation].name)} · ${h.age}세</span>
@@ -7590,7 +7646,7 @@ function renderArchiveView(s) {
               const src = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || '';
               return `
                 <div class="gcg-card ${open ? '' : 'locked'}">
-                  <img src="${src}" alt="${esc(h.nightScene.title)}" />
+                  <img src="${src}" alt="${esc(h.nightScene.title)}" loading="lazy" decoding="async" />
                   <div class="gcg-info">
                     <strong>${open ? esc(h.name) + ' · ' + esc(h.nightScene.title) : esc(h.name) + ' · 봉인된 밤'}</strong>
                     <span>${hasDedCg(h.id) ? '전용 원화 탑재' : '공용 밤무대 · 슬롯 대기'}</span>
@@ -7617,7 +7673,7 @@ function renderArchiveView(s) {
             return `
               <div class="museum-card ${got ? '' : 'locked'}" style="--rc:${meta.color}">
                 <div class="mc-head">
-                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
+                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
                   <strong>${got ? esc(r.name) : '미발견 유물'}</strong>
                   <span class="rarity-tag">${meta.label}</span>
                 </div>
@@ -8661,7 +8717,7 @@ function clampPan() {
 
 function updateMapTransformDom() {
   const layer = document.getElementById('map-pan-layer');
-  if (layer) layer.style.transform = `translate(${UI.mapVT.panX}px,${UI.mapVT.panY}px) scale(${UI.mapVT.zoom})`;
+  if (layer) layer.style.transform = `translate3d(${UI.mapVT.panX.toFixed(1)}px,${UI.mapVT.panY.toFixed(1)}px,0) scale(${UI.mapVT.zoom.toFixed(3)})`;
   const lbl = document.querySelector('.zoom-lbl');
   if (lbl) lbl.textContent = `${Math.round(UI.mapVT.zoom * 100)}%`;
 }
@@ -9116,20 +9172,29 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(syncMapViewportForResize, 80);
 });
 
-// 모바일 터치 제스처 (지도 1손가락 팬 + 2손가락 핀치 줌, 궁정 초상화 좌/우 스와이프!)
-let tDragging = false, tStartX = 0, tStartY = 0, tPanX = 0, tPanY = 0, pinchDist0 = 0, pinchZoom0 = 1;
-let swipeStartX = null;
+// 모바일 터치 제스처 (지도 1손가락 팬 + 2손가락 핀치 줌 + 더블탭 줌 + touchcancel + rAF 배칭)
+let tDragging = false, tMoved = false, tStartX = 0, tStartY = 0, tPanX = 0, tPanY = 0, pinchDist0 = 0, pinchZoom0 = 1;
+let swipeStartX = null, lastMapTapTs = 0, mapRaf = null;
 const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const setMapInteracting = (on) => document.getElementById('map-pan-layer')?.classList.toggle('interacting', !!on);
+const scheduleMapTransform = () => {
+  if (mapRaf) return;
+  mapRaf = requestAnimationFrame(() => { mapRaf = null; updateMapTransformDom(); });
+};
 
 document.addEventListener('touchstart', (e) => {
   const port = e.target.closest?.('#court-portrait');
   if (port && e.touches.length === 1) { swipeStartX = e.touches[0].clientX; return; }
   const stage = e.target.closest?.('#map-stage');
-  if (!stage || e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.mobile-region-jump,.map-node')) return;
+  if (!stage || e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.map-zoom-controls-mob,.mobile-region-jump,.target-strip,.raid-alert-bar,.promise-top-pill')) return;
   if (e.touches.length === 1) {
-    tDragging = true; tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
+    tDragging = true; tMoved = false;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+    tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
   } else if (e.touches.length === 2) {
-    tDragging = false; pinchDist0 = touchDist(e.touches); pinchZoom0 = UI.mapVT.zoom;
+    tDragging = false; tMoved = true;
+    pinchDist0 = touchDist(e.touches); pinchZoom0 = UI.mapVT.zoom;
+    setMapInteracting(true);
   }
 }, { passive: true });
 
@@ -9139,18 +9204,41 @@ document.addEventListener('touchmove', (e) => {
     e.preventDefault();
     const scale = touchDist(e.touches) / pinchDist0;
     UI.mapVT.zoom = Math.max(1, Math.min(2.6, pinchZoom0 * scale));
-    clampPan(); updateMapTransformDom();
+    clampPan(); scheduleMapTransform();
   } else if (tDragging && e.touches.length === 1) {
-    e.preventDefault();
-    UI.mapVT.panX = tPanX + (e.touches[0].clientX - tStartX);
-    UI.mapVT.panY = tPanY + (e.touches[0].clientY - tStartY);
-    clampPan(); updateMapTransformDom();
+    const dx = e.touches[0].clientX - tStartX;
+    const dy = e.touches[0].clientY - tStartY;
+    if (!tMoved && Math.hypot(dx, dy) > 9) { tMoved = true; setMapInteracting(true); }
+    if (tMoved) {
+      e.preventDefault();
+      UI.mapVT.panX = tPanX + dx;
+      UI.mapVT.panY = tPanY + dy;
+      clampPan(); scheduleMapTransform();
+    }
   }
 }, { passive: false });
 
-document.addEventListener('touchend', (e) => {
-  tDragging = false; pinchDist0 = 0;
-  if (swipeStartX !== null && S?.activeTab === 'court' && e.changedTouches?.length) {
+const endTouchGesture = (e) => {
+  // Seamless handoff when lifting one finger out of a pinch gesture
+  if (e.type === 'touchend' && e.touches && e.touches.length === 1 && pinchDist0 > 0) {
+    pinchDist0 = 0; tDragging = true; tMoved = true;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+    tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
+    return;
+  }
+  const wasStageTap = e.type === 'touchend' && !tMoved && e.target.closest?.('#map-stage') &&
+    !e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.map-zoom-controls-mob,.mobile-region-jump,.target-strip,.map-node');
+  if (wasStageTap) {
+    const now = performance.now();
+    if (now - lastMapTapTs < 300) {
+      UI.mapVT.zoom = UI.mapVT.zoom > 1.25 ? 1 : 1.85;
+      clampPan(); updateMapTransformDom();
+      lastMapTapTs = 0;
+    } else lastMapTapTs = now;
+  }
+  tDragging = false; tMoved = false; pinchDist0 = 0;
+  setMapInteracting(false);
+  if (e.type === 'touchend' && swipeStartX !== null && S?.activeTab === 'court' && e.changedTouches?.length) {
     const dx = e.changedTouches[0].clientX - swipeStartX;
     if (Math.abs(dx) > 48) {
       S.selectedHeroine = (S.selectedHeroine + (dx < 0 ? 1 : 9)) % 10;
@@ -9158,7 +9246,9 @@ document.addEventListener('touchend', (e) => {
     }
   }
   swipeStartX = null;
-});
+};
+document.addEventListener('touchend', endTouchGesture, { passive: true });
+document.addEventListener('touchcancel', endTouchGesture, { passive: true });
 
 // 읽기 전용 디버그 훅 (QA/테스트 검증용)
 document.addEventListener('visibilitychange', () => {
@@ -9257,6 +9347,6 @@ if (window.STEAM_BRIDGE?.cloudLoad) {
 })();
 
 </script>
-<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline install failed', err)); }</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } }); navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(err => console.warn('Offline install failed', err)); }</script>
 </body>
 </html>

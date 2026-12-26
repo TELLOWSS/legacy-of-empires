@@ -125,9 +125,9 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   return `
   <section class="map-view season-${s.t % 4}">
     <div class="map-stage" id="map-stage">
-      <div class="map-pan-layer" id="map-pan-layer" style="transform:translate(${vt.panX}px,${vt.panY}px) scale(${vt.zoom})">
+      <div class="map-pan-layer" id="map-pan-layer" style="transform:translate3d(${vt.panX}px,${vt.panY}px,0) scale(${vt.zoom})">
         <div class="map-canvas-box">
-          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" />
+          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" decoding="async" />
           <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet">
             <defs>
               <marker id="marchHeadRed" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -166,9 +166,9 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
             <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>${esc(t('regionBtnWest'))}</button>
           </div>
           <div class="map-zoom-controls-mob glass-3">
-            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
-            <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
+            <button class="icon-btn mob-zoom-extra" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
+            <span class="zoom-lbl mob-zoom-extra">${Math.round(vt.zoom * 100)}%</span>
+            <button class="icon-btn mob-zoom-extra" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
             <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 14)}</button>
           </div>
         </div>

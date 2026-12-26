@@ -95,6 +95,8 @@ class SoundEngine {
   preloadMusic() {
     if (this._preloaded || typeof window === 'undefined' || !window.BLOODLINE_AUDIO) return;
     this._preloaded = true;
+    const isMobOrSaver = window.innerWidth <= 820 || !!navigator.connection?.saveData;
+    if (isMobOrSaver) return;
     const keys = ['title', 'map', 'battle', 'court'].filter((k) => window.BLOODLINE_AUDIO[k]);
     keys.forEach((k, idx) => {
       setTimeout(() => {

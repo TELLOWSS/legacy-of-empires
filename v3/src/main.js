@@ -312,7 +312,7 @@ function clampPan() {
 
 function updateMapTransformDom() {
   const layer = document.getElementById('map-pan-layer');
-  if (layer) layer.style.transform = `translate(${UI.mapVT.panX}px,${UI.mapVT.panY}px) scale(${UI.mapVT.zoom})`;
+  if (layer) layer.style.transform = `translate3d(${UI.mapVT.panX.toFixed(1)}px,${UI.mapVT.panY.toFixed(1)}px,0) scale(${UI.mapVT.zoom.toFixed(3)})`;
   const lbl = document.querySelector('.zoom-lbl');
   if (lbl) lbl.textContent = `${Math.round(UI.mapVT.zoom * 100)}%`;
 }
@@ -767,20 +767,29 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(syncMapViewportForResize, 80);
 });
 
-// 모바일 터치 제스처 (지도 1손가락 팬 + 2손가락 핀치 줌, 궁정 초상화 좌/우 스와이프!)
-let tDragging = false, tStartX = 0, tStartY = 0, tPanX = 0, tPanY = 0, pinchDist0 = 0, pinchZoom0 = 1;
-let swipeStartX = null;
+// 모바일 터치 제스처 (지도 1손가락 팬 + 2손가락 핀치 줌 + 더블탭 줌 + touchcancel + rAF 배칭)
+let tDragging = false, tMoved = false, tStartX = 0, tStartY = 0, tPanX = 0, tPanY = 0, pinchDist0 = 0, pinchZoom0 = 1;
+let swipeStartX = null, lastMapTapTs = 0, mapRaf = null;
 const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const setMapInteracting = (on) => document.getElementById('map-pan-layer')?.classList.toggle('interacting', !!on);
+const scheduleMapTransform = () => {
+  if (mapRaf) return;
+  mapRaf = requestAnimationFrame(() => { mapRaf = null; updateMapTransformDom(); });
+};
 
 document.addEventListener('touchstart', (e) => {
   const port = e.target.closest?.('#court-portrait');
   if (port && e.touches.length === 1) { swipeStartX = e.touches[0].clientX; return; }
   const stage = e.target.closest?.('#map-stage');
-  if (!stage || e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.mobile-region-jump,.map-node')) return;
+  if (!stage || e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.map-zoom-controls-mob,.mobile-region-jump,.target-strip,.raid-alert-bar,.promise-top-pill')) return;
   if (e.touches.length === 1) {
-    tDragging = true; tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
+    tDragging = true; tMoved = false;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+    tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
   } else if (e.touches.length === 2) {
-    tDragging = false; pinchDist0 = touchDist(e.touches); pinchZoom0 = UI.mapVT.zoom;
+    tDragging = false; tMoved = true;
+    pinchDist0 = touchDist(e.touches); pinchZoom0 = UI.mapVT.zoom;
+    setMapInteracting(true);
   }
 }, { passive: true });
 
@@ -790,18 +799,41 @@ document.addEventListener('touchmove', (e) => {
     e.preventDefault();
     const scale = touchDist(e.touches) / pinchDist0;
     UI.mapVT.zoom = Math.max(1, Math.min(2.6, pinchZoom0 * scale));
-    clampPan(); updateMapTransformDom();
+    clampPan(); scheduleMapTransform();
   } else if (tDragging && e.touches.length === 1) {
-    e.preventDefault();
-    UI.mapVT.panX = tPanX + (e.touches[0].clientX - tStartX);
-    UI.mapVT.panY = tPanY + (e.touches[0].clientY - tStartY);
-    clampPan(); updateMapTransformDom();
+    const dx = e.touches[0].clientX - tStartX;
+    const dy = e.touches[0].clientY - tStartY;
+    if (!tMoved && Math.hypot(dx, dy) > 9) { tMoved = true; setMapInteracting(true); }
+    if (tMoved) {
+      e.preventDefault();
+      UI.mapVT.panX = tPanX + dx;
+      UI.mapVT.panY = tPanY + dy;
+      clampPan(); scheduleMapTransform();
+    }
   }
 }, { passive: false });
 
-document.addEventListener('touchend', (e) => {
-  tDragging = false; pinchDist0 = 0;
-  if (swipeStartX !== null && S?.activeTab === 'court' && e.changedTouches?.length) {
+const endTouchGesture = (e) => {
+  // Seamless handoff when lifting one finger out of a pinch gesture
+  if (e.type === 'touchend' && e.touches && e.touches.length === 1 && pinchDist0 > 0) {
+    pinchDist0 = 0; tDragging = true; tMoved = true;
+    tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY;
+    tPanX = UI.mapVT.panX; tPanY = UI.mapVT.panY;
+    return;
+  }
+  const wasStageTap = e.type === 'touchend' && !tMoved && e.target.closest?.('#map-stage') &&
+    !e.target.closest('.map-inspector,.map-bottom-dock,.map-top-left,.map-zoom-controls,.map-zoom-controls-mob,.mobile-region-jump,.target-strip,.map-node');
+  if (wasStageTap) {
+    const now = performance.now();
+    if (now - lastMapTapTs < 300) {
+      UI.mapVT.zoom = UI.mapVT.zoom > 1.25 ? 1 : 1.85;
+      clampPan(); updateMapTransformDom();
+      lastMapTapTs = 0;
+    } else lastMapTapTs = now;
+  }
+  tDragging = false; tMoved = false; pinchDist0 = 0;
+  setMapInteracting(false);
+  if (e.type === 'touchend' && swipeStartX !== null && S?.activeTab === 'court' && e.changedTouches?.length) {
     const dx = e.changedTouches[0].clientX - swipeStartX;
     if (Math.abs(dx) > 48) {
       S.selectedHeroine = (S.selectedHeroine + (dx < 0 ? 1 : 9)) % 10;
@@ -809,7 +841,9 @@ document.addEventListener('touchend', (e) => {
     }
   }
   swipeStartX = null;
-});
+};
+document.addEventListener('touchend', endTouchGesture, { passive: true });
+document.addEventListener('touchcancel', endTouchGesture, { passive: true });
 
 // 읽기 전용 디버그 훅 (QA/테스트 검증용)
 document.addEventListener('visibilitychange', () => {

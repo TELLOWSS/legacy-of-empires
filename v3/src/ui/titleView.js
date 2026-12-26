@@ -42,7 +42,7 @@ export function renderTitleView(ui) {
     <div class="title-center-stage">
       <div class="hero-faction-card glass-3">
         <div class="hero-portrait-frame">
-          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" />
+          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" decoding="async" />
           <div class="hero-portrait-grad"></div>
           <span class="hero-region-pill">${picked.region === 'west' ? '서방·유럽' : picked.region === 'silk' ? '비단길' : '동방'}</span>
         </div>

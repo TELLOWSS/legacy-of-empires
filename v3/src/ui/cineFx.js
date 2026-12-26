@@ -5,7 +5,9 @@ let cinePts = [];
 let cineKind = 'embers';
 
 function seedParticles(w, h, kind) {
-  const count = kind === 'rain' ? 42 : kind === 'snow' ? 32 : 26;
+  const isMob = typeof window !== 'undefined' && window.innerWidth <= 820;
+  const base = kind === 'rain' ? 42 : kind === 'snow' ? 32 : 26;
+  const count = isMob ? Math.max(12, Math.round(base * 0.55)) : base;
   return Array.from({ length: count }, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
@@ -32,6 +34,7 @@ export function syncCineFx(kind = 'embers') {
     const loop = () => {
       const el = document.getElementById('cine-fx-canvas');
       if (!el) { cineRaf = null; return; }
+      if (document.hidden) { cineRaf = requestAnimationFrame(loop); return; }
       const ctx = el.getContext('2d');
       const w = el.width, h = el.height;
       ctx.clearRect(0, 0, w, h);
@@ -49,8 +52,11 @@ export function syncCineFx(kind = 'embers') {
           ctx.fillStyle = 'rgba(235,245,255,0.85)';
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = cineKind === 'embers' ? '#f5b864' : '#f2d98c';
-          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+          const col = cineKind === 'embers' ? '#f5b864' : '#f2d98c';
+          ctx.fillStyle = col;
+          ctx.globalAlpha = p.a * 0.28;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = p.a;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();

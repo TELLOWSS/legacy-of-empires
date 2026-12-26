@@ -7,9 +7,11 @@ const index = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
   // A failed download must leave the previous, complete worker in control.
-  event.waitUntil(caches.open(CACHE).then(cache =>
-    cache.addAll([...assets].map(url => new Request(url, { cache: 'reload', redirect: 'error' })))
-  ));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll([...assets].map(url => new Request(url, { cache: 'reload', redirect: 'error' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {

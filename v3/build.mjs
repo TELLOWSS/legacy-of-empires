@@ -323,7 +323,7 @@ function buildHtml(assetsObj, isDist = false) {
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
 ` : '';
-  const swBoot = isDist ? `\n<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline install failed', err)); }</script>` : '';
+  const swBoot = isDist ? `\n<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } }); navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(err => console.warn('Offline install failed', err)); }</script>` : '';
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>

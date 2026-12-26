@@ -33,7 +33,7 @@ export function renderArchiveView(s) {
               const met = metSet.has(h.id);
               return `
                 <div class="gp-card ${met ? '' : 'locked'}">
-                  <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
+                  <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" loading="lazy" decoding="async" />
                   <div class="gp-meta">
                     <strong>${met ? esc(h.name) : '미조우'}</strong>
                     <span>${esc(NATIONS[h.nation].name)} · ${h.age}세</span>
@@ -54,7 +54,7 @@ export function renderArchiveView(s) {
               const src = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || '';
               return `
                 <div class="gcg-card ${open ? '' : 'locked'}">
-                  <img src="${src}" alt="${esc(h.nightScene.title)}" />
+                  <img src="${src}" alt="${esc(h.nightScene.title)}" loading="lazy" decoding="async" />
                   <div class="gcg-info">
                     <strong>${open ? esc(h.name) + ' · ' + esc(h.nightScene.title) : esc(h.name) + ' · 봉인된 밤'}</strong>
                     <span>${hasDedCg(h.id) ? '전용 원화 탑재' : '공용 밤무대 · 슬롯 대기'}</span>
@@ -81,7 +81,7 @@ export function renderArchiveView(s) {
             return `
               <div class="museum-card ${got ? '' : 'locked'}" style="--rc:${meta.color}">
                 <div class="mc-head">
-                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
+                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
                   <strong>${got ? esc(r.name) : '미발견 유물'}</strong>
                   <span class="rarity-tag">${meta.label}</span>
                 </div>

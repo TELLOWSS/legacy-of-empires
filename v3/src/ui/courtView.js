@@ -83,7 +83,7 @@ export function renderCourtView(s) {
           const st = item.estranged ? '단절' : item.married ? '정실' : item.lover ? '연인' : item.open ? '교류' : '봉인';
           return `
             <button class="roster-card ${item.id === h.id ? 'on' : ''} ${item.open ? '' : 'locked'}" data-act="select-heroine" data-id="${item.id}">
-              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" />
+              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" decoding="async" />
               <div class="rc-info">
                 <strong>${esc(item.name)}</strong>
                 <span>${esc(n.name)} · ${st}</span>
@@ -97,7 +97,7 @@ export function renderCourtView(s) {
     <div class="court-stage">
       <div class="portrait-col">
         <div class="portrait-wrap" id="court-portrait">
-          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
+          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" decoding="async" />
           <div class="portrait-glow"></div>
           <span class="motif-chip">${esc(tpl.motif)}</span>
           ${!h.open ? `<div class="portrait-lock glass-4">${ico('lock', 26)}<strong>아직 만나지 못한 인연</strong><span>${esc(nation.name)} 거점 정복 또는 외교 60+ 달성 시 개방</span></div>` : ''}

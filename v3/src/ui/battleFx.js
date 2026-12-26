@@ -584,20 +584,25 @@ function drawFrame(c, dt) {
     rg.life -= dt;
   }
 
-  // Sword/Lance slashes
+  // Sword/Lance slashes (two-pass glow, zero shadowBlur for smooth mobile FPS)
   fxSlashes = fxSlashes.filter((s) => s.life > 0);
   for (const s of fxSlashes) {
     const a = s.life / s.maxLife;
     ctx.save();
     ctx.translate(s.x, s.y); ctx.rotate(s.ang);
-    ctx.globalAlpha = a; ctx.strokeStyle = s.color;
-    ctx.lineWidth = 6 * a + 1.5; ctx.shadowColor = s.color; ctx.shadowBlur = 18;
+    ctx.strokeStyle = s.color;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = a * 0.28;
+    ctx.lineWidth = 14 * a + 4;
+    ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 5 * a + 1.4;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
     s.life -= dt;
   }
 
-  // Projectiles, flames, sparks, rubble
+  // Projectiles, flames, sparks, rubble (no shadowBlur for crisp 60fps on phones)
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
     const alpha = Math.max(0, p.life / p.maxLife);
@@ -610,14 +615,22 @@ function drawFrame(c, dt) {
       ctx.fillStyle = '#fff3d6';
       ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fill();
     } else if (p.kind === 'flame') {
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 16;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 1.5, 0, Math.PI * 2); ctx.fill();
+      const r = p.r * alpha + 1.5;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.32;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     } else if (p.kind === 'rubble') {
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     } else {
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 0.8, 0, Math.PI * 2); ctx.fill();
+      const r = p.r * alpha + 0.8;
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = alpha * 0.30;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
@@ -636,6 +649,10 @@ function startFxLoop() {
   const tick = (now) => {
     const c = ensureCanvas();
     if (!c) { fxRaf = null; return; }
+    if (document.hidden) { lastFrameTs = now; fxRaf = requestAnimationFrame(tick); return; }
+    const isIdle = fxAction.timer <= 0 && fxParticles.length === 0 && fxSlashes.length === 0 && fxRings.length === 0 && fxAction.foeHitFlash <= 0.01 && fxAction.allyHitFlash <= 0.01;
+    const isMob = typeof window !== 'undefined' && window.innerWidth <= 820;
+    if (isMob && isIdle && now - lastFrameTs < 32) { fxRaf = requestAnimationFrame(tick); return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
     lastFrameTs = now;
     drawFrame(c, dt);
