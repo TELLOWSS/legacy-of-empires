@@ -1139,6 +1139,87 @@ kbd {
   .ap-pill { padding: 4px 8px; font-size: 10.5px; }
 }
 
+.voice-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 6px;
+}
+.voice-preview-grid .btn {
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* V4.0 Weapon/Relic Oil Art & Next-Goal Pulse */
+.wp-mini-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(226,189,109,0.6);
+  vertical-align: middle;
+}
+.relic-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--rc, rgba(226,189,109,0.55));
+  background: #0a0b0f;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+.relic-thumb.sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
+.vault-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.unbox-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 26px;
+}
+.unbox-relic-pop {
+  position: absolute;
+  top: -10px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid var(--rc, var(--gold));
+  box-shadow: 0 0 28px var(--rg, rgba(226,189,109,0.65)), 0 8px 24px rgba(0,0,0,0.72);
+  animation: relicFloat 2.4s ease-in-out infinite;
+}
+@keyframes relicFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-7px) scale(1.04); }
+}
+.next-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-soft);
+  border: 1px solid rgba(226,189,109,0.42);
+  width: fit-content;
+  max-width: min(100%, 420px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .conquest {
   position:fixed; inset:0; overflow:hidden; isolation:isolate; color:#f9efdf;
   background:#090909; font-family:var(--font-serif); word-break:keep-all;
@@ -1211,7 +1292,7 @@ kbd {
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"}};
+window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"},"fields":{"desert":"assets/fields/field_desert.jpg","gothic":"assets/fields/field_gothic.jpg","mountain":"assets/fields/field_mountain.jpg","plain":"assets/fields/field_plain.jpg","snow":"assets/fields/field_snow.jpg"},"relics":{"wp_bow":"assets/relics/relic_wp_bow.jpg","wp_damascus":"assets/relics/relic_wp_damascus.jpg","wp_excal":"assets/relics/relic_wp_excal.jpg","wp_greekfire":"assets/relics/relic_wp_greekfire.jpg","wp_mace":"assets/relics/relic_wp_mace.jpg","wp_steed":"assets/relics/relic_wp_steed.jpg"},"units":{"east_archer":"assets/units/unit_east_archer.png","east_infantry":"assets/units/unit_east_infantry.png"},"rulers":{},"generals":{},"wonders":{}};
 window.BLOODLINE_AUDIO = {"title":"audio/bgm/title.ogg","map":"audio/bgm/map.ogg","battle":"audio/bgm/battle.ogg","court":"audio/bgm/court.ogg","h0_captured":"audio/voice/h0_captured.ogg","h0_talk_a":"audio/voice/h0_talk_a.ogg","h0_talk_b":"audio/voice/h0_talk_b.ogg","h1_home":"audio/voice/h1_home.ogg","h1_captured":"audio/voice/h1_captured.ogg","h1_talk":"audio/voice/h1_talk.ogg","h1_talk_a":"audio/voice/h1_talk_a.ogg","h1_talk_b":"audio/voice/h1_talk_b.ogg","h2_talk":"audio/voice/h2_talk.ogg","h2_talk_a":"audio/voice/h2_talk_a.ogg","h2_talk_b":"audio/voice/h2_talk_b.ogg"};
 </script>
 <script>
@@ -2027,7 +2108,49 @@ const DICT = {
     decreeWatch: '감상 오토',
     closeBtn: '닫기',
     applyClose: '설정 적용하고 돌아가기',
-    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.7)',
+    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.9)',
+    regionBtnEast: '동방',
+    regionBtnSilk: '비단길',
+    regionBtnWest: '서방',
+    zoomIn: '확대',
+    zoomOut: '축소',
+    zoomFit: '맞춤',
+    legendNode: '거점',
+    legendWonder: '불가사의',
+    legendArrow: '진군 화살표',
+    statWall: '성벽',
+    statEcon: '경제',
+    statFarm: '농업',
+    statLoyal: '충성',
+    statTroops: '주둔 병력',
+    statRelation: '외교 관계',
+    allyLabel: '아군',
+    fortifyCost: '성곽 보수 (350)',
+    mercBtn: '외인 용병 +1,900 (2,200)',
+    envoyBtn: '사절 파견 (380)',
+    allyBtn: '동맹 (78+)',
+    breakAllyBtn: '동맹 파기',
+    battleEmptyTitle: '진행 중인 전투가 없습니다',
+    battleEmptyDesc: '유라시아 지도에서 인접한 적 거점을 선택해 출정하십시오. 승리 시 해당 문명의 여인 회담과 보물 상자가 열립니다.',
+    goMapBtn: '전략 지도로 이동',
+    axisDesire: '욕망',
+    axisTrust: '신뢰',
+    axisGuard: '경계',
+    axisJealousy: '질투',
+    rosterHead: '10인의 여인',
+    tabGallery: '영구 인물·침전 갤러리',
+    tabMuseum: '영구 유물 도감',
+    tabSystem: '사운드 · 저장 · 되감기',
+    muteOn: '소리 켜짐',
+    muteOff: '음소거',
+    voicePreviewHead: '한국어 음성 미리듣기',
+    resetTitleCg: '기본 타이틀 배경',
+    rivalsHead: '숙적 장수 & 서약 연대기',
+    noRivals: '아직 2회 이상 교전한 숙적이 없습니다.',
+    noPromises: '이번 세대에 체결된 서약이 없습니다.',
+    navDynastyShort: '혈통',
+    skipCoach: '닫기',
+    helpTitle: '제국의 혈통 V3.9 조작 안내',
   },
   en: {
     brandTitle: 'Legacy of Empires',
@@ -2085,7 +2208,49 @@ const DICT = {
     decreeWatch: 'Watch Mode',
     closeBtn: 'Close',
     applyClose: 'Apply & Return',
-    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V3.7)',
+    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V3.9)',
+    regionBtnEast: 'East',
+    regionBtnSilk: 'Silk Rd',
+    regionBtnWest: 'West',
+    zoomIn: 'Zoom In',
+    zoomOut: 'Zoom Out',
+    zoomFit: 'Fit',
+    legendNode: 'City',
+    legendWonder: 'Wonder',
+    legendArrow: 'March Route',
+    statWall: 'Wall',
+    statEcon: 'Econ',
+    statFarm: 'Farm',
+    statLoyal: 'Loyalty',
+    statTroops: 'Garrison',
+    statRelation: 'Relation',
+    allyLabel: 'Ally',
+    fortifyCost: 'Fortify (350)',
+    mercBtn: 'Mercs +1,900 (2,200)',
+    envoyBtn: 'Envoy (380)',
+    allyBtn: 'Ally (78+)',
+    breakAllyBtn: 'Break Ally',
+    battleEmptyTitle: 'No Active Battle',
+    battleEmptyDesc: 'Select an adjacent enemy stronghold on the Eurasia map to march. Victory opens a court audience and a relic chest.',
+    goMapBtn: 'Go to Map',
+    axisDesire: 'Desire',
+    axisTrust: 'Trust',
+    axisGuard: 'Guard',
+    axisJealousy: 'Jealousy',
+    rosterHead: '10 Heroines',
+    tabGallery: 'Portrait & CG Gallery',
+    tabMuseum: 'Relic Codex',
+    tabSystem: 'Audio · Save · Rollback',
+    muteOn: 'Sound On',
+    muteOff: 'Muted',
+    voicePreviewHead: 'Korean Voice Preview',
+    resetTitleCg: 'Reset Title BG',
+    rivalsHead: 'Rival Generals & Royal Vows',
+    noRivals: 'No rival generals encountered twice yet.',
+    noPromises: 'No vows made in this reign yet.',
+    navDynastyShort: 'Line',
+    skipCoach: 'Dismiss',
+    helpTitle: 'Legacy of Empires V3.9 Controls',
   },
 };
 function getLang() {
@@ -2165,9 +2330,17 @@ class SoundEngine {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -12;
+      this.compressor.knee.value = 18;
+      this.compressor.ratio.value = 4;
+      this.compressor.attack.value = 0.008;
+      this.compressor.release.value = 0.16;
+      this.compressor.connect(this.ctx.destination);
+
       this.voiceGain = this.ctx.createGain();
       this.voiceGain.gain.value = this.voiceVol;
-      this.voiceGain.connect(this.ctx.destination);
+      this.voiceGain.connect(this.compressor);
       this.bgmGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain.gain.value = this.bgmVol;
@@ -2186,16 +2359,28 @@ class SoundEngine {
       this.delayGain.connect(this.delayNode);
       this.delayGain.connect(this.bgmGain);
 
-      this.bgmGain.connect(this.ctx.destination);
-      this.sfxGain.connect(this.ctx.destination);
+      this.bgmGain.connect(this.compressor);
+      this.sfxGain.connect(this.compressor);
 
       const len = Math.floor(this.ctx.sampleRate * 1.5);
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.preloadMusic();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
+  }
+
+  preloadMusic() {
+    if (this._preloaded || typeof window === 'undefined' || !window.BLOODLINE_AUDIO) return;
+    this._preloaded = true;
+    const keys = ['title', 'map', 'battle', 'court'].filter((k) => window.BLOODLINE_AUDIO[k]);
+    keys.forEach((k, idx) => {
+      setTimeout(() => {
+        if (this.enabled && this.ctx) this.clip(k).catch(() => {});
+      }, 600 + idx * 900);
+    });
   }
 
   setEnabled(on) {
@@ -2436,6 +2621,7 @@ class SoundEngine {
     } else if (kind === 'counter') { this.drumHit(80, 0.24, 0.22, 0); this.tone(240, 0.24, 'sawtooth', 0.08, 0, 165); }
     else if (kind === 'unbox') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.45, 'triangle', 0.072, i * 0.08, null, 'sfx', true));
     else if (kind === 'coin') { this.tone(987, 0.1, 'sine', 0.065, 0); this.tone(1318, 0.28, 'sine', 0.065, 0.07, null, 'sfx', true); }
+    else if (kind === 'combo') { this.tone(523.25, 0.16, 'triangle', 0.07, 0, null, 'sfx', true); this.tone(659.25, 0.22, 'triangle', 0.075, 0.06, null, 'sfx', true); this.tone(783.99, 0.34, 'sine', 0.08, 0.12, null, 'sfx', true); }
   }
 
   async startLoop() {
@@ -2518,7 +2704,12 @@ class SoundEngine {
     if (!this.bgmAudio) return;
     const {node, fade} = this.bgmAudio, now = this.ctx.currentTime;
     this.bgmAudio = null;
-    fade.gain.cancelAndHoldAtTime(now);
+    if (typeof fade.gain.cancelAndHoldAtTime === 'function') {
+      fade.gain.cancelAndHoldAtTime(now);
+    } else {
+      fade.gain.cancelScheduledValues(now);
+      fade.gain.setValueAtTime(fade.gain.value, now);
+    }
     fade.gain.linearRampToValueAtTime(0, now + seconds);
     node.stop(now + seconds);
   }
@@ -2576,7 +2767,7 @@ function startGamepadLoop(onBtn) {
 
 /* === engine/state.js === */
 // 제국의 혈통 V3.5 — 상태 스키마 · 저장/손상격리 · 마이그레이션 · 5턴 롤백 · 영구 메타 갤러리
-const APP_VERSION = 'V3.7';
+const APP_VERSION = 'V3.9';
 const SAVE_VERSION = 3;
 const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -2587,7 +2778,7 @@ const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 function loadMeta() {
-  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [] };
+  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [], favoriteTitleCg: null };
   if (typeof localStorage === 'undefined') return empty;
   try {
     const raw = JSON.parse(localStorage.getItem(META_KEY) || '{}');
@@ -2596,12 +2787,18 @@ function loadMeta() {
       nightCgs: Array.isArray(raw.nightCgs) ? raw.nightCgs : [],
       collectedRelics: Array.isArray(raw.collectedRelics) ? raw.collectedRelics : [],
       achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
+      favoriteTitleCg: Number.isInteger(raw.favoriteTitleCg) ? raw.favoriteTitleCg : null,
     };
   } catch { return empty; }
 }
 function saveMeta(meta) {
   if (typeof localStorage === 'undefined') return;
   try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
+}
+function setFavoriteTitleCg(id) {
+  const meta = loadMeta();
+  meta.favoriteTitleCg = Number.isInteger(id) ? id : null;
+  saveMeta(meta);
 }
 function recordMeta(bucket, id) {
   const meta = loadMeta();
@@ -3315,7 +3512,9 @@ function getActivePromiseSummary(s) {
   if (!p) return '';
   if (p.status === 'offered' || p.status === 'refused') return `약속 대기: ${p.title} — 궁정·지도에서 선택`;
   const left = Math.max(0, p.dueAt - s.t);
-  return `약속 진행: 상경 확보까지 ${left}계절 (달성 시 중도 성벽 −25)`;
+  return p.kind === 'yeona_pow'
+    ? `약속 진행: 상경 확보까지 ${left}계절 (달성 시 중도 성벽 −25)`
+    : `약속 진행: ${p.title} (${left}계절 남음)`;
 }
 
 
@@ -3529,6 +3728,7 @@ function enterNightChamber(s, id) {
   grantAchievement(s, 'ACH_FIRST_NIGHT');
   sound.sfx('heartbeat'); sound.playVoice(id, 'night_intro');
   s.modal = { type: 'night', heroineId: id, step: 0 };
+  autoSave(s);
   return { ok: true };
 }
 function chooseNightOutcome(s, heroineId, style) {
@@ -3888,6 +4088,7 @@ function triggerManualSuccession(s) {
   const rival = adults.filter((k) => k.id !== heir.id).sort((a, b) => (b.support + b.claim) - (a.support + a.claim))[0] || null;
   s.modal = { type: 'throne', data: { kind: 'crisis', heir, rival } };
   sound.sfx('scandal');
+  autoSave(s);
   return { ok: true };
 }
 function executeSuccession(s, mode, heirId, rivalId) {
@@ -4148,6 +4349,7 @@ function executeTactic(s, cmd) {
     b.nextIntent = predictIntent(b); b.feed.unshift(`[${b.round}턴] ★ 필살기 「${ult.name}」 적 −${d}`);
     sound.sfx(isGreen ? 'greekfire' : 'ult');
     if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
+    autoSave(s);
     return { ok: true };
   }
 
@@ -4158,7 +4360,7 @@ function executeTactic(s, cmd) {
     b.last = { cmd, d: 0, l: 0, wallDmg: 0, note: '군량 보급 · 사기 +10', countered: false };
     b.nextIntent = predictIntent(b);
     b.feed.unshift(`[${b.round}턴] 보급 정비 · 사기 +10`);
-    sound.sfx('click'); return { ok: true };
+    sound.sfx('click'); autoSave(s); return { ok: true };
   }
 
   if (cmd === '일기토') {
@@ -4181,6 +4383,7 @@ function executeTactic(s, cmd) {
     b.nextIntent = predictIntent(b); b.feed.unshift(`[${b.round}턴] ${note}`);
     if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
     if (b.a < 300 || b.m <= 0) return finishBattle(s, false);
+    autoSave(s);
     return { ok: true };
   }
 
@@ -4209,7 +4412,15 @@ function executeTactic(s, cmd) {
     if (s.coachStep === 1 && b.wall <= 45) s.coachStep = 2;
   } else if (cmd === '방어') { atkMult *= 0.55; defMult *= 0.45; }
 
-  b.spirit = Math.min(100, (b.spirit || 0) + (ai.countered ? 18 : 28));
+  const isCounterWin = !ai.countered && (
+    (cmd === '돌격' && ai.cmd === '공성') ||
+    (cmd === '우회' && ai.cmd === '화살') ||
+    (cmd === '화살' && ai.cmd === '돌격')
+  );
+  if (isCounterWin) b.combo = Math.min(3, (b.combo || 0) + 1);
+  else if (ai.countered) b.combo = 0;
+  const comboSpirit = isCounterWin ? b.combo * 8 : 0;
+  b.spirit = Math.min(100, (b.spirit || 0) + (ai.countered ? 18 : 28) + comboSpirit);
 
   if (ai.countered) { atkMult *= 0.68; defMult *= 1.42; }
   const supplyFactor = b.supply < 25 ? 0.65 : 0.8 + b.supply * 0.0025;
@@ -4220,15 +4431,17 @@ function executeTactic(s, cmd) {
   b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
   b.supply = Math.max(0, b.supply - Math.round(9 * b.weather.supplyCost));
   b.em = clamp(b.em - Math.round(d / Math.max(400, b.startB) * 62) - (wallDmg >= 25 ? 9 : 0));
-  b.m = clamp(b.m - Math.round(l / Math.max(400, b.startA) * 56) + (d > l * 1.4 ? 4 : 0));
+  b.m = clamp(b.m - Math.round(l / Math.max(400, b.startA) * 56) + (d > l * 1.4 ? 4 : 0) + (isCounterWin ? 3 : 0));
   b.round++;
 
-  b.last = { cmd, d, l, wallDmg, note: ai.countered ? `적장이 반복 전술을 간파해 [${ai.cmd}] 역습!` : isGreekFire ? `초록빛 그리스의 불 작렬! 성벽 −${wallDmg}` : (wallDmg > 0 ? `성벽 −${wallDmg} 파괴` : `적 응수: [${ai.cmd}]`), countered: ai.countered, greekFire: isGreekFire };
+  const comboTxt = isCounterWin ? ` · ${b.combo}연격!(투지+${comboSpirit})` : '';
+  b.last = { cmd, d, l, wallDmg, note: ai.countered ? `적장이 반복 전술을 간파해 [${ai.cmd}] 역습!` : isGreekFire ? `초록빛 그리스의 불 작렬! 성벽 −${wallDmg}` : (wallDmg > 0 ? `성벽 −${wallDmg} 파괴` : `적 응수: [${ai.cmd}]${comboTxt}`), countered: ai.countered, greekFire: isGreekFire, combo: b.combo || 0, counterWin: isCounterWin };
   b.nextIntent = predictIntent(b);
-  b.feed.unshift(`[${b.round}턴] ${cmd} · 적 −${d} / 아군 −${l}${wallDmg ? ` · 성벽 −${wallDmg}` : ''}`);
+  b.feed.unshift(`[${b.round}턴] ${cmd} · 적 −${d} / 아군 −${l}${wallDmg ? ` · 성벽 −${wallDmg}` : ''}${comboTxt}`);
 
   if (ai.countered) sound.sfx('counter');
   else if (isGreekFire) sound.sfx('greekfire');
+  else if (isCounterWin) sound.sfx('combo');
   else if (cmd === '화살') sound.sfx('volley');
   else if (cmd === '공성') sound.sfx('siege');
   else sound.sfx('charge');
@@ -4236,6 +4449,7 @@ function executeTactic(s, cmd) {
   if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
   if (b.a < 300 || b.m <= 0) return finishBattle(s, false);
   if (b.round >= 25) return finishBattle(s, b.b < b.a * 0.7);
+  autoSave(s);
   return { ok: true };
 }
 function retreatBattle(s) { if (s.battle) finishBattle(s, false, true); }
@@ -4521,19 +4735,19 @@ function doEnvoy(s, targetId) {
     unlockGallery(s, 'heroinesMet', h.id);
     pushChronicle(s, 'court', `${NATIONS[targetId].name}의 ${h.name}와 사적 교류 해금!`);
   }
-  pushLog(s, `${NATIONS[targetId].name} 사절 파견 · 관계 +${delta} (${tn.relation})`); sound.sfx('coin'); return { ok: true };
+  pushLog(s, `${NATIONS[targetId].name} 사절 파견 · 관계 +${delta} (${tn.relation})`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
 function doAlliance(s, targetId) {
   const tn = s.nations[targetId];
   if (!tn || !tn.alive || tn.ally || tn.relation < 78) return { ok: false, msg: '외교 관계 78+ 필요' };
   const res = spendDayAP(s, 450, 0); if (!res.ok) return res;
   tn.ally = true; s.prestige = clamp(s.prestige + 6);
-  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name}와 동맹 체결.`); sound.sfx('bell'); return { ok: true };
+  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name}와 동맹 체결.`); sound.sfx('bell'); autoSave(s); return { ok: true };
 }
 function doBreakAlliance(s, targetId) {
   const tn = s.nations[targetId]; if (!tn?.ally) return { ok: false };
   tn.ally = false; tn.relation = clamp(tn.relation - 35); s.prestige = clamp(s.prestige - 8);
-  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name} 동맹 파기.`); sound.sfx('scandal'); return { ok: true };
+  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name} 동맹 파기.`); sound.sfx('scandal'); autoSave(s); return { ok: true };
 }
 function doSowDiscord(s, targetId) {
   const tn = s.nations[targetId]; if (!tn || !tn.alive || targetId === s.playerNation) return { ok: false, msg: '첩보 불가' };
@@ -5210,7 +5424,7 @@ function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.7 (19+ ADULT)</span>
+        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
         <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
@@ -5327,6 +5541,8 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
   const expRec = getExpectedRecruit(s);
   const promSum = getActivePromiseSummary(s);
   const activeYeonProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'));
+  const cityHProm = !activeYeonProm ? getPendingHeroinePromise(s, sel.origin) : null;
+  const cityHPromSpec = cityHProm ? HEROINE_PROMISE_SPECS[sel.origin] : null;
 
   // 매끈한 앤틱 골드 교역로(점선 완전 폐기!) + 인접 출정 대상은 곡선 리본 화살표로 시각화!
   const roadSvg = ROADS.map(([a, b, kind]) => {
@@ -5461,15 +5677,15 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
 
         <div class="mob-ctrl-row">
           <div class="mobile-region-jump glass-3" aria-label="권역 빠른 이동">
-            <button class="mrj-btn" data-act="jump-region" data-region="east">동방</button>
-            <button class="mrj-btn" data-act="jump-region" data-region="silk">비단길</button>
-            <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>서방</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="east">${esc(t('regionBtnEast'))}</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="silk">${esc(t('regionBtnSilk'))}</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>${esc(t('regionBtnWest'))}</button>
           </div>
           <div class="map-zoom-controls-mob glass-3">
-            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="확대">${ico('zoomIn', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
             <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="축소">${ico('zoomOut', 14)}</button>
-            <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="맞춤">${ico('fit', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 14)}</button>
           </div>
         </div>
 
@@ -5494,27 +5710,39 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
               <button class="mini-pill" data-act="raid-def" data-mode="intel">첩보(금280)</button>
             </div>
           </div>
-        ` : (promSum ? `<div class="promise-top-pill glass-3">${esc(promSum)}</div>` : '')}
+        ` : (promSum ? `<div class="promise-top-pill glass-3">${esc(promSum)}</div>` : (() => {
+          const nextNight = s.heroines.find((h) => h.open && !h.estranged && h.desire >= 52 && h.intimacyCount === 0);
+          const nearNight = s.heroines.filter((h) => h.open && !h.estranged && h.desire < 52).sort((a, b) => b.desire - a.desire)[0];
+          const wonderTgt = targets.find((x) => WONDER_BY_CITY[x.city.id]);
+          const goalTxt = wonderTgt
+            ? `다음 목표 · ${wonderTgt.city.name} (${WONDER_BY_CITY[wonderTgt.city.id].name})`
+            : nextNight
+              ? `다음 목표 · 궁정 ${nextNight.name} 침전 19+ 해금!`
+              : (ownedCount < 22
+                ? `다음 목표 · 천하 패권까지 ${22 - ownedCount}거점`
+                : (nearNight ? `다음 목표 · ${nearNight.name} 욕망 +${52 - nearNight.desire} 남음` : ''));
+          return goalTxt ? `<div class="next-goal-chip glass-2">${ico('star', 12)} <span>${esc(goalTxt)}</span></div>` : '';
+        })())}
       </div>
 
       <div class="map-zoom-controls glass-3 desk-only">
-        <button class="icon-btn" data-act="map-zoom" data-dir="in" title="확대">${ico('zoomIn', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 15)}</button>
         <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-        <button class="icon-btn" data-act="map-zoom" data-dir="out" title="축소">${ico('zoomOut', 15)}</button>
-        <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="전체 맞춤">${ico('fit', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 15)}</button>
       </div>
 
       <div class="map-legend glass-2 desk-only" aria-label="지도 범례">
-        <span><i class="lg-dot"></i> 거점</span>
-        <span><i class="lg-dia"></i> 불가사의</span>
-        <span><i class="lg-arrow"></i> 진군 화살표</span>
+        <span><i class="lg-dot"></i> ${esc(t('legendNode'))}</span>
+        <span><i class="lg-dia"></i> ${esc(t('legendWonder'))}</span>
+        <span><i class="lg-arrow"></i> ${esc(t('legendArrow'))}</span>
       </div>
 
       <aside class="map-inspector glass-3 ${mobileInsOpen ? 'mob-open' : 'mob-compact'}" id="map-inspector">
         <div class="ins-head">
           <div class="ins-title-group">
-            <span class="ins-owner" style="color:${selOwner.color}">${esc(selOwner.name)} ${sel.capital ? '· 수도' : ''} · ${esc(sel.terrain)}</span>
-            <h3>${esc(sel.name)} <small class="mob-only-meta">성벽 ${sel.wall}/${sel.maxWall}</small></h3>
+            <span class="ins-owner" style="color:${selOwner.color}">${esc(nationLabel(selOwner.id, selOwner.name))} ${sel.capital ? '· 수도' : ''} · ${esc(sel.terrain)}</span>
+            <h3>${esc(sel.name)} <small class="mob-only-meta">${esc(t('statWall'))} ${sel.wall}/${sel.maxWall}</small></h3>
           </div>
           <div class="ins-head-right">
             <span class="terrain-pill desk-only">${esc(sel.terrain)}</span>
@@ -5525,25 +5753,26 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
           ${sel.revolt >= 70 ? `<div class="badge-warn">${ico('skull', 12)} 반란 위험 ${sel.revolt}% · ${sel.revoltDue != null ? Math.max(0, sel.revoltDue - s.t) : 2}계절 내 위무·저세율 필요!</div>` : ''}
           ${sel.taxHalted ? `<div class="badge-warn">세수 정지 중 (반격 무대응 패널티)</div>` : ''}
           ${activeYeonProm && sel.id === 10 ? `<div class="promise-inline"><strong>${esc(activeYeonProm.title)}</strong><div class="pi-btns"><button class="mini-pill" data-act="prom-act" data-path="return_pows">포로 송환(낮1)</button><button class="mini-pill" data-act="prom-act" data-path="give_to_seoyeon">서연 전달(낮1)</button><button class="mini-pill" data-act="prom-act" data-path="march_zhongdu">중도 강행</button></div></div>` : ''}
+          ${cityHProm && cityHPromSpec ? `<div class="promise-inline"><strong>${esc(t('promiseTitle'))}: ${esc(cityHPromSpec.title)}</strong><div class="pi-btns">${cityHPromSpec.paths.map((opt) => `<button class="mini-pill" data-act="prom-h-act" data-hid="${sel.origin}" data-path="${opt.key}" ${opt.ap && s.dayAP < opt.ap ? 'disabled' : ''} title="${esc(opt.desc)}">${esc(opt.label)}</button>`).join('')}</div></div>` : ''}
           ${WONDER_BY_CITY[sel.id] ? `<div class="wonder-pill">${ico('trophy', 12)} <strong>${esc(WONDER_BY_CITY[sel.id].name)}</strong> · ${esc(WONDER_BY_CITY[sel.id].desc)}</div>` : ''}
           <p class="muted sm">${esc((TERRAIN_MOD[sel.terrain] || {}).desc || '')}</p>
           <div class="ins-stats">
-            <div><span>성벽</span><strong>${sel.wall} / ${sel.maxWall}</strong></div>
-            <div><span>경제</span><strong>${sel.econ}</strong></div>
-            <div><span>농업</span><strong>${sel.farm}</strong></div>
-            <div><span>충성</span><strong>${sel.loyal}%</strong></div>
+            <div><span>${esc(t('statWall'))}</span><strong>${sel.wall} / ${sel.maxWall}</strong></div>
+            <div><span>${esc(t('statEcon'))}</span><strong>${sel.econ}</strong></div>
+            <div><span>${esc(t('statFarm'))}</span><strong>${sel.farm}</strong></div>
+            <div><span>${esc(t('statLoyal'))}</span><strong>${sel.loyal}%</strong></div>
           </div>
           <div class="ins-stats two">
-            <div><span>주둔 병력</span><strong>${selOwnerState.troops.toLocaleString()}</strong></div>
-            <div><span>외교 관계</span><strong>${isMine ? '아군' : `${selOwnerState.relation}${selOwnerState.ally ? ' (동맹)' : ''}`}</strong></div>
+            <div><span>${esc(t('statTroops'))}</span><strong>${selOwnerState.troops.toLocaleString()}</strong></div>
+            <div><span>${esc(t('statRelation'))}</span><strong>${isMine ? esc(t('allyLabel')) : `${selOwnerState.relation}${selOwnerState.ally ? ' (동맹)' : ''}`}</strong></div>
           </div>
         </div>
 
         <div class="ins-actions">
           ${isMine ? `
-            <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('shield', 14)} 성곽 보수 (350)</button>
+            <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('shield', 14)} ${esc(t('fortifyCost'))}</button>
             ${sel.capital && (s.wonderLevels?.[sel.id] || 1) < 3 ? `<button class="btn ghost sm" data-act="upgrade-wonder" data-id="${sel.id}" ${s.dayAP <= 0 || s.gold < 2400 * ((s.wonderLevels?.[sel.id] || 1) + 1) ? 'disabled' : ''}>${ico('trophy', 13)} 불가사의 Lv.${(s.wonderLevels?.[sel.id] || 1) + 1} (${(2400 * ((s.wonderLevels?.[sel.id] || 1) + 1)).toLocaleString()})</button>` : ''}
-            <button class="btn ghost sm" data-act="hire-merc" ${s.dayAP <= 0 || s.gold < 2200 || s.food < 600 ? 'disabled' : ''}>${ico('troops', 13)} 외인 용병 +1,900 (2,200)</button>
+            <button class="btn ghost sm" data-act="hire-merc" ${s.dayAP <= 0 || s.gold < 2200 || s.food < 600 ? 'disabled' : ''}>${ico('troops', 13)} ${esc(t('mercBtn'))}</button>
             ${sel.occupied ? `
               <div class="btn-row">
                 <button class="btn ghost sm" data-act="pacify" data-id="${sel.id}" data-mode="1">수탈 (+520금)</button>
@@ -5552,15 +5781,15 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
             ` : ''}
           ` : `
             ${canAtk ? `
-              <button class="btn crimson" data-act="start-battle" data-id="${sel.id}" ${atkChk.ok ? '' : 'disabled'}>${ico('battle', 15)} 출정 — ${esc(sel.name)} 공략</button>
+              <button class="btn crimson" data-act="start-battle" data-id="${sel.id}" ${atkChk.ok ? '' : 'disabled'}>${ico('battle', 15)} ${esc(t('attackBtn'))} — ${esc(sel.name)}</button>
               ${!atkChk.ok ? `<span class="warn-xs">${esc(atkChk.msg)}</span>` : `<span class="muted xs">군량 850 · 낮 행동력 1 소모</span>`}
             ` : `<span class="muted xs">인접 거점을 확보하면 출정할 수 있습니다.</span>`}
             ${selOwnerState.alive ? `
               <div class="btn-row">
-                <button class="btn ghost sm" data-act="envoy" data-id="${sel.owner}" ${s.dayAP <= 0 ? 'disabled' : ''}>사절 파견 (380)</button>
+                <button class="btn ghost sm" data-act="envoy" data-id="${sel.owner}" ${s.dayAP <= 0 ? 'disabled' : ''}>${esc(t('envoyBtn'))}</button>
                 ${selOwnerState.ally
-                  ? `<button class="btn danger sm" data-act="break-ally" data-id="${sel.owner}">동맹 파기</button>`
-                  : `<button class="btn ghost sm" data-act="ally" data-id="${sel.owner}" ${selOwnerState.relation < 78 || s.dayAP <= 0 ? 'disabled' : ''}>동맹 (78+)</button>`}
+                  ? `<button class="btn danger sm" data-act="break-ally" data-id="${sel.owner}">${esc(t('breakAllyBtn'))}</button>`
+                  : `<button class="btn ghost sm" data-act="ally" data-id="${sel.owner}" ${selOwnerState.relation < 78 || s.dayAP <= 0 ? 'disabled' : ''}>${esc(t('allyBtn'))}</button>`}
               </div>
             ` : ''}
           `}
@@ -5592,17 +5821,80 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
 
 
 /* === ui/battleFx.js === */
-// 제국의 혈통 V3.8 — 리얼 중세 군단 실루엣(보병·기병·궁병·공성탑) + 깃발 물리 + 60fps 전술 VFX 엔진
+// 제국의 혈통 V4.0 — dt 기반 8상태 전투 FSM · 유화 병력 스프라이트 · 무기 VFX · 히트스톱/넉백/잔류 데칼
+const spriteCache = new Map();
 
 let fxRaf = null;
+let lastFrameTs = 0;
 let fxParticles = [];
 let fxSlashes = [];
+let fxRings = [];
 let fxDust = [];
+let fxDecals = [];
 let fxAction = {
-  cmd: null, timer: 0, maxTimer: 32, tick: 0,
-  allyColor: '#5ec9a7', foeColor: '#f07160',
-  allyRatio: 1, foeRatio: 1, wallRatio: 1, isUlt: false,
+  cmd: null,
+  state: 'idle', // idle | advance | attack | guard | recoil | rout | duel | ult
+  timer: 0,
+  maxTimer: 0.72,
+  hitstop: 0,
+  shake: 0,
+  shakeSeed: 0,
+  foeHitFlash: 0,
+  allyHitFlash: 0,
+  allyLunge: 0,
+  foeLunge: 0,
+  time: 0,
+  battleKey: '',
+  allyNationId: 0,
+  foeNationId: 2,
+  allyColor: '#5ec9a7',
+  foeColor: '#f07160',
+  allyRatio: 1,
+  foeRatio: 1,
+  allyMorale: 90,
+  foeMorale: 90,
+  wallRatio: 1,
+  equippedWeapon: null,
+  terrain: '성곽',
+  isUlt: false,
+  duelWon: false,
+  combo: 0,
 };
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cultureKey = (nationId) => (nationId <= 4 ? 'east' : nationId === 5 ? 'silk' : 'west');
+
+function getUnitSprite(nationId, role) {
+  const bucket = typeof window !== 'undefined' ? window.ASSETS?.units : null;
+  if (!bucket) return null;
+  const cul = cultureKey(nationId);
+  const candidates = [
+    `n${nationId}_${role}`,
+    `${cul}_${role}`,
+    `east_${role}`,
+    `west_${role}`,
+  ];
+  const srcKey = candidates.find((k) => bucket[k]);
+  if (!srcKey) return null;
+  if (!spriteCache.has(srcKey)) {
+    const img = new Image();
+    img.src = bucket[srcKey];
+    spriteCache.set(srcKey, img);
+  }
+  const img = spriteCache.get(srcKey);
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function dustColorForTerrain(terrain) {
+  if (terrain === '설원') return '220,235,250';
+  if (terrain === '사막') return '218,182,118';
+  if (terrain === '고딕성') return '132,126,120';
+  return '182,154,118';
+}
 
 function ensureCanvas() {
   const c = document.getElementById('battle-fx-canvas');
@@ -5615,6 +5907,15 @@ function ensureCanvas() {
   return c;
 }
 function syncBattlefieldState(opts = {}) {
+  const nextKey = opts.battleKey ?? fxAction.battleKey;
+  if (nextKey && nextKey !== fxAction.battleKey) {
+    fxDecals = [];
+    fxParticles = [];
+    fxSlashes = [];
+    fxRings = [];
+    fxAction.state = 'idle';
+    fxAction.timer = 0;
+  }
   Object.assign(fxAction, opts);
   const c = ensureCanvas();
   if (c && !fxRaf) startFxLoop();
@@ -5624,55 +5925,101 @@ function triggerBattleFx(cmd, opts = {}) {
   if (!c) return;
   if (opts.allyColor) fxAction.allyColor = opts.allyColor;
   if (opts.foeColor) fxAction.foeColor = opts.foeColor;
+  if (opts.allyNationId != null) fxAction.allyNationId = opts.allyNationId;
+  if (opts.foeNationId != null) fxAction.foeNationId = opts.foeNationId;
   if (opts.allyRatio != null) fxAction.allyRatio = opts.allyRatio;
   if (opts.foeRatio != null) fxAction.foeRatio = opts.foeRatio;
   if (opts.wallRatio != null) fxAction.wallRatio = opts.wallRatio;
+  if (opts.equippedWeapon !== undefined) fxAction.equippedWeapon = opts.equippedWeapon;
+  if (opts.terrain) fxAction.terrain = opts.terrain;
+  if (opts.combo != null) fxAction.combo = opts.combo;
+
+  const wp = fxAction.equippedWeapon;
+  const isGreen = !!opts.greekFire || (cmd === '공성' && wp === 'wp_greekfire');
+  const speed = opts.speed === 2 ? 1.45 : 1;
+  const rm = reducedMotion();
+
   fxAction.cmd = cmd;
-  fxAction.maxTimer = cmd === '필살기' ? 48 : 34;
-  fxAction.timer = fxAction.maxTimer;
   fxAction.isUlt = cmd === '필살기';
+  fxAction.duelWon = !!opts.duelWon;
+  fxAction.maxTimer = (cmd === '필살기' ? 0.92 : cmd === '일기토' ? 0.78 : 0.64) / (speed === 1 ? 1 : 1.25);
+  fxAction.timer = fxAction.maxTimer;
+  fxAction.state = cmd === '방어' ? 'guard' : cmd === '필살기' ? 'ult' : cmd === '일기토' ? 'duel' : cmd === '보급' ? 'idle' : 'attack';
+
+  // Hitstop & camera shake scaled by weapon/combo/command
+  if (!rm && ['돌격', '우회', '공성', '일기토', '필살기'].includes(cmd)) {
+    fxAction.hitstop = cmd === '필살기' ? 0.08 : cmd === '일기토' ? 0.07 : cmd === '공성' ? 0.065 : 0.048;
+    fxAction.shake = cmd === '필살기' ? 11 : cmd === '공성' ? 8 : cmd === '일기토' ? 9 : (4.5 + fxAction.combo * 1.2);
+    fxAction.shakeSeed = Math.random() * 100;
+  }
+  if (['돌격', '우회', '화살', '공성', '필살기'].includes(cmd)) fxAction.foeHitFlash = 0.28;
+  if (opts.duelWon === false || (cmd === '돌격' && fxAction.wallRatio > 0.45)) fxAction.allyHitFlash = 0.20;
 
   const w = c.width || 900;
   const h = c.height || 460;
-  const cy = h * 0.54;
+  const cy = h * 0.56;
   const cx = w * 0.5;
-  const isGreen = !!opts.greekFire;
-  const speed = opts.speed === 2 ? 1.4 : 1;
+  const dustRgb = dustColorForTerrain(fxAction.terrain);
 
-  // 발밑 전장 흙먼지 발생
-  for (let i = 0; i < 16; i++) {
+  // Terrain-tinted dust plumes
+  for (let i = 0; i < 18; i++) {
     fxDust.push({
-      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.25 + Math.random() * 0.5),
-      y: h * (0.64 + Math.random() * 0.08),
-      vx: (Math.random() - 0.5) * 1.8, vy: -0.3 - Math.random() * 0.7,
-      r: 10 + Math.random() * 14, life: 44 + Math.random() * 24, maxLife: 68,
+      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.22 + Math.random() * 0.54),
+      y: h * (0.64 + Math.random() * 0.10),
+      vx: (Math.random() - 0.5) * 95,
+      vy: -18 - Math.random() * 44,
+      r: 10 + Math.random() * 15,
+      life: 0.72 + Math.random() * 0.45,
+      maxLife: 1.17,
+      rgb: dustRgb,
     });
   }
 
   if (cmd === '화살') {
-    for (let i = 0; i < 48; i++) {
+    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f6e0a2';
+    for (let i = 0; i < 46; i++) {
       fxParticles.push({
-        kind: 'arrow', x: w * (0.20 + Math.random() * 0.16), y: h * (0.31 + Math.random() * 0.10),
-        vx: (8.5 + Math.random() * 5.2) * speed, vy: (-3.9 - Math.random() * 2.0) * speed,
-        g: 0.15 * speed, life: 42 + Math.random() * 22, maxLife: 64,
-        color: i % 3 === 0 ? '#f6e0a2' : '#ff9f6e', len: 18 + Math.random() * 11,
+        kind: 'arrow',
+        x: w * (0.14 + Math.random() * 0.18),
+        y: h * (0.34 + Math.random() * 0.14),
+        vx: (480 + Math.random() * 260) * speed,
+        vy: (-220 - Math.random() * 120) * speed,
+        g: 490 * speed,
+        life: 0.65 + Math.random() * 0.35,
+        maxLife: 1.0,
+        color: i % 3 === 0 ? arrowCol : '#ff9f6e',
+        len: 17 + Math.random() * 11,
+        decal: i % 5 === 0,
       });
     }
   } else if (cmd === '돌격' || cmd === '우회') {
+    const slashCol = wp === 'wp_damascus' ? '#a8e6ff' : wp === 'wp_mace' ? '#ff6a55' : (cmd === '우회' ? '#f2c15b' : '#ff7b7b');
     for (let i = 0; i < 3; i++) {
       fxSlashes.push({
-        x: cx + (Math.random() - 0.5) * 150, y: cy + (Math.random() - 0.5) * 90,
+        x: cx + (Math.random() - 0.5) * 160,
+        y: cy + (Math.random() - 0.5) * 90,
         ang: (cmd === '우회' ? -0.58 : 0.42) + (Math.random() - 0.5) * 0.35,
-        len: 145 + Math.random() * 80, life: 26, maxLife: 26,
-        color: cmd === '우회' ? '#f2c15b' : '#ff7b7b',
+        len: 145 + Math.random() * 85,
+        life: 0.42,
+        maxLife: 0.42,
+        color: slashCol,
       });
+    }
+    if (wp === 'wp_mace' || wp === 'wp_steed' || fxAction.combo >= 2) {
+      fxRings.push({ x: cx + 28, y: cy, r: 16, maxR: 130, life: 0.46, maxLife: 0.46, color: wp === 'wp_steed' ? '#f2b84b' : '#ff6b6b' });
     }
     for (let i = 0; i < 34; i++) {
       fxParticles.push({
-        kind: 'spark', x: cx - 35 + Math.random() * 105, y: cy + (Math.random() - 0.5) * 80,
-        vx: (2.2 + Math.random() * 7.2) * speed, vy: (Math.random() - 0.5) * 6 * speed,
-        g: 0.12, life: 28 + Math.random() * 20, maxLife: 48,
-        r: 2 + Math.random() * 3.2, color: cmd === '우회' ? '#ffe088' : '#ff9482',
+        kind: 'spark',
+        x: cx - 35 + Math.random() * 105,
+        y: cy + (Math.random() - 0.5) * 80,
+        vx: (120 + Math.random() * 380) * speed,
+        vy: (Math.random() - 0.5) * 320 * speed,
+        g: 360,
+        life: 0.44 + Math.random() * 0.34,
+        maxLife: 0.78,
+        r: 2 + Math.random() * 3.2,
+        color: wp === 'wp_steed' ? '#ffe088' : slashCol,
       });
     }
   } else if (cmd === '공성' || cmd === '필살기') {
@@ -5683,57 +6030,96 @@ function triggerBattleFx(cmd, opts = {}) {
         kind: 'flame',
         x: target ? cx + (Math.random() - 0.5) * 145 : w * (0.37 + Math.random() * 0.06),
         y: target ? cy - 30 + (Math.random() - 0.5) * 72 : cy + 56,
-        vx: (target ? (Math.random() - 0.5) * 6.4 : 6.2 + Math.random() * 4.2) * speed,
-        vy: (target ? -2.8 - Math.random() * 4.6 : -4.4 - Math.random() * 2) * speed,
-        g: target ? -0.05 : 0.13,
-        life: 36 + Math.random() * 34, maxLife: 70,
+        vx: (target ? (Math.random() - 0.5) * 360 : 360 + Math.random() * 240) * speed,
+        vy: (target ? -160 - Math.random() * 260 : -260 - Math.random() * 120) * speed,
+        g: target ? -140 : 420,
+        life: 0.58 + Math.random() * 0.55,
+        maxLife: 1.13,
         r: isGreen ? 4.5 + Math.random() * 9.5 : 4 + Math.random() * 8.5,
         color: isGreen
           ? (i % 3 === 0 ? '#b2ffe0' : i % 2 === 0 ? '#3df5a4' : '#0fc77e')
           : (cmd === '필살기' && i % 3 === 0 ? '#fff0a6' : i % 2 === 0 ? '#ff7c3a' : '#e03e36'),
       });
     }
+    fxRings.push({
+      x: cx, y: cy - 10, r: 18, maxR: cmd === '필살기' ? 210 : 145, life: 0.55, maxLife: 0.55,
+      color: isGreen ? '#3df5a4' : '#f2c15b',
+    });
     if (cmd === '필살기') {
-      fxSlashes.push({ x: cx, y: cy, ang: -0.32, len: w * 0.68, life: 32, maxLife: 32, color: isGreen ? '#3df5a4' : '#f0d79a' });
+      fxSlashes.push({ x: cx, y: cy, ang: -0.32, len: w * 0.68, life: 0.52, maxLife: 0.52, color: isGreen ? '#3df5a4' : '#f0d79a' });
+      if (wp === 'wp_excal') {
+        fxSlashes.push({ x: cx, y: cy, ang: Math.PI / 2, len: h * 0.65, life: 0.52, maxLife: 0.52, color: '#fff3ba' });
+      }
     }
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 20; i++) {
       fxParticles.push({
-        kind: 'rubble', x: cx + (Math.random() - 0.5) * 130, y: cy + (Math.random() - 0.5) * 40,
-        vx: (Math.random() - 0.5) * 9, vy: -3.5 - Math.random() * 5.5,
-        g: 0.28, life: 42 + Math.random() * 24, maxLife: 66,
-        r: 3 + Math.random() * 4.5, color: '#9c8f7d',
+        kind: 'rubble',
+        x: cx + (Math.random() - 0.5) * 130,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 480,
+        vy: -200 - Math.random() * 320,
+        g: 840,
+        life: 0.68 + Math.random() * 0.36,
+        maxLife: 1.04,
+        r: 3 + Math.random() * 4.5,
+        color: '#9c8f7d',
+        decal: i % 4 === 0,
       });
     }
   } else if (cmd === '일기토') {
-    fxSlashes.push({ x: cx, y: cy, ang: -0.75, len: 260, life: 28, maxLife: 28, color: '#fff3c4' });
-    fxSlashes.push({ x: cx, y: cy, ang: 0.75, len: 260, life: 28, maxLife: 28, color: opts.duelWon ? '#5ec9a7' : '#ff6a6a' });
-    for (let i = 0; i < 58; i++) {
+    const colA = wp === 'wp_excal' ? '#fff3ba' : wp === 'wp_damascus' ? '#a8e6ff' : '#fff3c4';
+    const colB = opts.duelWon ? '#5ec9a7' : '#ff6a6a';
+    fxSlashes.push({ x: cx, y: cy, ang: -0.75, len: 265, life: 0.48, maxLife: 0.48, color: colA });
+    fxSlashes.push({ x: cx, y: cy, ang: 0.75, len: 265, life: 0.48, maxLife: 0.48, color: colB });
+    fxRings.push({ x: cx, y: cy, r: 12, maxR: 155, life: 0.48, maxLife: 0.48, color: colB });
+    for (let i = 0; i < 54; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 2.5 + Math.random() * 9;
+      const spd = 140 + Math.random() * 480;
       fxParticles.push({
-        kind: 'spark', x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-        g: 0.08, life: 32 + Math.random() * 24, maxLife: 56,
-        r: 2 + Math.random() * 3.5, color: i % 2 === 0 ? '#fff2be' : (opts.duelWon ? '#5ec9a7' : '#ff6b72'),
+        kind: 'spark',
+        x: cx, y: cy,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        g: 220, life: 0.50 + Math.random() * 0.38, maxLife: 0.88,
+        r: 2 + Math.random() * 3.5, color: i % 2 === 0 ? colA : colB,
       });
     }
   } else if (cmd === '방어' || cmd === '보급') {
     const col = cmd === '방어' ? '#8cc9ff' : '#e2bd6d';
+    fxRings.push({ x: w * 0.25, y: cy + 36, r: 18, maxR: 96, life: 0.62, maxLife: 0.62, color: col });
     for (let i = 0; i < 24; i++) {
       fxParticles.push({
-        kind: 'spark', x: w * (0.24 + (Math.random() - 0.5) * 0.16), y: cy + 50 - Math.random() * 100,
-        vx: (Math.random() - 0.5) * 1.4, vy: -1.4 - Math.random() * 2.2,
-        g: -0.02, life: 44 + Math.random() * 22, maxLife: 66, r: 2.5 + Math.random() * 2.5, color: col,
+        kind: 'spark',
+        x: w * (0.24 + (Math.random() - 0.5) * 0.16),
+        y: cy + 50 - Math.random() * 100,
+        vx: (Math.random() - 0.5) * 80,
+        vy: -80 - Math.random() * 120,
+        g: -60,
+        life: 0.70 + Math.random() * 0.38,
+        maxLife: 1.08,
+        r: 2.5 + Math.random() * 2.5,
+        color: col,
       });
     }
   }
   if (!fxRaf) startFxLoop();
 }
 
-// ---------- 정밀 중세 병종 실루엣 렌더러 (도형 점 완전 폐기!) ----------
+// ---------- 정밀 중세 병종 렌더러 (유화 스프라이트 우선 + 세력 실루엣 폴백) ----------
 
-function drawShadow(ctx, rx, ry) {
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+function drawShadow(ctx, rx, ry, color = null) {
+  ctx.fillStyle = 'rgba(0,0,0,0.44)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (color) {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, rx * 1.12, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawBanner(ctx, x, y, color, dir, wave, fallen) {
@@ -5745,7 +6131,6 @@ function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
   ctx.fillStyle = '#f2d99a';
   ctx.beginPath(); ctx.arc(0, -46, 2.5, 0, Math.PI * 2); ctx.fill();
-  // 펄럭이는 제비꼬리 군기
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(0, -43);
@@ -5761,164 +6146,255 @@ function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.restore();
 }
 
-function drawSoldier(ctx, x, y, color, dir, phase, role) {
+function drawSpriteSoldier(ctx, img, x, y, color, dir, phase, role, scale = 1, state = 'idle', hitFlash = 0) {
+  const isAttack = state === 'attack' || state === 'ult' || state === 'duel';
+  const isGuard = state === 'guard';
+  const isRout = state === 'rout';
+  const bob = isRout ? Math.sin(phase * 2.2) * 1.6 : Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.2);
+  const breath = 1 + Math.sin(phase) * 0.018;
+  const tilt = isAttack ? dir * 0.11 : isGuard ? -dir * 0.06 : isRout ? -dir * 0.14 : 0;
+  const drawH = (role === 'siege' ? 62 : role === 'cavalry' ? 58 : 50) * scale;
+  const drawW = drawH;
+
+  ctx.save();
+  ctx.translate(x, y);
+  drawShadow(ctx, 13 * scale, 3.6 * scale, color);
+  ctx.translate(0, bob);
+  ctx.rotate(tilt);
+  ctx.scale(dir * (1 / breath), breath);
+  if (hitFlash > 0) ctx.filter = `brightness(${(1 + hitFlash * 2.4).toFixed(2)})`;
+  ctx.drawImage(img, -drawW / 2, -drawH + 4, drawW, drawH);
+  ctx.filter = 'none';
+  ctx.restore();
+}
+
+function drawProceduralSoldier(ctx, x, y, color, dir, phase, role, state = 'idle', hitFlash = 0) {
+  const isAttack = state === 'attack' || state === 'ult' || state === 'duel';
+  const isGuard = state === 'guard';
+  const isRout = state === 'rout';
   const bob = Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.1);
   ctx.save();
   ctx.translate(x, y);
-  drawShadow(ctx, role === 'cavalry' ? 12 : 6, 2.8);
+  drawShadow(ctx, role === 'cavalry' ? 12 : 6, 2.8, isGuard ? '#8cc9ff' : null);
   ctx.translate(0, bob);
+  if (isAttack) ctx.rotate(dir * 0.09);
+  if (isRout) ctx.rotate(-dir * 0.12);
 
+  const flash = hitFlash > 0.05 ? '#ffe8d8' : null;
   if (role === 'cavalry') {
-    // 군마 + 철갑 기수 실루엣
-    ctx.fillStyle = '#1d1614';
+    const blackHorse = fxAction.equippedWeapon === 'wp_steed' && dir > 0;
+    ctx.fillStyle = flash || (blackHorse ? '#100d12' : '#1d1614');
     ctx.beginPath(); ctx.ellipse(0, -8, 10, 5.2, 0, 0, Math.PI * 2); ctx.fill();
-    // 말 목·머리
     ctx.beginPath();
     ctx.moveTo(dir * 7, -10); ctx.lineTo(dir * 12, -19); ctx.lineTo(dir * 16, -16);
     ctx.lineTo(dir * 11, -7); ctx.closePath(); ctx.fill();
-    // 달리는 말 다리
-    const leg = Math.sin(phase * 2) * 3.5;
-    ctx.strokeStyle = '#1a1312'; ctx.lineWidth = 2;
+    const leg = Math.sin(phase * (isAttack ? 3.2 : 2)) * 3.8;
+    ctx.strokeStyle = blackHorse ? '#0d0a0f' : '#1a1312'; ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-6, -4); ctx.lineTo(-8 - leg, 2);
     ctx.moveTo(5, -4); ctx.lineTo(8 + leg, 2);
     ctx.stroke();
-    // 마갑 안장 덮개
-    ctx.fillStyle = color;
-    ctx.fillRect(-6, -11, 11, 5);
-    // 기수 몸통·투구·망토
-    ctx.fillStyle = '#2a2220'; ctx.fillRect(-3, -22, 6, 11);
-    ctx.fillStyle = color;
+    ctx.fillStyle = color; ctx.fillRect(-6, -11, 11, 5);
+    ctx.fillStyle = flash || '#2a2220'; ctx.fillRect(-3, -22, 6, 11);
+    ctx.fillStyle = blackHorse ? '#c83e3b' : color;
     ctx.beginPath(); ctx.moveTo(-3, -21); ctx.quadraticCurveTo(dir * -12, -18, dir * -11, -10); ctx.lineTo(-2, -14); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -25, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#555b66'; ctx.beginPath(); ctx.arc(0, -26.5, 3.2, Math.PI, 0); ctx.fill();
-    // 장창
+    ctx.fillStyle = blackHorse ? '#d8b464' : '#555b66'; ctx.beginPath(); ctx.arc(0, -26.5, 3.2, Math.PI, 0); ctx.fill();
     ctx.strokeStyle = '#d4c9b8'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(dir * -4, -15); ctx.lineTo(dir * 26, -24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dir * -4, -15); ctx.lineTo(dir * (isAttack ? 32 : 26), isAttack ? -20 : -24); ctx.stroke();
     ctx.fillStyle = '#eef4ff';
-    ctx.beginPath(); ctx.moveTo(dir * 29, -25); ctx.lineTo(dir * 23, -21); ctx.lineTo(dir * 23, -26); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dir * (isAttack ? 35 : 29), isAttack ? -21 : -25); ctx.lineTo(dir * 23, -21); ctx.lineTo(dir * 23, -26); ctx.closePath(); ctx.fill();
   } else if (role === 'archer') {
-    ctx.fillStyle = '#221c1a'; ctx.fillRect(-2.5, -13, 5, 11);
+    ctx.fillStyle = flash || '#221c1a'; ctx.fillRect(-2.5, -13, 5, 11);
     ctx.fillStyle = color; ctx.fillRect(-3.2, -14, 6.4, 6);
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -17, 2.7, 0, Math.PI * 2); ctx.fill();
-    // 활
     ctx.strokeStyle = '#b98952'; ctx.lineWidth = 1.7;
     ctx.beginPath(); ctx.arc(dir * 4, -13, 7, dir > 0 ? -1.1 : Math.PI - 1.1, dir > 0 ? 1.1 : Math.PI + 1.1); ctx.stroke();
     ctx.strokeStyle = '#e7ddc8'; ctx.lineWidth = 0.7;
     ctx.beginPath(); ctx.moveTo(dir * 6.5, -19.5); ctx.lineTo(dir * 6.5, -6.5); ctx.stroke();
   } else if (role === 'siege') {
-    // 목조 충차 / 투석기(트레뷰셋)
     drawShadow(ctx, 20, 4);
-    ctx.fillStyle = '#4f3524';
-    ctx.strokeStyle = '#2b1b12'; ctx.lineWidth = 1.5;
+    const isGreek = fxAction.equippedWeapon === 'wp_greekfire' && dir > 0;
+    ctx.fillStyle = flash || (isGreek ? '#4f462d' : '#4f3524');
+    ctx.strokeStyle = isGreek ? '#c9a356' : '#2b1b12'; ctx.lineWidth = 1.5;
     ctx.fillRect(-16, -20, 32, 16); ctx.strokeRect(-16, -20, 32, 16);
-    ctx.fillStyle = '#332319';
+    ctx.fillStyle = isGreek ? '#2d3b32' : '#332319';
     ctx.beginPath(); ctx.moveTo(-18, -20); ctx.lineTo(0, -34); ctx.lineTo(18, -20); ctx.closePath(); ctx.fill();
-    // 투석 암
-    const swing = Math.sin(phase * 0.7) * 0.25;
+    const swing = isAttack ? Math.sin(phase * 2.2) * 0.65 : Math.sin(phase * 0.7) * 0.22;
     ctx.save(); ctx.translate(0, -24); ctx.rotate(dir * (-0.5 + swing));
-    ctx.strokeStyle = '#8b6340'; ctx.lineWidth = 3;
+    ctx.strokeStyle = isGreek ? '#b89444' : '#8b6340'; ctx.lineWidth = isGreek ? 4 : 3;
     ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(18, -14); ctx.stroke();
-    ctx.fillStyle = '#ff9852'; ctx.beginPath(); ctx.arc(19, -15, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isGreek ? '#3df5a4' : '#ff9852';
+    ctx.beginPath(); ctx.arc(19, -15, isGreek ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // 바퀴
     ctx.fillStyle = '#2d1e15'; ctx.strokeStyle = '#a0784d'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(-11, -1, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(11, -1, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // 문장 깃발
     ctx.fillStyle = color; ctx.fillRect(-12, -16, 24, 5);
   } else {
-    // 창병 + 방패
-    ctx.fillStyle = '#241e1d'; ctx.fillRect(-2.6, -13, 5.2, 11);
+    ctx.fillStyle = flash || '#241e1d'; ctx.fillRect(-2.6, -13, 5.2, 11);
     ctx.fillStyle = '#535a66'; ctx.beginPath(); ctx.arc(0, -17.5, 3, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -16.5, 2.5, 0, Math.PI * 2); ctx.fill();
-    // 장창
     ctx.strokeStyle = '#d6cebe'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(dir * -2, -5); ctx.lineTo(dir * 6, -32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dir * -2, -5); ctx.lineTo(dir * (isAttack ? 16 : isGuard ? 10 : 6), isGuard ? -22 : -32); ctx.stroke();
     ctx.fillStyle = '#f2f7ff';
-    ctx.beginPath(); ctx.moveTo(dir * 6.5, -35); ctx.lineTo(dir * 4.5, -30); ctx.lineTo(dir * 8, -30); ctx.closePath(); ctx.fill();
-    // 컬러 방패
-    ctx.fillStyle = color; ctx.strokeStyle = '#f0d79a'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(dir * (isAttack ? 18 : 6.5), isGuard ? -24 : -35); ctx.lineTo(dir * (isAttack ? 13 : 4.5), isGuard ? -19 : -30); ctx.lineTo(dir * (isAttack ? 19 : 8), isGuard ? -19 : -30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color; ctx.strokeStyle = isGuard ? '#8cc9ff' : '#f0d79a'; ctx.lineWidth = isGuard ? 1.8 : 1;
     ctx.beginPath(); ctx.roundRect(dir * 2 - 4, -14, 8, 10, 3); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawUnitRegiment(ctx, x, y, color, ratio, isAlly, role, label, tick) {
+function drawUnitRegiment(ctx, x, y, color, nationId, ratio, morale, isAlly, role, label, time, scaleFactor, state, hitFlash) {
   const dir = isAlly ? 1 : -1;
-  const wave = Math.sin(tick * 0.1 + x * 0.03);
-  const fallen = ratio < 0.35;
+  const wave = Math.sin(time * 4.2 + x * 0.03);
+  const fallen = ratio < 0.30 || morale <= 30;
+  const effState = fallen && state === 'idle' ? 'rout' : state;
+  const sprite = getUnitSprite(nationId, role);
+
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.24, 1.24);
+  ctx.scale(scaleFactor, scaleFactor);
   if (role === 'siege') {
-    drawSoldier(ctx, 0, 0, color, dir, tick * 0.08, 'siege');
-    drawBanner(ctx, -dir * 20, -4, color, dir, wave, fallen);
+    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.15, effState, hitFlash);
+    else drawProceduralSoldier(ctx, 0, 0, color, dir, time * 4.2, 'siege', effState, hitFlash);
+    drawBanner(ctx, -dir * 22, -4, color, dir, wave, fallen);
   } else {
-    const count = role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6));
-    const spacingX = role === 'cavalry' ? 19 : 11.5;
+    const count = sprite
+      ? (role === 'cavalry' ? Math.max(2, Math.round(ratio * 3)) : Math.max(2, Math.round(ratio * 3)))
+      : (role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6)));
+    const spacingX = sprite ? 24 : (role === 'cavalry' ? 19 : 11.5);
     for (let i = 0; i < count; i++) {
       const row = i % 2;
       const col = Math.floor(i / 2);
-      const sx = -dir * col * spacingX + (row === 1 ? dir * 6 : 0);
-      const sy = row === 0 ? -4 : 6;
-      drawSoldier(ctx, sx, sy, color, dir, tick * (role === 'cavalry' ? 0.18 : 0.1) + i * 0.7, role);
+      const sx = -dir * col * spacingX + (row === 1 ? dir * 8 : -dir * 4);
+      const sy = row === 0 ? -5 : 7;
+      const phase = time * (role === 'cavalry' ? 9.5 : 5.2) + i * 0.9;
+      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, 1.0, effState, hitFlash);
+      else drawProceduralSoldier(ctx, sx, sy, color, dir, phase, role, effState, hitFlash);
     }
-    drawBanner(ctx, -dir * 18, -8, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * (sprite ? 26 : 18), -8, color, dir, wave, fallen);
   }
   ctx.restore();
-  // 깔끔한 병종 네임플레이트 (스케일 고정으로 선명하게!)
+
+  // Crisp unit nameplate
   ctx.save();
-  ctx.font = 'bold 10.5px Pretendard, sans-serif';
+  const compact = scaleFactor < 0.95;
+  ctx.font = `bold ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
   ctx.textAlign = 'center';
+  const pw = compact ? 44 : 54;
   ctx.fillStyle = 'rgba(10,12,18,0.88)';
-  ctx.beginPath(); ctx.roundRect(x - 27, y + 15, 54, 17, 5); ctx.fill();
-  ctx.strokeStyle = 'rgba(226,189,109,0.52)'; ctx.lineWidth = 0.9; ctx.stroke();
-  ctx.fillStyle = '#f8eed9';
-  ctx.fillText(label, x, y + 27);
+  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 15), pw, compact ? 15 : 17, 5); ctx.fill();
+  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.75)' : 'rgba(226,189,109,0.52)';
+  ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.fillStyle = fallen ? '#ffb3b3' : '#f8eed9';
+  ctx.fillText(label, x, y + (compact ? 22 : 27));
   ctx.restore();
 }
 
-function drawFrame(c) {
+function drawFrame(c, dt) {
   const ctx = c.getContext('2d');
   const w = c.width;
   const h = c.height;
-  ctx.clearRect(0, 0, w, h);
-  fxAction.tick++;
 
-  // 지면 대기 먼지
+  // Hitstop freeze frame (still shakes camera slightly!)
+  if (fxAction.hitstop > 0) {
+    fxAction.hitstop = Math.max(0, fxAction.hitstop - dt);
+    dt *= 0.08;
+  }
+  fxAction.time += dt;
+  if (fxAction.foeHitFlash > 0) fxAction.foeHitFlash = Math.max(0, fxAction.foeHitFlash - dt * 1.4);
+  if (fxAction.allyHitFlash > 0) fxAction.allyHitFlash = Math.max(0, fxAction.allyHitFlash - dt * 1.4);
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  // Camera shake on heavy clashes
+  if (fxAction.shake > 0.2) {
+    const sx = Math.sin(fxAction.time * 75 + fxAction.shakeSeed) * fxAction.shake;
+    const sy = Math.cos(fxAction.time * 61 + fxAction.shakeSeed) * fxAction.shake * 0.65;
+    ctx.translate(sx, sy);
+    fxAction.shake *= Math.pow(0.015, dt);
+  } else {
+    fxAction.shake = 0;
+  }
+
+  // Lingering battlefield decals (arrows & rubble left behind!)
+  for (const dc of fxDecals) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    if (dc.kind === 'arrow') {
+      ctx.translate(dc.x, dc.y);
+      ctx.rotate(dc.ang);
+      ctx.strokeStyle = '#d7be8f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(2, 0); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#756a5d';
+      ctx.fillRect(dc.x, dc.y, dc.r, dc.r * 0.7);
+    }
+    ctx.restore();
+  }
+
+  // Terrain-matched dust
   fxDust = fxDust.filter((d) => d.life > 0);
   for (const d of fxDust) {
     const a = (d.life / d.maxLife) * 0.28;
-    ctx.fillStyle = `rgba(182,154,118,${a.toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - d.life / d.maxLife * 0.4), 0, Math.PI * 2); ctx.fill();
-    d.x += d.vx; d.y += d.vy; d.life--;
+    ctx.fillStyle = `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - (d.life / d.maxLife) * 0.4), 0, Math.PI * 2); ctx.fill();
+    d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
   }
 
-  // 리얼 중세 군단 진형 (데스크톱 & 넓은 화면!)
-  if (h >= 340 && w >= 640) {
-    const norm = fxAction.maxTimer > 0 ? fxAction.timer / fxAction.maxTimer : 0;
-    const progress = fxAction.timer > 0 ? Math.sin(norm * Math.PI) : 0;
-    const baseY = h * 0.69;
-    const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.14 : 0;
-    const flankArcY = fxAction.cmd === '우회' ? -progress * 26 : 0;
-    const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.17 : 0;
-    const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.08 : 0;
+  // Regiment formations (desktop full 4v4, mobile compact 2v2!)
+  const norm = fxAction.maxTimer > 0 ? fxAction.timer / fxAction.maxTimer : 0;
+  const progress = fxAction.timer > 0 ? Math.sin(norm * Math.PI) : 0;
+  const foeRecoil = fxAction.foeHitFlash > 0 ? fxAction.foeHitFlash * 18 : 0;
+  const allyRecoil = fxAction.allyHitFlash > 0 ? -fxAction.allyHitFlash * 16 : 0;
+  const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.14 : 0;
+  const flankArcY = fxAction.cmd === '우회' ? -progress * 28 : 0;
+  const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.18 : 0;
+  const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.08 : 0;
+  const allyState = fxAction.timer > 0 ? fxAction.state : 'idle';
+  const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
-    // 아군 (좌 → 우 진격)
-    drawUnitRegiment(ctx, w * 0.08, baseY - 2, fxAction.allyColor, fxAction.allyRatio, true, 'archer', '궁병대', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.18 + flankShiftX, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyRatio, true, 'cavalry', '기병단', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.28 + chargeShift, baseY + 2, fxAction.allyColor, fxAction.allyRatio, true, 'infantry', '보병대', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.37 + siegeShift, baseY + 2, '#e2bd6d', Math.max(0.3, fxAction.allyRatio), true, 'siege', '공성대', fxAction.tick);
+  if (h >= 330 && w >= 640) {
+    const baseY = h * 0.70;
+    const sc = 1.18;
+    drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.18 + flankShiftX + allyRecoil, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병단', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.28 + chargeShift + allyRecoil, baseY + 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병대', fxAction.time, sc, (fxAction.cmd === '돌격' || fxAction.cmd === '방어' || fxAction.cmd === '필살기') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.37 + siegeShift, baseY + 2, '#e2bd6d', fxAction.allyNationId, Math.max(0.3, fxAction.allyRatio), fxAction.allyMorale, true, 'siege', '공성대', fxAction.time, sc, fxAction.cmd === '공성' ? allyState : 'idle', 0);
 
-    // 적군 (우 → 좌 대치)
-    drawUnitRegiment(ctx, w * 0.63 - siegeShift * 0.2, baseY + 2, '#c98863', Math.max(0.3, fxAction.wallRatio), false, 'infantry', '수성대', fxAction.tick + 12);
-    drawUnitRegiment(ctx, w * 0.72 - chargeShift * 0.28, baseY + 2, fxAction.foeColor, fxAction.foeRatio, false, 'infantry', '적 보병', fxAction.tick + 5);
-    drawUnitRegiment(ctx, w * 0.82, baseY - 6, fxAction.foeColor, fxAction.foeRatio, false, 'cavalry', '적 기병', fxAction.tick + 9);
-    drawUnitRegiment(ctx, w * 0.92, baseY - 2, fxAction.foeColor, fxAction.foeRatio, false, 'archer', '적 궁병', fxAction.tick + 3);
+    drawUnitRegiment(ctx, w * 0.63 - siegeShift * 0.18 + foeRecoil, baseY + 2, '#c98863', fxAction.foeNationId, Math.max(0.3, fxAction.wallRatio), fxAction.foeMorale, false, 'infantry', '수성대', fxAction.time + 0.6, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.72 - chargeShift * 0.25 + foeRecoil, baseY + 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적 보병', fxAction.time + 1.1, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.82 + foeRecoil * 0.6, baseY - 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적 기병', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.5);
+    drawUnitRegiment(ctx, w * 0.92 + foeRecoil * 0.4, baseY - 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적 궁병', fxAction.time + 1.7, sc, 'idle', fxAction.foeHitFlash * 0.4);
+  } else if (w >= 260 && h >= 220) {
+    // Mobile compact 2v2 skirmish placed cleanly in open flanks beside the fortress wall!
+    const baseY = h * 0.56;
+    const sc = 0.62;
+    drawUnitRegiment(ctx, w * 0.11 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.23 + chargeShift * 0.4, baseY + 12, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '아군', fxAction.time, sc, allyState, fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.77 + foeRecoil * 0.45, baseY + 12, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적군', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.89, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
   }
 
-  // 검격·돌격 섬광
+  // Shockwave rings
+  fxRings = fxRings.filter((r) => r.life > 0);
+  for (const rg of fxRings) {
+    const p = 1 - rg.life / rg.maxLife;
+    const radius = rg.r + (rg.maxR - rg.r) * p;
+    ctx.save();
+    ctx.globalAlpha = (1 - p) * 0.72;
+    ctx.strokeStyle = rg.color;
+    ctx.lineWidth = Math.max(1, 5 * (1 - p));
+    ctx.beginPath();
+    ctx.ellipse(rg.x, rg.y, radius, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    rg.life -= dt;
+  }
+
+  // Sword/Lance slashes
   fxSlashes = fxSlashes.filter((s) => s.life > 0);
   for (const s of fxSlashes) {
     const a = s.life / s.maxLife;
@@ -5928,10 +6404,10 @@ function drawFrame(c) {
     ctx.lineWidth = 6 * a + 1.5; ctx.shadowColor = s.color; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
-    s.life--;
+    s.life -= dt;
   }
 
-  // 화살·불꽃·파편
+  // Projectiles, flames, sparks, rubble
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
     const alpha = Math.max(0, p.life / p.maxLife);
@@ -5954,24 +6430,32 @@ function drawFrame(c) {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 0.8, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--;
+
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt;
+    if (p.life <= 0 && p.decal && p.y > h * 0.62 && p.y < h * 0.88 && fxDecals.length < 28) {
+      fxDecals.push({ kind: p.kind, x: Math.max(20, Math.min(w - 20, p.x)), y: p.y, ang: p.kind === 'arrow' ? 0.55 + Math.random() * 0.45 : 0, r: p.r || 3 });
+    }
   }
 
-  if (fxAction.timer > 0) fxAction.timer--;
+  ctx.restore();
+  if (fxAction.timer > 0) fxAction.timer = Math.max(0, fxAction.timer - dt);
 }
 
 function startFxLoop() {
-  const tick = () => {
+  lastFrameTs = performance.now();
+  const tick = (now) => {
     const c = ensureCanvas();
     if (!c) { fxRaf = null; return; }
-    drawFrame(c);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+    lastFrameTs = now;
+    drawFrame(c, dt);
     fxRaf = requestAnimationFrame(tick);
   };
   fxRaf = requestAnimationFrame(tick);
 }
 function stopBattleFx() {
   if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
-  fxParticles = []; fxSlashes = []; fxDust = []; fxAction.timer = 0;
+  fxParticles = []; fxSlashes = []; fxRings = []; fxDust = []; fxAction.timer = 0;
 }
 
 
@@ -6388,9 +6872,9 @@ function renderBattleView(s) {
     <section class="battle-empty">
       <div class="empty-card glass-3">
         ${ico('battle', 38)}
-        <h2>진행 중인 전투가 없습니다</h2>
-        <p class="muted">유라시아 지도에서 인접한 적 거점을 선택해 출정하십시오. 승리 시 해당 문명의 여인 회담과 <strong>전리품 보물 상자</strong>가 열립니다.</p>
-        <button class="btn gold" data-act="go-tab" data-tab="map">${ico('map', 16)} 전략 지도로 이동</button>
+        <h2>${esc(t('battleEmptyTitle'))}</h2>
+        <p class="muted">${esc(t('battleEmptyDesc'))}</p>
+        <button class="btn gold" data-act="go-tab" data-tab="map">${ico('map', 16)} ${esc(t('goMapBtn'))}</button>
       </div>
     </section>`;
   }
@@ -6400,7 +6884,6 @@ function renderBattleView(s) {
   const wp = RELIC_BY_ID[s.equippedWeapon];
   const totalTroops = Math.max(1, b.a + b.b);
   const aPct = Math.round((b.a / totalTroops) * 100);
-  const intactBlocks = Math.ceil((b.wall / Math.max(1, b.maxWall)) * 12);
   const last = b.last;
   const isDuel = last?.cmd === '일기토';
   const isGreen = !!last?.greekFire;
@@ -6412,10 +6895,16 @@ function renderBattleView(s) {
   const ultReady = !b.ultUsed && (b.spirit || 0) >= 100;
   const genCount = s.recruitedGenerals?.length || 0;
 
+  const terrainFieldMap = { 평원: 'plain', 산악: 'mountain', 사막: 'desert', 설원: 'snow', 고딕성: 'gothic' };
+  const fieldKey = terrainFieldMap[b.terrain];
+  const battleBgUrl = (fieldKey && window.ASSETS?.fields?.[fieldKey]) || window.ASSETS?.bg?.field || '';
+  const wpIcon = wp && window.ASSETS?.relics?.[wp.id];
+  const comboCnt = b.combo || 0;
+
   return `
   <section class="battle-view ${fxClass} speed-${s.battleSpeed || 1}">
     <div class="battle-stage">
-      <div class="battle-bg" style="background-image:url('${window.ASSETS?.bg?.field || ''}')"></div>
+      <div class="battle-bg" style="background-image:url('${battleBgUrl}')"></div>
       <div class="battle-weather ${weatherClass}"></div>
       ${isGreen ? `<div class="greekfire-overlay"></div>` : ''}
       <canvas id="battle-fx-canvas" class="battle-fx-canvas" aria-hidden="true"></canvas>
@@ -6426,7 +6915,8 @@ function renderBattleView(s) {
           <strong>${esc(b.cityName)} 공방전</strong>
           <span class="pill-soft">${esc(b.terrain)}</span>
           <span class="pill-soft">${esc(b.weather.name)}</span>
-          ${wp ? `<span class="pill-wp">${ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
+          ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
+          ${comboCnt > 0 ? `<span class="badge-gold">⚡ ${comboCnt}연격</span>` : ''}
           ${genCount ? `<span class="badge-gold">등용 명장 +${genCount * 4}%</span>` : ''}
           ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} ${esc(t('rivalBadge'))} ${b.rivalCount}차전!</span>` : ''}
         </div>
@@ -6571,10 +7061,10 @@ function renderTensionDiamond(h, accent) {
       <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="rgba(255,255,255,0.1)"/>
       <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="rgba(255,255,255,0.1)"/>
       <polygon points="${poly}" fill="${accent}" fill-opacity="0.34" stroke="${accent}" stroke-width="2"/>
-      <text x="${cx}" y="${cy - R - 8}" text-anchor="middle" class="td-lbl">욕망 ${h.desire}</text>
-      <text x="${cx + R + 8}" y="${cy + 4}" text-anchor="start" class="td-lbl">신뢰 ${h.trust}</text>
-      <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" class="td-lbl">경계 ${h.guard}</text>
-      <text x="${cx - R - 8}" y="${cy + 4}" text-anchor="end" class="td-lbl">질투 ${h.jealousy}</text>
+      <text x="${cx}" y="${cy - R - 8}" text-anchor="middle" class="td-lbl">${esc(t('axisDesire'))} ${h.desire}</text>
+      <text x="${cx + R + 8}" y="${cy + 4}" text-anchor="start" class="td-lbl">${esc(t('axisTrust'))} ${h.trust}</text>
+      <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" class="td-lbl">${esc(t('axisGuard'))} ${h.guard}</text>
+      <text x="${cx - R - 8}" y="${cy + 4}" text-anchor="end" class="td-lbl">${esc(t('axisJealousy'))} ${h.jealousy}</text>
     </svg>`;
 }
 function renderCourtView(s) {
@@ -6613,7 +7103,7 @@ function renderCourtView(s) {
 
     <aside class="court-roster glass-3">
       <div class="roster-head">
-        <span>10인의 여인</span>
+        <span>${esc(t('rosterHead'))}</span>
         <span class="muted xs">밤 AP ${s.nightAP}</span>
       </div>
       <div class="roster-strip">
@@ -6852,8 +7342,9 @@ function renderDynastyView(s) {
           <div class="vault-grid">
             ${grouped.weapon.length ? grouped.weapon.map(({ r }) => {
               const rm = RARITY_META[r.rarity]; const eq = s.equippedWeapon === r.id;
+              const icoUrl = window.ASSETS?.relics?.[r.id];
               return `<div class="vault-item ${eq ? 'eq' : ''}" style="--rc:${rm.color}">
-                <div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div>
+                <div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" />` : ''}<div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div></div>
                 <button class="btn ${eq ? 'gold' : 'ghost'} sm" data-act="equip-weapon" data-id="${r.id}">${eq ? '장착 중' : '장착'}</button>
               </div>`;
             }).join('') : `<p class="muted xs">거점을 함락해 병기를 획득하십시오.</p>`}
@@ -6916,6 +7407,28 @@ function renderDynastyView(s) {
     </div>
 
     <div class="panel-card glass-2">
+      <h3>${ico('battle', 16)} ${esc(t('rivalsHead'))}</h3>
+      ${(() => {
+        const rivals = Object.entries(s.generalEncounters || {}).sort((a, b) => (b[1].count || 0) - (a[1].count || 0));
+        const vows = (s.promises || []).filter((p) => p.era === s.era);
+        const stLbl = { offered: '대기', refused: '거절', active: '진행', fulfilled: '이행', broken: '결렬', expired: '만료' };
+        return `
+          <div class="dyn-two-col">
+            <div>
+              ${rivals.length ? `<div class="past-era-box">${rivals.map(([name, info]) => {
+                const isRival = (info.count || 0) >= 2;
+                const tag = (s.recruitedGenerals || []).includes(name) ? '등용' : (s.executedGenerals || []).includes(name) ? '처형' : `${info.count}회 교전`;
+                return `<span class="${isRival ? 'badge-warn' : 'pill-soft'}">${esc(name)}${isRival ? ` · ${esc(t('rivalBadge'))}` : ''} (${esc(tag)})</span>`;
+              }).join('')}</div>` : `<p class="muted xs">${esc(t('noRivals'))}</p>`}
+            </div>
+            <div>
+              ${vows.length ? `<ul class="chronicle-list">${vows.map((p) => `<li><span class="ch-tag">${esc(stLbl[p.status] || p.status)}</span> <strong>${esc(p.title)}</strong> — ${esc(p.note || '')}</li>`).join('')}</ul>` : `<p class="muted xs">${esc(t('noPromises'))}</p>`}
+            </div>
+          </div>`;
+      })()}
+    </div>
+
+    <div class="panel-card glass-2">
       <h3>${ico('scroll', 16)} 제국 실록 (연대기)${(s.pastEraRecords || []).length ? ` · 선대 기록 ${s.pastEraRecords.length}대` : ''}</h3>
       ${(s.pastEraRecords || []).length ? `<div class="past-era-box">${s.pastEraRecords.map((pe) => `<span class="pill-soft">제${pe.era}대 ${esc(pe.ruler)}: ${esc(pe.spouses.join(', ') || '기록 없음')}</span>`).join('')}</div>` : ''}
       <ul class="chronicle-list">
@@ -6940,9 +7453,9 @@ function renderArchiveView(s) {
   return `
   <section class="archive-view">
     <div class="subtab-bar glass-2">
-      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} 영구 인물·침전 갤러리 (${cgSet.size}/10)</button>
-      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} 영구 유물 도감 (${relicSet.size}/${RELICS.length})</button>
-      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} 사운드 · 저장 · 되감기</button>
+      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} ${esc(t('tabGallery'))} (${cgSet.size}/10)</button>
+      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} ${esc(t('tabMuseum'))} (${relicSet.size}/${RELICS.length})</button>
+      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} ${esc(t('tabSystem'))}</button>
     </div>
 
     ${sub === 'gallery' ? `
@@ -6965,7 +7478,10 @@ function renderArchiveView(s) {
           </div>
         </div>
         <div class="panel-card glass-2">
-          <h3>${ico('night', 16)} 비밀 침전 19+ 회상 CG (다시 보기 지원!)</h3>
+          <div class="panel-head-row">
+            <h3>${ico('night', 16)} 비밀 침전 19+ 회상 CG (다시 보기 지원!)</h3>
+            ${meta.favoriteTitleCg != null ? `<button class="btn ghost sm" data-act="reset-title-cg">${esc(t('resetTitleCg'))}</button>` : ''}
+          </div>
           <div class="gallery-cgs">
             ${HEROINES.map((h) => {
               const open = cgSet.has(h.id);
@@ -6979,7 +7495,7 @@ function renderArchiveView(s) {
                   </div>
                   ${open ? `<div class="gcg-actions">
                     <button class="btn gold sm" data-act="replay-cg" data-id="${h.id}">다시 보기</button>
-                    <button class="btn ghost sm" data-act="set-title-cg" data-id="${h.id}">타이틀 배경</button>
+                    <button class="btn ghost sm" data-act="set-title-cg" data-id="${h.id}">${meta.favoriteTitleCg === h.id ? '적용 중' : '타이틀 배경'}</button>
                   </div>` : `<div class="lock-veil">${ico('lock', 20)}</div>`}
                 </div>`;
             }).join('')}
@@ -6995,10 +7511,11 @@ function renderArchiveView(s) {
           ${RELICS.map((r) => {
             const got = relicSet.has(r.id);
             const meta = RARITY_META[r.rarity];
+            const icoUrl = got && window.ASSETS?.relics?.[r.id];
             return `
               <div class="museum-card ${got ? '' : 'locked'}" style="--rc:${meta.color}">
                 <div class="mc-head">
-                  <span class="rarity-dot" style="background:${meta.color}"></span>
+                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
                   <strong>${got ? esc(r.name) : '미발견 유물'}</strong>
                   <span class="rarity-tag">${meta.label}</span>
                 </div>
@@ -7019,7 +7536,7 @@ function renderArchiveView(s) {
           </div>
           <div class="mixer-row">
             <label>음소거 상태</label>
-            <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' 소리 켜짐' : ico('mute', 14) + ' 음소거'}</button>
+            <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' ' + esc(t('muteOn')) : ico('mute', 14) + ' ' + esc(t('muteOff'))}</button>
           </div>
           <div class="mixer-row">
             <label>배경음악 (BGM) <span>${Math.round(sound.bgmVol * 100)}%</span></label>
@@ -7034,13 +7551,21 @@ function renderArchiveView(s) {
             <input type="range" min="0" max="100" value="${Math.round(sound.voiceVol * 100)}" data-vol="voice" />
           </div>
           <hr class="hairline" />
-          <h3>${ico('court', 16)} 한국어 음성 미리듣기</h3>
-          <div class="subtab-bar">
-            ${['h0_talk_a','h1_talk','h2_talk'].map((key, id) =>
-              `<button class="btn ghost sm" data-act="preview-voice" data-clip="${key}">${ico('volume', 14)} ${esc(HEROINES[id].name)}</button>`
-            ).join('')}
-          </div>
-          <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 11개가 수록되어 있습니다. 대사 중에는 음악이 작아집니다.</p>
+          <h3>${ico('court', 16)} ${esc(t('voicePreviewHead'))}</h3>
+          ${(() => {
+            const cueLbl = { home: '첫인사', captured: '포로 대면', talk: '접견', talk_a: '응답 A', talk_b: '응답 B' };
+            const clips = Object.keys(window.BLOODLINE_AUDIO || {}).filter((k) => /^h\d+_/.test(k)).sort();
+            const count = clips.length;
+            return `
+              <div class="voice-preview-grid">
+                ${clips.map((key) => {
+                  const m = /^h(\d+)_(.+)$/.exec(key);
+                  const hName = HEROINES[Number(m[1])]?.name || '';
+                  return `<button class="btn ghost sm" data-act="preview-voice" data-clip="${esc(key)}">${ico('volume', 13)} ${esc(hName)} · ${esc(cueLbl[m[2]] || m[2])}</button>`;
+                }).join('')}
+              </div>
+              <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 ${count}개가 수록되어 있습니다. 대사 중에는 음악이 자동으로 작아집니다.</p>`;
+          })()}
           <button class="btn gold sm" data-act="preview-conquest">요양 함락 · 연화와의 첫 대면 보기</button>
         </div>
 
@@ -7298,7 +7823,7 @@ function renderModalOverlay(s) {
         <div class="unbox-rays"></div>
         <div class="unbox-card-wrap">
           <div class="unbox-badge">${esc(rm.label)}</div>
-          <div class="unbox-icon">${renderRoyalChestSvg(rm.color)}</div>
+          <div class="unbox-icon">${renderRoyalChestSvg(rm.color)}${window.ASSETS?.relics?.[r?.id] ? `<img class="unbox-relic-pop" src="${window.ASSETS.relics[r.id]}" alt="${esc(r.name)}" />` : ''}</div>
           <h2>${esc(r?.name || '유물')}</h2>
           <p class="unbox-desc">${esc(r?.desc || '')}</p>
           <span class="muted xs">${esc(NATIONS[r?.origin || 0].name)} 전리품</span>
@@ -7655,7 +8180,7 @@ function renderModalOverlay(s) {
         <div class="mg-head">
           <div>
             <span class="cm-kicker">${ico('compass', 13)} 빠른 참조 · 단축키 &amp; 핵심 가이드</span>
-            <h2>제국의 혈통 V3.8 조작 안내</h2>
+            <h2>${esc(t('helpTitle'))}</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
         </div>
@@ -7758,7 +8283,7 @@ const UI = {
   rulerInput: '',
   titleRegion: 'east',
   showTitleOpts: false,
-  favoriteTitleCg: null,
+  favoriteTitleCg: loadMeta().favoriteTitleCg ?? null,
   showMetaGallery: false,
   metaReplay: null, // { heroineId, step, style }
   helpReturnModal: null, // P0-2 모달 보호 스택
@@ -7912,6 +8437,7 @@ function exitPreview() {
 }
 
 function renderApp() {
+  document.documentElement.lang = getLang();
   const root = document.getElementById('app');
   if (!root) return;
   if (conquest && conquest.modal === S?.modal) return;
@@ -7983,16 +8509,16 @@ function renderApp() {
       </div>
     </header>
 
-    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">닫기</button></div>` : ''}
+    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
 
     <main class="workspace">${body}</main>
 
     <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
-      <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>지도</span></button>
-      <button class="mnav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 18)}<span>전투</span></button>
-      <button class="mnav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 18)}<span>궁정</span></button>
-      <button class="mnav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 18)}<span>혈통</span></button>
-      <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>서고</span></button>
+      <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>${esc(t('navMap'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 18)}<span>${esc(t('navBattle'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 18)}<span>${esc(t('navCourt'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 18)}<span>${esc(t('navDynastyShort'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>${esc(t('navArchive'))}</span></button>
     </nav>
 
     ${renderModalOverlay(S)}
@@ -8003,11 +8529,19 @@ function renderApp() {
     const b = S.battle;
     sound.setBattleIntensity(b.wall <= 35 || (b.spirit || 0) >= 100);
     syncBattlefieldState({
+      battleKey: `${S.t}_${b.cityId}_${b.isDefense ? 'd' : 'a'}`,
+      allyNationId: S.playerNation,
+      foeNationId: b.enemyNationId,
       allyColor: NATIONS[S.playerNation].color,
       foeColor: NATIONS[b.enemyNationId].color,
       allyRatio: b.a / Math.max(1, b.startA),
       foeRatio: b.b / Math.max(1, b.startB),
+      allyMorale: b.m,
+      foeMorale: b.em,
       wallRatio: b.wall / Math.max(1, b.maxWall),
+      equippedWeapon: S.equippedWeapon || null,
+      terrain: b.terrain,
+      combo: b.combo || 0,
     });
   }
   const cineHost = document.querySelector('[data-cine-fx]');
@@ -8197,7 +8731,11 @@ function handleAction(el) {
     const cmd = el.dataset.cmd;
     const r = executeTactic(S, cmd);
     if (!r.ok && r.msg) toast(r.msg);
-    const fxInfo = S.battle?.last ? { greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed } : {};
+    const fxInfo = S.battle?.last ? {
+      greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed,
+      equippedWeapon: S.equippedWeapon || null, terrain: S.battle.terrain, combo: S.battle.combo || 0,
+      allyNationId: S.playerNation, foeNationId: S.battle.enemyNationId,
+    } : {};
     renderApp();
     if (S.battle && S.activeTab === 'battle') triggerBattleFx(cmd, fxInfo);
     return;
@@ -8281,7 +8819,8 @@ function handleAction(el) {
 
   // 갤러리 & 시스템
   if (act === 'replay-cg') { S.modal = { type: 'night', heroineId: Number(el.dataset.id), step: 0, replay: true }; sound.sfx('night'); renderApp(); return; }
-  if (act === 'set-title-cg') { UI.favoriteTitleCg = Number(el.dataset.id); toast('타이틀 배경으로 지정했습니다!'); return; }
+  if (act === 'set-title-cg') { UI.favoriteTitleCg = Number(el.dataset.id); setFavoriteTitleCg(UI.favoriteTitleCg); toast('타이틀 배경으로 지정했습니다!'); renderApp(); return; }
+  if (act === 'reset-title-cg') { UI.favoriteTitleCg = null; setFavoriteTitleCg(null); toast('기본 타이틀 배경으로 복원했습니다.'); renderApp(); return; }
   if (act === 'rollback-turn') {
     const prev = rollbackTurn(S);
     if (prev) { S = prev; autoSave(S); renderApp(); toast('직전 계절로 되감았습니다!'); }
@@ -8291,7 +8830,9 @@ function handleAction(el) {
   if (act === 'save-slot') { saveWarn(saveToSlot(S, Number(el.dataset.slot))); toast(`슬롯 ${Number(el.dataset.slot) + 1} 저장 완료`); renderApp(); return; }
   if (act === 'export-json') {
     const blob = new Blob([serializeState(S)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bloodline_v3_${S.era}_${S.t}.json`; a.click();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `bloodline_v3_${S.era}_${S.t}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('JSON 백업 파일을 내보냈습니다.'); return;
   }
 }
@@ -8323,7 +8864,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'inp-import-json' && e.target.files?.[0]) {
     const reader = new FileReader();
     reader.onload = () => {
-      try { const v = JSON.parse(reader.result); validateState(v); S = v; syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
+      try { const v = JSON.parse(reader.result); validateState(v); S = migrateState(v); syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
       catch (err) { toast('불러오기 오류: ' + err.message); }
     };
     reader.readAsText(e.target.files[0]);
@@ -8386,7 +8927,11 @@ document.addEventListener('keydown', (e) => {
         const cmd = map[k];
         const r = executeTactic(S, cmd);
         if (!r.ok && r.msg) toast(r.msg);
-        const fxInfo = S.battle?.last ? { greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed } : {};
+        const fxInfo = S.battle?.last ? {
+          greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed,
+          equippedWeapon: S.equippedWeapon || null, terrain: S.battle.terrain, combo: S.battle.combo || 0,
+          allyNationId: S.playerNation, foeNationId: S.battle.enemyNationId,
+        } : {};
         renderApp();
         if (S.battle && S.activeTab === 'battle') triggerBattleFx(cmd, fxInfo);
       }

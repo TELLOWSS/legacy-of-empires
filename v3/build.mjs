@@ -33,11 +33,35 @@ for (const fontName of ['NotoSerifKR-Bold.woff2', 'Pretendard-Regular.woff2', 'P
   }
 }
 
-// Helper: resize JPEG/PNG via Windows .NET System.Drawing (zero npm deps!)
+// Helper: resize JPEG/PNG via Windows .NET System.Drawing or Python Pillow (zero npm deps!)
 function optimizeJpeg(srcPath, dstPath, maxW, quality = 84, cropAspect = 0) {
   const ext = path.extname(srcPath).toLowerCase();
   if (ext === '.webp') {
     fs.copyFileSync(srcPath, dstPath);
+    return dstPath;
+  }
+  if (process.platform !== 'win32') {
+    const py = `
+import sys
+from PIL import Image
+src, dst, max_w, qual, crop = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5])
+im = Image.open(src).convert('RGB')
+sx, sy, sw, sh = 0, 0, im.width, im.height
+if crop > 0:
+    cur = im.width / float(im.height)
+    if cur < crop:
+        sh = int(im.width / crop)
+        sy = int((im.height - sh) / 2)
+    elif cur > crop:
+        sw = int(im.height * crop)
+        sx = int((im.width - sw) / 2)
+im = im.crop((sx, sy, sx + sw, sy + sh))
+tw = min(max_w, sw)
+th = int(round(sh * (tw / float(sw))))
+im = im.resize((tw, th), Image.Resampling.BICUBIC)
+im.save(dst, 'JPEG', quality=qual, optimize=True)
+`;
+    execFileSync('python3', ['-c', py, srcPath, dstPath, String(maxW), String(quality), String(cropAspect)], { stdio: 'inherit' });
     return dstPath;
   }
   const ps = `
@@ -73,6 +97,26 @@ $bmp.Dispose()
 }
 
 function optimizePng(srcPath, dstPath, maxW, alphaFloor = 18) {
+  if (process.platform !== 'win32') {
+    const py = `
+import sys
+from PIL import Image
+src, dst, max_w, floor = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+im = Image.open(src).convert('RGBA')
+tw = min(max_w, im.width)
+th = int(round(im.height * (tw / float(im.width))))
+im = im.resize((tw, th), Image.Resampling.BICUBIC)
+if floor > 0:
+    data = bytearray(im.tobytes())
+    for i in range(3, len(data), 4):
+        if data[i] < floor:
+            data[i-3] = data[i-2] = data[i-1] = data[i] = 0
+    im = Image.frombytes('RGBA', im.size, bytes(data))
+im.save(dst, 'PNG', optimize=True)
+`;
+    execFileSync('python3', ['-c', py, srcPath, dstPath, String(maxW), String(alphaFloor)], { stdio: 'inherit' });
+    return dstPath;
+  }
   const ps = `
 Add-Type -AssemblyName System.Drawing
 $img = [System.Drawing.Image]::FromFile('${srcPath.replace(/'/g, "''")}')
@@ -170,6 +214,35 @@ for (let i = 0; i < 10; i++) {
     inlineCgs[i] = toDataUri(dp);
   }
 }
+
+// 3.5. Auto-scan V4.0 expansion buckets (zero-code drop-in for terrains, relics, units, rulers, generals, wonders!)
+function scanOptionalBucket(subDir, stripPrefix, maxW, quality, mode) {
+  const srcDir = path.join(ASSETS_SRC, subDir);
+  const distMap = {};
+  const inlineMap = {};
+  if (!fs.existsSync(srcDir)) return { distMap, inlineMap };
+  const dstDir = path.join(DIST_ASSETS, subDir);
+  fs.mkdirSync(dstDir, { recursive: true });
+  for (const name of fs.readdirSync(srcDir).sort()) {
+    if (!/\.(?:png|jpe?g|webp)$/i.test(name)) continue;
+    const sp = path.join(srcDir, name);
+    const base = name.replace(/\.(?:png|jpe?g|webp)$/i, '');
+    const key = stripPrefix && base.startsWith(stripPrefix) ? base.slice(stripPrefix.length) : base;
+    const outExt = mode === 'png' ? '.png' : (path.extname(name).toLowerCase() === '.webp' ? '.webp' : '.jpg');
+    const dp = path.join(dstDir, `${base}${outExt}`);
+    if (mode === 'png') optimizePng(sp, dp, maxW, 12);
+    else optimizeJpeg(sp, dp, maxW, quality);
+    distMap[key] = `assets/${subDir}/${base}${outExt}`;
+    inlineMap[key] = toDataUri(dp);
+  }
+  return { distMap, inlineMap };
+}
+const fieldsBucket = scanOptionalBucket('fields', 'field_', 1280, 76, 'jpeg');
+const relicsBucket = scanOptionalBucket('relics', 'relic_', 220, 82, 'jpeg');
+const unitsBucket = scanOptionalBucket('units', 'unit_', 260, 0, 'png');
+const rulersBucket = scanOptionalBucket('rulers', 'ruler_', 640, 82, 'jpeg');
+const generalsBucket = scanOptionalBucket('generals', 'gen_', 512, 82, 'jpeg');
+const wondersBucket = scanOptionalBucket('wonders', 'wonder_', 512, 82, 'jpeg');
 
 // 4. Concatenate JS modules in strict dependency order
 const moduleOrder = [
@@ -281,11 +354,19 @@ ${wrappedJs}
 }
 
 // 6. Emit Steam PC dist/index.html + standalone 제국의혈통_V3.html + metadata READMEs
-const distHtml = buildHtml({ bg: distBgMap, heroines: distHeroines, cgs: distCgs }, true);
+const distHtml = buildHtml({
+  bg: distBgMap, heroines: distHeroines, cgs: distCgs,
+  fields: fieldsBucket.distMap, relics: relicsBucket.distMap, units: unitsBucket.distMap,
+  rulers: rulersBucket.distMap, generals: generalsBucket.distMap, wonders: wondersBucket.distMap,
+}, true);
 fs.writeFileSync(path.join(DIST, 'index.html'), distHtml, 'utf8');
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
-const standaloneHtml = buildHtml({ bg: inlineBgMap, heroines: inlineHeroines, cgs: inlineCgs }, false);
+const standaloneHtml = buildHtml({
+  bg: inlineBgMap, heroines: inlineHeroines, cgs: inlineCgs,
+  fields: fieldsBucket.inlineMap, relics: relicsBucket.inlineMap, units: unitsBucket.inlineMap,
+  rulers: rulersBucket.inlineMap, generals: generalsBucket.inlineMap, wonders: wondersBucket.inlineMap,
+}, false);
 fs.writeFileSync(OUT_STANDALONE, standaloneHtml, 'utf8');
 
 fs.writeFileSync(path.join(DIST, 'steam_achievements.json'), JSON.stringify({
@@ -302,7 +383,7 @@ for (const dir of ['assets', 'fonts', 'audio']) {
 }
 if (copiedFonts.length !== 3 || Object.keys(distBgMap).length !== bgFiles.length ||
     Object.keys(distHeroines).length !== 10 || Object.keys(distCgs).length !== 10) {
-  throw new Error('Missing V3.6 game assets or fonts');
+  throw new Error('Missing V3.9 game assets or fonts');
 }
 const template = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8');
 const revision = createHash('sha256').update(template);
@@ -340,4 +421,4 @@ const mbStandalone = (fs.statSync(OUT_STANDALONE).size / (1024 * 1024)).toFixed(
 const kbDist = (fs.statSync(path.join(DIST, 'index.html')).size / 1024).toFixed(1);
 console.log(`[DONE] Standalone: ${OUT_STANDALONE} (${mbStandalone} MB)`);
 console.log(`[DONE] Steam dist: ${path.join(DIST, 'index.html')} (${kbDist} KB + external assets/)`);
-console.log(`[INFO] Heroines bundled: ${Object.keys(distHeroines).length}/10 | Dedicated CGs: ${Object.keys(distCgs).length}/10`);
+console.log(`[INFO] Heroines: ${Object.keys(distHeroines).length}/10 | CGs: ${Object.keys(distCgs).length}/10 | Fields: ${Object.keys(fieldsBucket.distMap).length} | Relics: ${Object.keys(relicsBucket.distMap).length} | Units: ${Object.keys(unitsBucket.distMap).length}`);

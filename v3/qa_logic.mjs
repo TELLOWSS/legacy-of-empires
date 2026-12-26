@@ -5,11 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createSaveMirror, resolveAppId } from './steam/saveMirror.cjs';
 import { restoreCloudSaves } from './src/engine/state.js';
-import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION } from './src/engine/state.js';
+import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION } from './src/engine/state.js';
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
 import { startBattle, startDefenseBattle, executeTactic, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall } from './src/engine/combat.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
-import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
+import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
 import { equipWeapon, giftHeroine, useTool, FAV_GIFT_MULT } from './src/engine/relics.js';
 import { appointHeir, executeSuccession, fastForwardToEvent, checkHeirYouthEvent, resolveHeirYouthEvent } from './src/engine/dynasty.js';
@@ -537,6 +537,46 @@ test('V3.7 KR/EN i18n 전환 및 폴백 검증', () => {
   assert.equal(t('brandTitle'), 'Legacy of Empires');
   setLang('ko');
   delete globalThis.localStorage;
+});
+
+test('V3.9 버전 정합성 · 확장 EN i18n · 타 여인 서약 요약 검증', () => {
+  assert.equal(APP_VERSION, 'V3.9');
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  setLang('en');
+  assert.equal(t('battleEmptyTitle'), 'No Active Battle');
+  assert.equal(t('rivalsHead'), 'Rival Generals & Royal Vows');
+  assert.equal(t('axisDesire'), 'Desire');
+  assert.equal(t('tabSystem'), 'Audio · Save · Rollback');
+  setFavoriteTitleCg(3);
+  assert.equal(loadMeta().favoriteTitleCg, 3);
+  setFavoriteTitleCg(null);
+  assert.equal(loadMeta().favoriteTitleCg, null);
+  const s = createInitialState(0, 1);
+  s.promises.push({ id: 'g1_h1_test', kind: 'arna_steeds', heroineId: 1, era: 1, title: '테스트 서약', status: 'active', dueAt: 4 });
+  assert.ok(getActivePromiseSummary(s).includes('테스트 서약'));
+  assert.ok(!getActivePromiseSummary(s).includes('상경 확보'));
+  setLang('ko');
+  delete globalThis.localStorage;
+});
+
+test('V4.0 전술 연격(Momentum Combo) 투지 가산 및 초기화 검증', () => {
+  const s = createInitialState(0, 1);
+  s.food = 10000; s.nations[0].troops = 12000;
+  assert.equal(startBattle(s, 10).ok, true);
+  s.battle.wall = 10;
+  s.battle.spirit = 0;
+  s.battle.nextIntent = { cmd: '공성', countered: false, hint: '' };
+  executeTactic(s, '돌격');
+  assert.equal(s.battle?.combo, 1);
+  assert.ok((s.battle?.spirit || 0) >= 36); // 28 base + 8 combo
+  s.battle.nextIntent = { cmd: '화살', countered: true, hint: '' };
+  executeTactic(s, '돌격');
+  assert.equal(s.battle?.combo || 0, 0);
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

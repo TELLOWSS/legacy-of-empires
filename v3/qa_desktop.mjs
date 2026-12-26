@@ -86,7 +86,7 @@ try {
       image.onerror = () => reject(new Error(src));
       image.src = src;
     })))`);
-  assert.equal(loaded.length,28);
+  assert.ok(loaded.length >= 28, `Expected >=28 assets, got ${loaded.length}`);
   assert.ok(loaded.every(Boolean));
   assert.deepEqual(cdp.errors,[]);
   console.log('DESKTOP PASS',path.basename(exe), `${loaded.length} game images, mute, IPC, cold autosave + slot recovery, continue`,summary.troops);

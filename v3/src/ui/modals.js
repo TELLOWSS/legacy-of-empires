@@ -220,7 +220,7 @@ export function renderModalOverlay(s) {
         <div class="unbox-rays"></div>
         <div class="unbox-card-wrap">
           <div class="unbox-badge">${esc(rm.label)}</div>
-          <div class="unbox-icon">${renderRoyalChestSvg(rm.color)}</div>
+          <div class="unbox-icon">${renderRoyalChestSvg(rm.color)}${window.ASSETS?.relics?.[r?.id] ? `<img class="unbox-relic-pop" src="${window.ASSETS.relics[r.id]}" alt="${esc(r.name)}" />` : ''}</div>
           <h2>${esc(r?.name || '유물')}</h2>
           <p class="unbox-desc">${esc(r?.desc || '')}</p>
           <span class="muted xs">${esc(NATIONS[r?.origin || 0].name)} 전리품</span>
@@ -577,7 +577,7 @@ export function renderModalOverlay(s) {
         <div class="mg-head">
           <div>
             <span class="cm-kicker">${ico('compass', 13)} 빠른 참조 · 단축키 &amp; 핵심 가이드</span>
-            <h2>제국의 혈통 V3.8 조작 안내</h2>
+            <h2>${esc(t('helpTitle'))}</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
         </div>

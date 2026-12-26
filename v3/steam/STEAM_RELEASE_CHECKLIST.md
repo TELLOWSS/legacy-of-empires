@@ -20,7 +20,7 @@ npm run dist:linux
 - **한국 심의**: 대한민국 정식 출시 시 **게임물관리위원회(GRAC) 청소년이용불가** 심의 및 성인 인증 절차 확인 (Steam 내 지역 제한 여부 사전 점검).
 - **AI Content Disclosure**:
   - 이미지 에셋: 생성 모델·날짜·프롬프트 대장 ([ASSET_PROVENANCE.md](../ASSET_PROVENANCE.md)) 첨부.
-  - 오디오/음성: 현재 내장 Web Audio 합성만 사용 중. 추후 `.ogg` 투입 시 [AUDIO_PROVENANCE.md](../dist/audio/AUDIO_PROVENANCE.md)에 상업적 라이선스 기록.
+  - 오디오/음성: 배경음악 4곡 + 한국어 인물 음성 11줄(`.ogg`) 수록, 효과음 및 대체 음악은 내장 Web Audio 합성. 상업 배포 전 약관·유사성 검토 기록은 [AUDIO_PROVENANCE.md](../dist/audio/AUDIO_PROVENANCE.md) 참조.
 
 ## 3. Steamworks 도전과제 임포트 (9종)
 - 스키마 원본: [steam_achievements.json](../dist/steam_achievements.json)

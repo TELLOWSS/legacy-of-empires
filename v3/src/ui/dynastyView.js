@@ -104,8 +104,9 @@ export function renderDynastyView(s) {
           <div class="vault-grid">
             ${grouped.weapon.length ? grouped.weapon.map(({ r }) => {
               const rm = RARITY_META[r.rarity]; const eq = s.equippedWeapon === r.id;
+              const icoUrl = window.ASSETS?.relics?.[r.id];
               return `<div class="vault-item ${eq ? 'eq' : ''}" style="--rc:${rm.color}">
-                <div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div>
+                <div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" />` : ''}<div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div></div>
                 <button class="btn ${eq ? 'gold' : 'ghost'} sm" data-act="equip-weapon" data-id="${r.id}">${eq ? '장착 중' : '장착'}</button>
               </div>`;
             }).join('') : `<p class="muted xs">거점을 함락해 병기를 획득하십시오.</p>`}
@@ -165,6 +166,28 @@ export function renderDynastyView(s) {
         }).join('')}
       </div>
       ${s.recruitedGenerals?.length ? `<p class="sm">포로 등용 명장단: <b>${s.recruitedGenerals.map(esc).join(', ')}</b></p>` : ''}
+    </div>
+
+    <div class="panel-card glass-2">
+      <h3>${ico('battle', 16)} ${esc(t('rivalsHead'))}</h3>
+      ${(() => {
+        const rivals = Object.entries(s.generalEncounters || {}).sort((a, b) => (b[1].count || 0) - (a[1].count || 0));
+        const vows = (s.promises || []).filter((p) => p.era === s.era);
+        const stLbl = { offered: '대기', refused: '거절', active: '진행', fulfilled: '이행', broken: '결렬', expired: '만료' };
+        return `
+          <div class="dyn-two-col">
+            <div>
+              ${rivals.length ? `<div class="past-era-box">${rivals.map(([name, info]) => {
+                const isRival = (info.count || 0) >= 2;
+                const tag = (s.recruitedGenerals || []).includes(name) ? '등용' : (s.executedGenerals || []).includes(name) ? '처형' : `${info.count}회 교전`;
+                return `<span class="${isRival ? 'badge-warn' : 'pill-soft'}">${esc(name)}${isRival ? ` · ${esc(t('rivalBadge'))}` : ''} (${esc(tag)})</span>`;
+              }).join('')}</div>` : `<p class="muted xs">${esc(t('noRivals'))}</p>`}
+            </div>
+            <div>
+              ${vows.length ? `<ul class="chronicle-list">${vows.map((p) => `<li><span class="ch-tag">${esc(stLbl[p.status] || p.status)}</span> <strong>${esc(p.title)}</strong> — ${esc(p.note || '')}</li>`).join('')}</ul>` : `<p class="muted xs">${esc(t('noPromises'))}</p>`}
+            </div>
+          </div>`;
+      })()}
     </div>
 
     <div class="panel-card glass-2">

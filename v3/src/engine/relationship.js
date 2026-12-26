@@ -225,6 +225,7 @@ export function enterNightChamber(s, id) {
   grantAchievement(s, 'ACH_FIRST_NIGHT');
   sound.sfx('heartbeat'); sound.playVoice(id, 'night_intro');
   s.modal = { type: 'night', heroineId: id, step: 0 };
+  autoSave(s);
   return { ok: true };
 }
 

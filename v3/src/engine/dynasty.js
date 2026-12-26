@@ -127,6 +127,7 @@ export function triggerManualSuccession(s) {
   const rival = adults.filter((k) => k.id !== heir.id).sort((a, b) => (b.support + b.claim) - (a.support + a.claim))[0] || null;
   s.modal = { type: 'throne', data: { kind: 'crisis', heir, rival } };
   sound.sfx('scandal');
+  autoSave(s);
   return { ok: true };
 }
 

@@ -4,7 +4,7 @@ import { HEROINES, HEIR_TRAITS } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { unlockPlatformAchievement, cloudMirrorSave } from './platform.js';
 
-export const APP_VERSION = 'V3.7';
+export const APP_VERSION = 'V3.9';
 export const SAVE_VERSION = 3;
 export const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 export const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -17,7 +17,7 @@ export const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
 }[c]));
 
 export function loadMeta() {
-  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [] };
+  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [], favoriteTitleCg: null };
   if (typeof localStorage === 'undefined') return empty;
   try {
     const raw = JSON.parse(localStorage.getItem(META_KEY) || '{}');
@@ -26,6 +26,7 @@ export function loadMeta() {
       nightCgs: Array.isArray(raw.nightCgs) ? raw.nightCgs : [],
       collectedRelics: Array.isArray(raw.collectedRelics) ? raw.collectedRelics : [],
       achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
+      favoriteTitleCg: Number.isInteger(raw.favoriteTitleCg) ? raw.favoriteTitleCg : null,
     };
   } catch { return empty; }
 }
@@ -33,6 +34,12 @@ export function loadMeta() {
 export function saveMeta(meta) {
   if (typeof localStorage === 'undefined') return;
   try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
+}
+
+export function setFavoriteTitleCg(id) {
+  const meta = loadMeta();
+  meta.favoriteTitleCg = Number.isInteger(id) ? id : null;
+  saveMeta(meta);
 }
 
 export function recordMeta(bucket, id) {

@@ -118,9 +118,9 @@ export function renderBattleView(s) {
     <section class="battle-empty">
       <div class="empty-card glass-3">
         ${ico('battle', 38)}
-        <h2>진행 중인 전투가 없습니다</h2>
-        <p class="muted">유라시아 지도에서 인접한 적 거점을 선택해 출정하십시오. 승리 시 해당 문명의 여인 회담과 <strong>전리품 보물 상자</strong>가 열립니다.</p>
-        <button class="btn gold" data-act="go-tab" data-tab="map">${ico('map', 16)} 전략 지도로 이동</button>
+        <h2>${esc(t('battleEmptyTitle'))}</h2>
+        <p class="muted">${esc(t('battleEmptyDesc'))}</p>
+        <button class="btn gold" data-act="go-tab" data-tab="map">${ico('map', 16)} ${esc(t('goMapBtn'))}</button>
       </div>
     </section>`;
   }
@@ -130,7 +130,6 @@ export function renderBattleView(s) {
   const wp = RELIC_BY_ID[s.equippedWeapon];
   const totalTroops = Math.max(1, b.a + b.b);
   const aPct = Math.round((b.a / totalTroops) * 100);
-  const intactBlocks = Math.ceil((b.wall / Math.max(1, b.maxWall)) * 12);
   const last = b.last;
   const isDuel = last?.cmd === '일기토';
   const isGreen = !!last?.greekFire;
@@ -142,10 +141,16 @@ export function renderBattleView(s) {
   const ultReady = !b.ultUsed && (b.spirit || 0) >= 100;
   const genCount = s.recruitedGenerals?.length || 0;
 
+  const terrainFieldMap = { 평원: 'plain', 산악: 'mountain', 사막: 'desert', 설원: 'snow', 고딕성: 'gothic' };
+  const fieldKey = terrainFieldMap[b.terrain];
+  const battleBgUrl = (fieldKey && window.ASSETS?.fields?.[fieldKey]) || window.ASSETS?.bg?.field || '';
+  const wpIcon = wp && window.ASSETS?.relics?.[wp.id];
+  const comboCnt = b.combo || 0;
+
   return `
   <section class="battle-view ${fxClass} speed-${s.battleSpeed || 1}">
     <div class="battle-stage">
-      <div class="battle-bg" style="background-image:url('${window.ASSETS?.bg?.field || ''}')"></div>
+      <div class="battle-bg" style="background-image:url('${battleBgUrl}')"></div>
       <div class="battle-weather ${weatherClass}"></div>
       ${isGreen ? `<div class="greekfire-overlay"></div>` : ''}
       <canvas id="battle-fx-canvas" class="battle-fx-canvas" aria-hidden="true"></canvas>
@@ -156,7 +161,8 @@ export function renderBattleView(s) {
           <strong>${esc(b.cityName)} 공방전</strong>
           <span class="pill-soft">${esc(b.terrain)}</span>
           <span class="pill-soft">${esc(b.weather.name)}</span>
-          ${wp ? `<span class="pill-wp">${ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
+          ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
+          ${comboCnt > 0 ? `<span class="badge-gold">⚡ ${comboCnt}연격</span>` : ''}
           ${genCount ? `<span class="badge-gold">등용 명장 +${genCount * 4}%</span>` : ''}
           ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} ${esc(t('rivalBadge'))} ${b.rivalCount}차전!</span>` : ''}
         </div>

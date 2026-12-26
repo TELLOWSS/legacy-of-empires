@@ -50,9 +50,17 @@ class SoundEngine {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -12;
+      this.compressor.knee.value = 18;
+      this.compressor.ratio.value = 4;
+      this.compressor.attack.value = 0.008;
+      this.compressor.release.value = 0.16;
+      this.compressor.connect(this.ctx.destination);
+
       this.voiceGain = this.ctx.createGain();
       this.voiceGain.gain.value = this.voiceVol;
-      this.voiceGain.connect(this.ctx.destination);
+      this.voiceGain.connect(this.compressor);
       this.bgmGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
       this.bgmGain.gain.value = this.bgmVol;
@@ -71,16 +79,28 @@ class SoundEngine {
       this.delayGain.connect(this.delayNode);
       this.delayGain.connect(this.bgmGain);
 
-      this.bgmGain.connect(this.ctx.destination);
-      this.sfxGain.connect(this.ctx.destination);
+      this.bgmGain.connect(this.compressor);
+      this.sfxGain.connect(this.compressor);
 
       const len = Math.floor(this.ctx.sampleRate * 1.5);
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.preloadMusic();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
+  }
+
+  preloadMusic() {
+    if (this._preloaded || typeof window === 'undefined' || !window.BLOODLINE_AUDIO) return;
+    this._preloaded = true;
+    const keys = ['title', 'map', 'battle', 'court'].filter((k) => window.BLOODLINE_AUDIO[k]);
+    keys.forEach((k, idx) => {
+      setTimeout(() => {
+        if (this.enabled && this.ctx) this.clip(k).catch(() => {});
+      }, 600 + idx * 900);
+    });
   }
 
   setEnabled(on) {
@@ -321,6 +341,7 @@ class SoundEngine {
     } else if (kind === 'counter') { this.drumHit(80, 0.24, 0.22, 0); this.tone(240, 0.24, 'sawtooth', 0.08, 0, 165); }
     else if (kind === 'unbox') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.45, 'triangle', 0.072, i * 0.08, null, 'sfx', true));
     else if (kind === 'coin') { this.tone(987, 0.1, 'sine', 0.065, 0); this.tone(1318, 0.28, 'sine', 0.065, 0.07, null, 'sfx', true); }
+    else if (kind === 'combo') { this.tone(523.25, 0.16, 'triangle', 0.07, 0, null, 'sfx', true); this.tone(659.25, 0.22, 'triangle', 0.075, 0.06, null, 'sfx', true); this.tone(783.99, 0.34, 'sine', 0.08, 0.12, null, 'sfx', true); }
   }
 
   async startLoop() {
@@ -403,7 +424,12 @@ class SoundEngine {
     if (!this.bgmAudio) return;
     const {node, fade} = this.bgmAudio, now = this.ctx.currentTime;
     this.bgmAudio = null;
-    fade.gain.cancelAndHoldAtTime(now);
+    if (typeof fade.gain.cancelAndHoldAtTime === 'function') {
+      fade.gain.cancelAndHoldAtTime(now);
+    } else {
+      fade.gain.cancelScheduledValues(now);
+      fade.gain.setValueAtTime(fade.gain.value, now);
+    }
     fade.gain.linearRampToValueAtTime(0, now + seconds);
     node.stop(now + seconds);
   }

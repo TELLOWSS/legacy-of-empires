@@ -1,14 +1,77 @@
-// 제국의 혈통 V3.8 — 리얼 중세 군단 실루엣(보병·기병·궁병·공성탑) + 깃발 물리 + 60fps 전술 VFX 엔진
+// 제국의 혈통 V4.0 — dt 기반 8상태 전투 FSM · 유화 병력 스프라이트 · 무기 VFX · 히트스톱/넉백/잔류 데칼
+const spriteCache = new Map();
 
 let fxRaf = null;
+let lastFrameTs = 0;
 let fxParticles = [];
 let fxSlashes = [];
+let fxRings = [];
 let fxDust = [];
+let fxDecals = [];
 let fxAction = {
-  cmd: null, timer: 0, maxTimer: 32, tick: 0,
-  allyColor: '#5ec9a7', foeColor: '#f07160',
-  allyRatio: 1, foeRatio: 1, wallRatio: 1, isUlt: false,
+  cmd: null,
+  state: 'idle', // idle | advance | attack | guard | recoil | rout | duel | ult
+  timer: 0,
+  maxTimer: 0.72,
+  hitstop: 0,
+  shake: 0,
+  shakeSeed: 0,
+  foeHitFlash: 0,
+  allyHitFlash: 0,
+  allyLunge: 0,
+  foeLunge: 0,
+  time: 0,
+  battleKey: '',
+  allyNationId: 0,
+  foeNationId: 2,
+  allyColor: '#5ec9a7',
+  foeColor: '#f07160',
+  allyRatio: 1,
+  foeRatio: 1,
+  allyMorale: 90,
+  foeMorale: 90,
+  wallRatio: 1,
+  equippedWeapon: null,
+  terrain: '성곽',
+  isUlt: false,
+  duelWon: false,
+  combo: 0,
 };
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cultureKey = (nationId) => (nationId <= 4 ? 'east' : nationId === 5 ? 'silk' : 'west');
+
+function getUnitSprite(nationId, role) {
+  const bucket = typeof window !== 'undefined' ? window.ASSETS?.units : null;
+  if (!bucket) return null;
+  const cul = cultureKey(nationId);
+  const candidates = [
+    `n${nationId}_${role}`,
+    `${cul}_${role}`,
+    `east_${role}`,
+    `west_${role}`,
+  ];
+  const srcKey = candidates.find((k) => bucket[k]);
+  if (!srcKey) return null;
+  if (!spriteCache.has(srcKey)) {
+    const img = new Image();
+    img.src = bucket[srcKey];
+    spriteCache.set(srcKey, img);
+  }
+  const img = spriteCache.get(srcKey);
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function dustColorForTerrain(terrain) {
+  if (terrain === '설원') return '220,235,250';
+  if (terrain === '사막') return '218,182,118';
+  if (terrain === '고딕성') return '132,126,120';
+  return '182,154,118';
+}
 
 function ensureCanvas() {
   const c = document.getElementById('battle-fx-canvas');
@@ -22,6 +85,15 @@ function ensureCanvas() {
 }
 
 export function syncBattlefieldState(opts = {}) {
+  const nextKey = opts.battleKey ?? fxAction.battleKey;
+  if (nextKey && nextKey !== fxAction.battleKey) {
+    fxDecals = [];
+    fxParticles = [];
+    fxSlashes = [];
+    fxRings = [];
+    fxAction.state = 'idle';
+    fxAction.timer = 0;
+  }
   Object.assign(fxAction, opts);
   const c = ensureCanvas();
   if (c && !fxRaf) startFxLoop();
@@ -32,55 +104,101 @@ export function triggerBattleFx(cmd, opts = {}) {
   if (!c) return;
   if (opts.allyColor) fxAction.allyColor = opts.allyColor;
   if (opts.foeColor) fxAction.foeColor = opts.foeColor;
+  if (opts.allyNationId != null) fxAction.allyNationId = opts.allyNationId;
+  if (opts.foeNationId != null) fxAction.foeNationId = opts.foeNationId;
   if (opts.allyRatio != null) fxAction.allyRatio = opts.allyRatio;
   if (opts.foeRatio != null) fxAction.foeRatio = opts.foeRatio;
   if (opts.wallRatio != null) fxAction.wallRatio = opts.wallRatio;
+  if (opts.equippedWeapon !== undefined) fxAction.equippedWeapon = opts.equippedWeapon;
+  if (opts.terrain) fxAction.terrain = opts.terrain;
+  if (opts.combo != null) fxAction.combo = opts.combo;
+
+  const wp = fxAction.equippedWeapon;
+  const isGreen = !!opts.greekFire || (cmd === '공성' && wp === 'wp_greekfire');
+  const speed = opts.speed === 2 ? 1.45 : 1;
+  const rm = reducedMotion();
+
   fxAction.cmd = cmd;
-  fxAction.maxTimer = cmd === '필살기' ? 48 : 34;
-  fxAction.timer = fxAction.maxTimer;
   fxAction.isUlt = cmd === '필살기';
+  fxAction.duelWon = !!opts.duelWon;
+  fxAction.maxTimer = (cmd === '필살기' ? 0.92 : cmd === '일기토' ? 0.78 : 0.64) / (speed === 1 ? 1 : 1.25);
+  fxAction.timer = fxAction.maxTimer;
+  fxAction.state = cmd === '방어' ? 'guard' : cmd === '필살기' ? 'ult' : cmd === '일기토' ? 'duel' : cmd === '보급' ? 'idle' : 'attack';
+
+  // Hitstop & camera shake scaled by weapon/combo/command
+  if (!rm && ['돌격', '우회', '공성', '일기토', '필살기'].includes(cmd)) {
+    fxAction.hitstop = cmd === '필살기' ? 0.08 : cmd === '일기토' ? 0.07 : cmd === '공성' ? 0.065 : 0.048;
+    fxAction.shake = cmd === '필살기' ? 11 : cmd === '공성' ? 8 : cmd === '일기토' ? 9 : (4.5 + fxAction.combo * 1.2);
+    fxAction.shakeSeed = Math.random() * 100;
+  }
+  if (['돌격', '우회', '화살', '공성', '필살기'].includes(cmd)) fxAction.foeHitFlash = 0.28;
+  if (opts.duelWon === false || (cmd === '돌격' && fxAction.wallRatio > 0.45)) fxAction.allyHitFlash = 0.20;
 
   const w = c.width || 900;
   const h = c.height || 460;
-  const cy = h * 0.54;
+  const cy = h * 0.56;
   const cx = w * 0.5;
-  const isGreen = !!opts.greekFire;
-  const speed = opts.speed === 2 ? 1.4 : 1;
+  const dustRgb = dustColorForTerrain(fxAction.terrain);
 
-  // 발밑 전장 흙먼지 발생
-  for (let i = 0; i < 16; i++) {
+  // Terrain-tinted dust plumes
+  for (let i = 0; i < 18; i++) {
     fxDust.push({
-      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.25 + Math.random() * 0.5),
-      y: h * (0.64 + Math.random() * 0.08),
-      vx: (Math.random() - 0.5) * 1.8, vy: -0.3 - Math.random() * 0.7,
-      r: 10 + Math.random() * 14, life: 44 + Math.random() * 24, maxLife: 68,
+      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.22 + Math.random() * 0.54),
+      y: h * (0.64 + Math.random() * 0.10),
+      vx: (Math.random() - 0.5) * 95,
+      vy: -18 - Math.random() * 44,
+      r: 10 + Math.random() * 15,
+      life: 0.72 + Math.random() * 0.45,
+      maxLife: 1.17,
+      rgb: dustRgb,
     });
   }
 
   if (cmd === '화살') {
-    for (let i = 0; i < 48; i++) {
+    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f6e0a2';
+    for (let i = 0; i < 46; i++) {
       fxParticles.push({
-        kind: 'arrow', x: w * (0.20 + Math.random() * 0.16), y: h * (0.31 + Math.random() * 0.10),
-        vx: (8.5 + Math.random() * 5.2) * speed, vy: (-3.9 - Math.random() * 2.0) * speed,
-        g: 0.15 * speed, life: 42 + Math.random() * 22, maxLife: 64,
-        color: i % 3 === 0 ? '#f6e0a2' : '#ff9f6e', len: 18 + Math.random() * 11,
+        kind: 'arrow',
+        x: w * (0.14 + Math.random() * 0.18),
+        y: h * (0.34 + Math.random() * 0.14),
+        vx: (480 + Math.random() * 260) * speed,
+        vy: (-220 - Math.random() * 120) * speed,
+        g: 490 * speed,
+        life: 0.65 + Math.random() * 0.35,
+        maxLife: 1.0,
+        color: i % 3 === 0 ? arrowCol : '#ff9f6e',
+        len: 17 + Math.random() * 11,
+        decal: i % 5 === 0,
       });
     }
   } else if (cmd === '돌격' || cmd === '우회') {
+    const slashCol = wp === 'wp_damascus' ? '#a8e6ff' : wp === 'wp_mace' ? '#ff6a55' : (cmd === '우회' ? '#f2c15b' : '#ff7b7b');
     for (let i = 0; i < 3; i++) {
       fxSlashes.push({
-        x: cx + (Math.random() - 0.5) * 150, y: cy + (Math.random() - 0.5) * 90,
+        x: cx + (Math.random() - 0.5) * 160,
+        y: cy + (Math.random() - 0.5) * 90,
         ang: (cmd === '우회' ? -0.58 : 0.42) + (Math.random() - 0.5) * 0.35,
-        len: 145 + Math.random() * 80, life: 26, maxLife: 26,
-        color: cmd === '우회' ? '#f2c15b' : '#ff7b7b',
+        len: 145 + Math.random() * 85,
+        life: 0.42,
+        maxLife: 0.42,
+        color: slashCol,
       });
+    }
+    if (wp === 'wp_mace' || wp === 'wp_steed' || fxAction.combo >= 2) {
+      fxRings.push({ x: cx + 28, y: cy, r: 16, maxR: 130, life: 0.46, maxLife: 0.46, color: wp === 'wp_steed' ? '#f2b84b' : '#ff6b6b' });
     }
     for (let i = 0; i < 34; i++) {
       fxParticles.push({
-        kind: 'spark', x: cx - 35 + Math.random() * 105, y: cy + (Math.random() - 0.5) * 80,
-        vx: (2.2 + Math.random() * 7.2) * speed, vy: (Math.random() - 0.5) * 6 * speed,
-        g: 0.12, life: 28 + Math.random() * 20, maxLife: 48,
-        r: 2 + Math.random() * 3.2, color: cmd === '우회' ? '#ffe088' : '#ff9482',
+        kind: 'spark',
+        x: cx - 35 + Math.random() * 105,
+        y: cy + (Math.random() - 0.5) * 80,
+        vx: (120 + Math.random() * 380) * speed,
+        vy: (Math.random() - 0.5) * 320 * speed,
+        g: 360,
+        life: 0.44 + Math.random() * 0.34,
+        maxLife: 0.78,
+        r: 2 + Math.random() * 3.2,
+        color: wp === 'wp_steed' ? '#ffe088' : slashCol,
       });
     }
   } else if (cmd === '공성' || cmd === '필살기') {
@@ -91,57 +209,96 @@ export function triggerBattleFx(cmd, opts = {}) {
         kind: 'flame',
         x: target ? cx + (Math.random() - 0.5) * 145 : w * (0.37 + Math.random() * 0.06),
         y: target ? cy - 30 + (Math.random() - 0.5) * 72 : cy + 56,
-        vx: (target ? (Math.random() - 0.5) * 6.4 : 6.2 + Math.random() * 4.2) * speed,
-        vy: (target ? -2.8 - Math.random() * 4.6 : -4.4 - Math.random() * 2) * speed,
-        g: target ? -0.05 : 0.13,
-        life: 36 + Math.random() * 34, maxLife: 70,
+        vx: (target ? (Math.random() - 0.5) * 360 : 360 + Math.random() * 240) * speed,
+        vy: (target ? -160 - Math.random() * 260 : -260 - Math.random() * 120) * speed,
+        g: target ? -140 : 420,
+        life: 0.58 + Math.random() * 0.55,
+        maxLife: 1.13,
         r: isGreen ? 4.5 + Math.random() * 9.5 : 4 + Math.random() * 8.5,
         color: isGreen
           ? (i % 3 === 0 ? '#b2ffe0' : i % 2 === 0 ? '#3df5a4' : '#0fc77e')
           : (cmd === '필살기' && i % 3 === 0 ? '#fff0a6' : i % 2 === 0 ? '#ff7c3a' : '#e03e36'),
       });
     }
+    fxRings.push({
+      x: cx, y: cy - 10, r: 18, maxR: cmd === '필살기' ? 210 : 145, life: 0.55, maxLife: 0.55,
+      color: isGreen ? '#3df5a4' : '#f2c15b',
+    });
     if (cmd === '필살기') {
-      fxSlashes.push({ x: cx, y: cy, ang: -0.32, len: w * 0.68, life: 32, maxLife: 32, color: isGreen ? '#3df5a4' : '#f0d79a' });
+      fxSlashes.push({ x: cx, y: cy, ang: -0.32, len: w * 0.68, life: 0.52, maxLife: 0.52, color: isGreen ? '#3df5a4' : '#f0d79a' });
+      if (wp === 'wp_excal') {
+        fxSlashes.push({ x: cx, y: cy, ang: Math.PI / 2, len: h * 0.65, life: 0.52, maxLife: 0.52, color: '#fff3ba' });
+      }
     }
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 20; i++) {
       fxParticles.push({
-        kind: 'rubble', x: cx + (Math.random() - 0.5) * 130, y: cy + (Math.random() - 0.5) * 40,
-        vx: (Math.random() - 0.5) * 9, vy: -3.5 - Math.random() * 5.5,
-        g: 0.28, life: 42 + Math.random() * 24, maxLife: 66,
-        r: 3 + Math.random() * 4.5, color: '#9c8f7d',
+        kind: 'rubble',
+        x: cx + (Math.random() - 0.5) * 130,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 480,
+        vy: -200 - Math.random() * 320,
+        g: 840,
+        life: 0.68 + Math.random() * 0.36,
+        maxLife: 1.04,
+        r: 3 + Math.random() * 4.5,
+        color: '#9c8f7d',
+        decal: i % 4 === 0,
       });
     }
   } else if (cmd === '일기토') {
-    fxSlashes.push({ x: cx, y: cy, ang: -0.75, len: 260, life: 28, maxLife: 28, color: '#fff3c4' });
-    fxSlashes.push({ x: cx, y: cy, ang: 0.75, len: 260, life: 28, maxLife: 28, color: opts.duelWon ? '#5ec9a7' : '#ff6a6a' });
-    for (let i = 0; i < 58; i++) {
+    const colA = wp === 'wp_excal' ? '#fff3ba' : wp === 'wp_damascus' ? '#a8e6ff' : '#fff3c4';
+    const colB = opts.duelWon ? '#5ec9a7' : '#ff6a6a';
+    fxSlashes.push({ x: cx, y: cy, ang: -0.75, len: 265, life: 0.48, maxLife: 0.48, color: colA });
+    fxSlashes.push({ x: cx, y: cy, ang: 0.75, len: 265, life: 0.48, maxLife: 0.48, color: colB });
+    fxRings.push({ x: cx, y: cy, r: 12, maxR: 155, life: 0.48, maxLife: 0.48, color: colB });
+    for (let i = 0; i < 54; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 2.5 + Math.random() * 9;
+      const spd = 140 + Math.random() * 480;
       fxParticles.push({
-        kind: 'spark', x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-        g: 0.08, life: 32 + Math.random() * 24, maxLife: 56,
-        r: 2 + Math.random() * 3.5, color: i % 2 === 0 ? '#fff2be' : (opts.duelWon ? '#5ec9a7' : '#ff6b72'),
+        kind: 'spark',
+        x: cx, y: cy,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        g: 220, life: 0.50 + Math.random() * 0.38, maxLife: 0.88,
+        r: 2 + Math.random() * 3.5, color: i % 2 === 0 ? colA : colB,
       });
     }
   } else if (cmd === '방어' || cmd === '보급') {
     const col = cmd === '방어' ? '#8cc9ff' : '#e2bd6d';
+    fxRings.push({ x: w * 0.25, y: cy + 36, r: 18, maxR: 96, life: 0.62, maxLife: 0.62, color: col });
     for (let i = 0; i < 24; i++) {
       fxParticles.push({
-        kind: 'spark', x: w * (0.24 + (Math.random() - 0.5) * 0.16), y: cy + 50 - Math.random() * 100,
-        vx: (Math.random() - 0.5) * 1.4, vy: -1.4 - Math.random() * 2.2,
-        g: -0.02, life: 44 + Math.random() * 22, maxLife: 66, r: 2.5 + Math.random() * 2.5, color: col,
+        kind: 'spark',
+        x: w * (0.24 + (Math.random() - 0.5) * 0.16),
+        y: cy + 50 - Math.random() * 100,
+        vx: (Math.random() - 0.5) * 80,
+        vy: -80 - Math.random() * 120,
+        g: -60,
+        life: 0.70 + Math.random() * 0.38,
+        maxLife: 1.08,
+        r: 2.5 + Math.random() * 2.5,
+        color: col,
       });
     }
   }
   if (!fxRaf) startFxLoop();
 }
 
-// ---------- 정밀 중세 병종 실루엣 렌더러 (도형 점 완전 폐기!) ----------
+// ---------- 정밀 중세 병종 렌더러 (유화 스프라이트 우선 + 세력 실루엣 폴백) ----------
 
-function drawShadow(ctx, rx, ry) {
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+function drawShadow(ctx, rx, ry, color = null) {
+  ctx.fillStyle = 'rgba(0,0,0,0.44)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (color) {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, rx * 1.12, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawBanner(ctx, x, y, color, dir, wave, fallen) {
@@ -153,7 +310,6 @@ function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
   ctx.fillStyle = '#f2d99a';
   ctx.beginPath(); ctx.arc(0, -46, 2.5, 0, Math.PI * 2); ctx.fill();
-  // 펄럭이는 제비꼬리 군기
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(0, -43);
@@ -169,164 +325,255 @@ function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.restore();
 }
 
-function drawSoldier(ctx, x, y, color, dir, phase, role) {
+function drawSpriteSoldier(ctx, img, x, y, color, dir, phase, role, scale = 1, state = 'idle', hitFlash = 0) {
+  const isAttack = state === 'attack' || state === 'ult' || state === 'duel';
+  const isGuard = state === 'guard';
+  const isRout = state === 'rout';
+  const bob = isRout ? Math.sin(phase * 2.2) * 1.6 : Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.2);
+  const breath = 1 + Math.sin(phase) * 0.018;
+  const tilt = isAttack ? dir * 0.11 : isGuard ? -dir * 0.06 : isRout ? -dir * 0.14 : 0;
+  const drawH = (role === 'siege' ? 62 : role === 'cavalry' ? 58 : 50) * scale;
+  const drawW = drawH;
+
+  ctx.save();
+  ctx.translate(x, y);
+  drawShadow(ctx, 13 * scale, 3.6 * scale, color);
+  ctx.translate(0, bob);
+  ctx.rotate(tilt);
+  ctx.scale(dir * (1 / breath), breath);
+  if (hitFlash > 0) ctx.filter = `brightness(${(1 + hitFlash * 2.4).toFixed(2)})`;
+  ctx.drawImage(img, -drawW / 2, -drawH + 4, drawW, drawH);
+  ctx.filter = 'none';
+  ctx.restore();
+}
+
+function drawProceduralSoldier(ctx, x, y, color, dir, phase, role, state = 'idle', hitFlash = 0) {
+  const isAttack = state === 'attack' || state === 'ult' || state === 'duel';
+  const isGuard = state === 'guard';
+  const isRout = state === 'rout';
   const bob = Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.1);
   ctx.save();
   ctx.translate(x, y);
-  drawShadow(ctx, role === 'cavalry' ? 12 : 6, 2.8);
+  drawShadow(ctx, role === 'cavalry' ? 12 : 6, 2.8, isGuard ? '#8cc9ff' : null);
   ctx.translate(0, bob);
+  if (isAttack) ctx.rotate(dir * 0.09);
+  if (isRout) ctx.rotate(-dir * 0.12);
 
+  const flash = hitFlash > 0.05 ? '#ffe8d8' : null;
   if (role === 'cavalry') {
-    // 군마 + 철갑 기수 실루엣
-    ctx.fillStyle = '#1d1614';
+    const blackHorse = fxAction.equippedWeapon === 'wp_steed' && dir > 0;
+    ctx.fillStyle = flash || (blackHorse ? '#100d12' : '#1d1614');
     ctx.beginPath(); ctx.ellipse(0, -8, 10, 5.2, 0, 0, Math.PI * 2); ctx.fill();
-    // 말 목·머리
     ctx.beginPath();
     ctx.moveTo(dir * 7, -10); ctx.lineTo(dir * 12, -19); ctx.lineTo(dir * 16, -16);
     ctx.lineTo(dir * 11, -7); ctx.closePath(); ctx.fill();
-    // 달리는 말 다리
-    const leg = Math.sin(phase * 2) * 3.5;
-    ctx.strokeStyle = '#1a1312'; ctx.lineWidth = 2;
+    const leg = Math.sin(phase * (isAttack ? 3.2 : 2)) * 3.8;
+    ctx.strokeStyle = blackHorse ? '#0d0a0f' : '#1a1312'; ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-6, -4); ctx.lineTo(-8 - leg, 2);
     ctx.moveTo(5, -4); ctx.lineTo(8 + leg, 2);
     ctx.stroke();
-    // 마갑 안장 덮개
-    ctx.fillStyle = color;
-    ctx.fillRect(-6, -11, 11, 5);
-    // 기수 몸통·투구·망토
-    ctx.fillStyle = '#2a2220'; ctx.fillRect(-3, -22, 6, 11);
-    ctx.fillStyle = color;
+    ctx.fillStyle = color; ctx.fillRect(-6, -11, 11, 5);
+    ctx.fillStyle = flash || '#2a2220'; ctx.fillRect(-3, -22, 6, 11);
+    ctx.fillStyle = blackHorse ? '#c83e3b' : color;
     ctx.beginPath(); ctx.moveTo(-3, -21); ctx.quadraticCurveTo(dir * -12, -18, dir * -11, -10); ctx.lineTo(-2, -14); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -25, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#555b66'; ctx.beginPath(); ctx.arc(0, -26.5, 3.2, Math.PI, 0); ctx.fill();
-    // 장창
+    ctx.fillStyle = blackHorse ? '#d8b464' : '#555b66'; ctx.beginPath(); ctx.arc(0, -26.5, 3.2, Math.PI, 0); ctx.fill();
     ctx.strokeStyle = '#d4c9b8'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(dir * -4, -15); ctx.lineTo(dir * 26, -24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dir * -4, -15); ctx.lineTo(dir * (isAttack ? 32 : 26), isAttack ? -20 : -24); ctx.stroke();
     ctx.fillStyle = '#eef4ff';
-    ctx.beginPath(); ctx.moveTo(dir * 29, -25); ctx.lineTo(dir * 23, -21); ctx.lineTo(dir * 23, -26); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dir * (isAttack ? 35 : 29), isAttack ? -21 : -25); ctx.lineTo(dir * 23, -21); ctx.lineTo(dir * 23, -26); ctx.closePath(); ctx.fill();
   } else if (role === 'archer') {
-    ctx.fillStyle = '#221c1a'; ctx.fillRect(-2.5, -13, 5, 11);
+    ctx.fillStyle = flash || '#221c1a'; ctx.fillRect(-2.5, -13, 5, 11);
     ctx.fillStyle = color; ctx.fillRect(-3.2, -14, 6.4, 6);
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -17, 2.7, 0, Math.PI * 2); ctx.fill();
-    // 활
     ctx.strokeStyle = '#b98952'; ctx.lineWidth = 1.7;
     ctx.beginPath(); ctx.arc(dir * 4, -13, 7, dir > 0 ? -1.1 : Math.PI - 1.1, dir > 0 ? 1.1 : Math.PI + 1.1); ctx.stroke();
     ctx.strokeStyle = '#e7ddc8'; ctx.lineWidth = 0.7;
     ctx.beginPath(); ctx.moveTo(dir * 6.5, -19.5); ctx.lineTo(dir * 6.5, -6.5); ctx.stroke();
   } else if (role === 'siege') {
-    // 목조 충차 / 투석기(트레뷰셋)
     drawShadow(ctx, 20, 4);
-    ctx.fillStyle = '#4f3524';
-    ctx.strokeStyle = '#2b1b12'; ctx.lineWidth = 1.5;
+    const isGreek = fxAction.equippedWeapon === 'wp_greekfire' && dir > 0;
+    ctx.fillStyle = flash || (isGreek ? '#4f462d' : '#4f3524');
+    ctx.strokeStyle = isGreek ? '#c9a356' : '#2b1b12'; ctx.lineWidth = 1.5;
     ctx.fillRect(-16, -20, 32, 16); ctx.strokeRect(-16, -20, 32, 16);
-    ctx.fillStyle = '#332319';
+    ctx.fillStyle = isGreek ? '#2d3b32' : '#332319';
     ctx.beginPath(); ctx.moveTo(-18, -20); ctx.lineTo(0, -34); ctx.lineTo(18, -20); ctx.closePath(); ctx.fill();
-    // 투석 암
-    const swing = Math.sin(phase * 0.7) * 0.25;
+    const swing = isAttack ? Math.sin(phase * 2.2) * 0.65 : Math.sin(phase * 0.7) * 0.22;
     ctx.save(); ctx.translate(0, -24); ctx.rotate(dir * (-0.5 + swing));
-    ctx.strokeStyle = '#8b6340'; ctx.lineWidth = 3;
+    ctx.strokeStyle = isGreek ? '#b89444' : '#8b6340'; ctx.lineWidth = isGreek ? 4 : 3;
     ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(18, -14); ctx.stroke();
-    ctx.fillStyle = '#ff9852'; ctx.beginPath(); ctx.arc(19, -15, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isGreek ? '#3df5a4' : '#ff9852';
+    ctx.beginPath(); ctx.arc(19, -15, isGreek ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // 바퀴
     ctx.fillStyle = '#2d1e15'; ctx.strokeStyle = '#a0784d'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(-11, -1, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(11, -1, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // 문장 깃발
     ctx.fillStyle = color; ctx.fillRect(-12, -16, 24, 5);
   } else {
-    // 창병 + 방패
-    ctx.fillStyle = '#241e1d'; ctx.fillRect(-2.6, -13, 5.2, 11);
+    ctx.fillStyle = flash || '#241e1d'; ctx.fillRect(-2.6, -13, 5.2, 11);
     ctx.fillStyle = '#535a66'; ctx.beginPath(); ctx.arc(0, -17.5, 3, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#d9c49d'; ctx.beginPath(); ctx.arc(0, -16.5, 2.5, 0, Math.PI * 2); ctx.fill();
-    // 장창
     ctx.strokeStyle = '#d6cebe'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(dir * -2, -5); ctx.lineTo(dir * 6, -32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dir * -2, -5); ctx.lineTo(dir * (isAttack ? 16 : isGuard ? 10 : 6), isGuard ? -22 : -32); ctx.stroke();
     ctx.fillStyle = '#f2f7ff';
-    ctx.beginPath(); ctx.moveTo(dir * 6.5, -35); ctx.lineTo(dir * 4.5, -30); ctx.lineTo(dir * 8, -30); ctx.closePath(); ctx.fill();
-    // 컬러 방패
-    ctx.fillStyle = color; ctx.strokeStyle = '#f0d79a'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(dir * (isAttack ? 18 : 6.5), isGuard ? -24 : -35); ctx.lineTo(dir * (isAttack ? 13 : 4.5), isGuard ? -19 : -30); ctx.lineTo(dir * (isAttack ? 19 : 8), isGuard ? -19 : -30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = color; ctx.strokeStyle = isGuard ? '#8cc9ff' : '#f0d79a'; ctx.lineWidth = isGuard ? 1.8 : 1;
     ctx.beginPath(); ctx.roundRect(dir * 2 - 4, -14, 8, 10, 3); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawUnitRegiment(ctx, x, y, color, ratio, isAlly, role, label, tick) {
+function drawUnitRegiment(ctx, x, y, color, nationId, ratio, morale, isAlly, role, label, time, scaleFactor, state, hitFlash) {
   const dir = isAlly ? 1 : -1;
-  const wave = Math.sin(tick * 0.1 + x * 0.03);
-  const fallen = ratio < 0.35;
+  const wave = Math.sin(time * 4.2 + x * 0.03);
+  const fallen = ratio < 0.30 || morale <= 30;
+  const effState = fallen && state === 'idle' ? 'rout' : state;
+  const sprite = getUnitSprite(nationId, role);
+
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.24, 1.24);
+  ctx.scale(scaleFactor, scaleFactor);
   if (role === 'siege') {
-    drawSoldier(ctx, 0, 0, color, dir, tick * 0.08, 'siege');
-    drawBanner(ctx, -dir * 20, -4, color, dir, wave, fallen);
+    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.15, effState, hitFlash);
+    else drawProceduralSoldier(ctx, 0, 0, color, dir, time * 4.2, 'siege', effState, hitFlash);
+    drawBanner(ctx, -dir * 22, -4, color, dir, wave, fallen);
   } else {
-    const count = role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6));
-    const spacingX = role === 'cavalry' ? 19 : 11.5;
+    const count = sprite
+      ? (role === 'cavalry' ? Math.max(2, Math.round(ratio * 3)) : Math.max(2, Math.round(ratio * 3)))
+      : (role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6)));
+    const spacingX = sprite ? 24 : (role === 'cavalry' ? 19 : 11.5);
     for (let i = 0; i < count; i++) {
       const row = i % 2;
       const col = Math.floor(i / 2);
-      const sx = -dir * col * spacingX + (row === 1 ? dir * 6 : 0);
-      const sy = row === 0 ? -4 : 6;
-      drawSoldier(ctx, sx, sy, color, dir, tick * (role === 'cavalry' ? 0.18 : 0.1) + i * 0.7, role);
+      const sx = -dir * col * spacingX + (row === 1 ? dir * 8 : -dir * 4);
+      const sy = row === 0 ? -5 : 7;
+      const phase = time * (role === 'cavalry' ? 9.5 : 5.2) + i * 0.9;
+      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, 1.0, effState, hitFlash);
+      else drawProceduralSoldier(ctx, sx, sy, color, dir, phase, role, effState, hitFlash);
     }
-    drawBanner(ctx, -dir * 18, -8, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * (sprite ? 26 : 18), -8, color, dir, wave, fallen);
   }
   ctx.restore();
-  // 깔끔한 병종 네임플레이트 (스케일 고정으로 선명하게!)
+
+  // Crisp unit nameplate
   ctx.save();
-  ctx.font = 'bold 10.5px Pretendard, sans-serif';
+  const compact = scaleFactor < 0.95;
+  ctx.font = `bold ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
   ctx.textAlign = 'center';
+  const pw = compact ? 44 : 54;
   ctx.fillStyle = 'rgba(10,12,18,0.88)';
-  ctx.beginPath(); ctx.roundRect(x - 27, y + 15, 54, 17, 5); ctx.fill();
-  ctx.strokeStyle = 'rgba(226,189,109,0.52)'; ctx.lineWidth = 0.9; ctx.stroke();
-  ctx.fillStyle = '#f8eed9';
-  ctx.fillText(label, x, y + 27);
+  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 15), pw, compact ? 15 : 17, 5); ctx.fill();
+  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.75)' : 'rgba(226,189,109,0.52)';
+  ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.fillStyle = fallen ? '#ffb3b3' : '#f8eed9';
+  ctx.fillText(label, x, y + (compact ? 22 : 27));
   ctx.restore();
 }
 
-function drawFrame(c) {
+function drawFrame(c, dt) {
   const ctx = c.getContext('2d');
   const w = c.width;
   const h = c.height;
-  ctx.clearRect(0, 0, w, h);
-  fxAction.tick++;
 
-  // 지면 대기 먼지
+  // Hitstop freeze frame (still shakes camera slightly!)
+  if (fxAction.hitstop > 0) {
+    fxAction.hitstop = Math.max(0, fxAction.hitstop - dt);
+    dt *= 0.08;
+  }
+  fxAction.time += dt;
+  if (fxAction.foeHitFlash > 0) fxAction.foeHitFlash = Math.max(0, fxAction.foeHitFlash - dt * 1.4);
+  if (fxAction.allyHitFlash > 0) fxAction.allyHitFlash = Math.max(0, fxAction.allyHitFlash - dt * 1.4);
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  // Camera shake on heavy clashes
+  if (fxAction.shake > 0.2) {
+    const sx = Math.sin(fxAction.time * 75 + fxAction.shakeSeed) * fxAction.shake;
+    const sy = Math.cos(fxAction.time * 61 + fxAction.shakeSeed) * fxAction.shake * 0.65;
+    ctx.translate(sx, sy);
+    fxAction.shake *= Math.pow(0.015, dt);
+  } else {
+    fxAction.shake = 0;
+  }
+
+  // Lingering battlefield decals (arrows & rubble left behind!)
+  for (const dc of fxDecals) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    if (dc.kind === 'arrow') {
+      ctx.translate(dc.x, dc.y);
+      ctx.rotate(dc.ang);
+      ctx.strokeStyle = '#d7be8f'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(2, 0); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#756a5d';
+      ctx.fillRect(dc.x, dc.y, dc.r, dc.r * 0.7);
+    }
+    ctx.restore();
+  }
+
+  // Terrain-matched dust
   fxDust = fxDust.filter((d) => d.life > 0);
   for (const d of fxDust) {
     const a = (d.life / d.maxLife) * 0.28;
-    ctx.fillStyle = `rgba(182,154,118,${a.toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - d.life / d.maxLife * 0.4), 0, Math.PI * 2); ctx.fill();
-    d.x += d.vx; d.y += d.vy; d.life--;
+    ctx.fillStyle = `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - (d.life / d.maxLife) * 0.4), 0, Math.PI * 2); ctx.fill();
+    d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
   }
 
-  // 리얼 중세 군단 진형 (데스크톱 & 넓은 화면!)
-  if (h >= 340 && w >= 640) {
-    const norm = fxAction.maxTimer > 0 ? fxAction.timer / fxAction.maxTimer : 0;
-    const progress = fxAction.timer > 0 ? Math.sin(norm * Math.PI) : 0;
-    const baseY = h * 0.69;
-    const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.14 : 0;
-    const flankArcY = fxAction.cmd === '우회' ? -progress * 26 : 0;
-    const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.17 : 0;
-    const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.08 : 0;
+  // Regiment formations (desktop full 4v4, mobile compact 2v2!)
+  const norm = fxAction.maxTimer > 0 ? fxAction.timer / fxAction.maxTimer : 0;
+  const progress = fxAction.timer > 0 ? Math.sin(norm * Math.PI) : 0;
+  const foeRecoil = fxAction.foeHitFlash > 0 ? fxAction.foeHitFlash * 18 : 0;
+  const allyRecoil = fxAction.allyHitFlash > 0 ? -fxAction.allyHitFlash * 16 : 0;
+  const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.14 : 0;
+  const flankArcY = fxAction.cmd === '우회' ? -progress * 28 : 0;
+  const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.18 : 0;
+  const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.08 : 0;
+  const allyState = fxAction.timer > 0 ? fxAction.state : 'idle';
+  const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
-    // 아군 (좌 → 우 진격)
-    drawUnitRegiment(ctx, w * 0.08, baseY - 2, fxAction.allyColor, fxAction.allyRatio, true, 'archer', '궁병대', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.18 + flankShiftX, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyRatio, true, 'cavalry', '기병단', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.28 + chargeShift, baseY + 2, fxAction.allyColor, fxAction.allyRatio, true, 'infantry', '보병대', fxAction.tick);
-    drawUnitRegiment(ctx, w * 0.37 + siegeShift, baseY + 2, '#e2bd6d', Math.max(0.3, fxAction.allyRatio), true, 'siege', '공성대', fxAction.tick);
+  if (h >= 330 && w >= 640) {
+    const baseY = h * 0.70;
+    const sc = 1.18;
+    drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.18 + flankShiftX + allyRecoil, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병단', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.28 + chargeShift + allyRecoil, baseY + 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병대', fxAction.time, sc, (fxAction.cmd === '돌격' || fxAction.cmd === '방어' || fxAction.cmd === '필살기') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.37 + siegeShift, baseY + 2, '#e2bd6d', fxAction.allyNationId, Math.max(0.3, fxAction.allyRatio), fxAction.allyMorale, true, 'siege', '공성대', fxAction.time, sc, fxAction.cmd === '공성' ? allyState : 'idle', 0);
 
-    // 적군 (우 → 좌 대치)
-    drawUnitRegiment(ctx, w * 0.63 - siegeShift * 0.2, baseY + 2, '#c98863', Math.max(0.3, fxAction.wallRatio), false, 'infantry', '수성대', fxAction.tick + 12);
-    drawUnitRegiment(ctx, w * 0.72 - chargeShift * 0.28, baseY + 2, fxAction.foeColor, fxAction.foeRatio, false, 'infantry', '적 보병', fxAction.tick + 5);
-    drawUnitRegiment(ctx, w * 0.82, baseY - 6, fxAction.foeColor, fxAction.foeRatio, false, 'cavalry', '적 기병', fxAction.tick + 9);
-    drawUnitRegiment(ctx, w * 0.92, baseY - 2, fxAction.foeColor, fxAction.foeRatio, false, 'archer', '적 궁병', fxAction.tick + 3);
+    drawUnitRegiment(ctx, w * 0.63 - siegeShift * 0.18 + foeRecoil, baseY + 2, '#c98863', fxAction.foeNationId, Math.max(0.3, fxAction.wallRatio), fxAction.foeMorale, false, 'infantry', '수성대', fxAction.time + 0.6, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.72 - chargeShift * 0.25 + foeRecoil, baseY + 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적 보병', fxAction.time + 1.1, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.82 + foeRecoil * 0.6, baseY - 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적 기병', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.5);
+    drawUnitRegiment(ctx, w * 0.92 + foeRecoil * 0.4, baseY - 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적 궁병', fxAction.time + 1.7, sc, 'idle', fxAction.foeHitFlash * 0.4);
+  } else if (w >= 260 && h >= 220) {
+    // Mobile compact 2v2 skirmish placed cleanly in open flanks beside the fortress wall!
+    const baseY = h * 0.56;
+    const sc = 0.62;
+    drawUnitRegiment(ctx, w * 0.11 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.23 + chargeShift * 0.4, baseY + 12, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '아군', fxAction.time, sc, allyState, fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.77 + foeRecoil * 0.45, baseY + 12, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적군', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.89, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
   }
 
-  // 검격·돌격 섬광
+  // Shockwave rings
+  fxRings = fxRings.filter((r) => r.life > 0);
+  for (const rg of fxRings) {
+    const p = 1 - rg.life / rg.maxLife;
+    const radius = rg.r + (rg.maxR - rg.r) * p;
+    ctx.save();
+    ctx.globalAlpha = (1 - p) * 0.72;
+    ctx.strokeStyle = rg.color;
+    ctx.lineWidth = Math.max(1, 5 * (1 - p));
+    ctx.beginPath();
+    ctx.ellipse(rg.x, rg.y, radius, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    rg.life -= dt;
+  }
+
+  // Sword/Lance slashes
   fxSlashes = fxSlashes.filter((s) => s.life > 0);
   for (const s of fxSlashes) {
     const a = s.life / s.maxLife;
@@ -336,10 +583,10 @@ function drawFrame(c) {
     ctx.lineWidth = 6 * a + 1.5; ctx.shadowColor = s.color; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
-    s.life--;
+    s.life -= dt;
   }
 
-  // 화살·불꽃·파편
+  // Projectiles, flames, sparks, rubble
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
     const alpha = Math.max(0, p.life / p.maxLife);
@@ -362,17 +609,25 @@ function drawFrame(c) {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * alpha + 0.8, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--;
+
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt;
+    if (p.life <= 0 && p.decal && p.y > h * 0.62 && p.y < h * 0.88 && fxDecals.length < 28) {
+      fxDecals.push({ kind: p.kind, x: Math.max(20, Math.min(w - 20, p.x)), y: p.y, ang: p.kind === 'arrow' ? 0.55 + Math.random() * 0.45 : 0, r: p.r || 3 });
+    }
   }
 
-  if (fxAction.timer > 0) fxAction.timer--;
+  ctx.restore();
+  if (fxAction.timer > 0) fxAction.timer = Math.max(0, fxAction.timer - dt);
 }
 
 function startFxLoop() {
-  const tick = () => {
+  lastFrameTs = performance.now();
+  const tick = (now) => {
     const c = ensureCanvas();
     if (!c) { fxRaf = null; return; }
-    drawFrame(c);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+    lastFrameTs = now;
+    drawFrame(c, dt);
     fxRaf = requestAnimationFrame(tick);
   };
   fxRaf = requestAnimationFrame(tick);
@@ -380,5 +635,5 @@ function startFxLoop() {
 
 export function stopBattleFx() {
   if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
-  fxParticles = []; fxSlashes = []; fxDust = []; fxAction.timer = 0;
+  fxParticles = []; fxSlashes = []; fxRings = []; fxDust = []; fxAction.timer = 0;
 }

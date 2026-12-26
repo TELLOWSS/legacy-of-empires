@@ -5,7 +5,7 @@ import { HEROINES } from '../data/heroines.js';
 import { esc, getAttackableTargets, getOwnedCities } from '../engine/state.js';
 import { canStartBattle } from '../engine/combat.js';
 import { getExpectedRecruit } from '../engine/economy.js';
-import { getActivePromiseSummary } from '../engine/promises.js';
+import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
 import { t, nationLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
 
@@ -25,6 +25,8 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const expRec = getExpectedRecruit(s);
   const promSum = getActivePromiseSummary(s);
   const activeYeonProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'));
+  const cityHProm = !activeYeonProm ? getPendingHeroinePromise(s, sel.origin) : null;
+  const cityHPromSpec = cityHProm ? HEROINE_PROMISE_SPECS[sel.origin] : null;
 
   // 매끈한 앤틱 골드 교역로(점선 완전 폐기!) + 인접 출정 대상은 곡선 리본 화살표로 시각화!
   const roadSvg = ROADS.map(([a, b, kind]) => {
@@ -159,15 +161,15 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
 
         <div class="mob-ctrl-row">
           <div class="mobile-region-jump glass-3" aria-label="권역 빠른 이동">
-            <button class="mrj-btn" data-act="jump-region" data-region="east">동방</button>
-            <button class="mrj-btn" data-act="jump-region" data-region="silk">비단길</button>
-            <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>서방</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="east">${esc(t('regionBtnEast'))}</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="silk">${esc(t('regionBtnSilk'))}</button>
+            <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>${esc(t('regionBtnWest'))}</button>
           </div>
           <div class="map-zoom-controls-mob glass-3">
-            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="확대">${ico('zoomIn', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 14)}</button>
             <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="축소">${ico('zoomOut', 14)}</button>
-            <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="맞춤">${ico('fit', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 14)}</button>
+            <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 14)}</button>
           </div>
         </div>
 
@@ -192,27 +194,39 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
               <button class="mini-pill" data-act="raid-def" data-mode="intel">첩보(금280)</button>
             </div>
           </div>
-        ` : (promSum ? `<div class="promise-top-pill glass-3">${esc(promSum)}</div>` : '')}
+        ` : (promSum ? `<div class="promise-top-pill glass-3">${esc(promSum)}</div>` : (() => {
+          const nextNight = s.heroines.find((h) => h.open && !h.estranged && h.desire >= 52 && h.intimacyCount === 0);
+          const nearNight = s.heroines.filter((h) => h.open && !h.estranged && h.desire < 52).sort((a, b) => b.desire - a.desire)[0];
+          const wonderTgt = targets.find((x) => WONDER_BY_CITY[x.city.id]);
+          const goalTxt = wonderTgt
+            ? `다음 목표 · ${wonderTgt.city.name} (${WONDER_BY_CITY[wonderTgt.city.id].name})`
+            : nextNight
+              ? `다음 목표 · 궁정 ${nextNight.name} 침전 19+ 해금!`
+              : (ownedCount < 22
+                ? `다음 목표 · 천하 패권까지 ${22 - ownedCount}거점`
+                : (nearNight ? `다음 목표 · ${nearNight.name} 욕망 +${52 - nearNight.desire} 남음` : ''));
+          return goalTxt ? `<div class="next-goal-chip glass-2">${ico('star', 12)} <span>${esc(goalTxt)}</span></div>` : '';
+        })())}
       </div>
 
       <div class="map-zoom-controls glass-3 desk-only">
-        <button class="icon-btn" data-act="map-zoom" data-dir="in" title="확대">${ico('zoomIn', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="in" title="${esc(t('zoomIn'))}">${ico('zoomIn', 15)}</button>
         <span class="zoom-lbl">${Math.round(vt.zoom * 100)}%</span>
-        <button class="icon-btn" data-act="map-zoom" data-dir="out" title="축소">${ico('zoomOut', 15)}</button>
-        <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="전체 맞춤">${ico('fit', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="out" title="${esc(t('zoomOut'))}">${ico('zoomOut', 15)}</button>
+        <button class="icon-btn" data-act="map-zoom" data-dir="fit" title="${esc(t('zoomFit'))}">${ico('fit', 15)}</button>
       </div>
 
       <div class="map-legend glass-2 desk-only" aria-label="지도 범례">
-        <span><i class="lg-dot"></i> 거점</span>
-        <span><i class="lg-dia"></i> 불가사의</span>
-        <span><i class="lg-arrow"></i> 진군 화살표</span>
+        <span><i class="lg-dot"></i> ${esc(t('legendNode'))}</span>
+        <span><i class="lg-dia"></i> ${esc(t('legendWonder'))}</span>
+        <span><i class="lg-arrow"></i> ${esc(t('legendArrow'))}</span>
       </div>
 
       <aside class="map-inspector glass-3 ${mobileInsOpen ? 'mob-open' : 'mob-compact'}" id="map-inspector">
         <div class="ins-head">
           <div class="ins-title-group">
-            <span class="ins-owner" style="color:${selOwner.color}">${esc(selOwner.name)} ${sel.capital ? '· 수도' : ''} · ${esc(sel.terrain)}</span>
-            <h3>${esc(sel.name)} <small class="mob-only-meta">성벽 ${sel.wall}/${sel.maxWall}</small></h3>
+            <span class="ins-owner" style="color:${selOwner.color}">${esc(nationLabel(selOwner.id, selOwner.name))} ${sel.capital ? '· 수도' : ''} · ${esc(sel.terrain)}</span>
+            <h3>${esc(sel.name)} <small class="mob-only-meta">${esc(t('statWall'))} ${sel.wall}/${sel.maxWall}</small></h3>
           </div>
           <div class="ins-head-right">
             <span class="terrain-pill desk-only">${esc(sel.terrain)}</span>
@@ -223,25 +237,26 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
           ${sel.revolt >= 70 ? `<div class="badge-warn">${ico('skull', 12)} 반란 위험 ${sel.revolt}% · ${sel.revoltDue != null ? Math.max(0, sel.revoltDue - s.t) : 2}계절 내 위무·저세율 필요!</div>` : ''}
           ${sel.taxHalted ? `<div class="badge-warn">세수 정지 중 (반격 무대응 패널티)</div>` : ''}
           ${activeYeonProm && sel.id === 10 ? `<div class="promise-inline"><strong>${esc(activeYeonProm.title)}</strong><div class="pi-btns"><button class="mini-pill" data-act="prom-act" data-path="return_pows">포로 송환(낮1)</button><button class="mini-pill" data-act="prom-act" data-path="give_to_seoyeon">서연 전달(낮1)</button><button class="mini-pill" data-act="prom-act" data-path="march_zhongdu">중도 강행</button></div></div>` : ''}
+          ${cityHProm && cityHPromSpec ? `<div class="promise-inline"><strong>${esc(t('promiseTitle'))}: ${esc(cityHPromSpec.title)}</strong><div class="pi-btns">${cityHPromSpec.paths.map((opt) => `<button class="mini-pill" data-act="prom-h-act" data-hid="${sel.origin}" data-path="${opt.key}" ${opt.ap && s.dayAP < opt.ap ? 'disabled' : ''} title="${esc(opt.desc)}">${esc(opt.label)}</button>`).join('')}</div></div>` : ''}
           ${WONDER_BY_CITY[sel.id] ? `<div class="wonder-pill">${ico('trophy', 12)} <strong>${esc(WONDER_BY_CITY[sel.id].name)}</strong> · ${esc(WONDER_BY_CITY[sel.id].desc)}</div>` : ''}
           <p class="muted sm">${esc((TERRAIN_MOD[sel.terrain] || {}).desc || '')}</p>
           <div class="ins-stats">
-            <div><span>성벽</span><strong>${sel.wall} / ${sel.maxWall}</strong></div>
-            <div><span>경제</span><strong>${sel.econ}</strong></div>
-            <div><span>농업</span><strong>${sel.farm}</strong></div>
-            <div><span>충성</span><strong>${sel.loyal}%</strong></div>
+            <div><span>${esc(t('statWall'))}</span><strong>${sel.wall} / ${sel.maxWall}</strong></div>
+            <div><span>${esc(t('statEcon'))}</span><strong>${sel.econ}</strong></div>
+            <div><span>${esc(t('statFarm'))}</span><strong>${sel.farm}</strong></div>
+            <div><span>${esc(t('statLoyal'))}</span><strong>${sel.loyal}%</strong></div>
           </div>
           <div class="ins-stats two">
-            <div><span>주둔 병력</span><strong>${selOwnerState.troops.toLocaleString()}</strong></div>
-            <div><span>외교 관계</span><strong>${isMine ? '아군' : `${selOwnerState.relation}${selOwnerState.ally ? ' (동맹)' : ''}`}</strong></div>
+            <div><span>${esc(t('statTroops'))}</span><strong>${selOwnerState.troops.toLocaleString()}</strong></div>
+            <div><span>${esc(t('statRelation'))}</span><strong>${isMine ? esc(t('allyLabel')) : `${selOwnerState.relation}${selOwnerState.ally ? ' (동맹)' : ''}`}</strong></div>
           </div>
         </div>
 
         <div class="ins-actions">
           ${isMine ? `
-            <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('shield', 14)} 성곽 보수 (350)</button>
+            <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>${ico('shield', 14)} ${esc(t('fortifyCost'))}</button>
             ${sel.capital && (s.wonderLevels?.[sel.id] || 1) < 3 ? `<button class="btn ghost sm" data-act="upgrade-wonder" data-id="${sel.id}" ${s.dayAP <= 0 || s.gold < 2400 * ((s.wonderLevels?.[sel.id] || 1) + 1) ? 'disabled' : ''}>${ico('trophy', 13)} 불가사의 Lv.${(s.wonderLevels?.[sel.id] || 1) + 1} (${(2400 * ((s.wonderLevels?.[sel.id] || 1) + 1)).toLocaleString()})</button>` : ''}
-            <button class="btn ghost sm" data-act="hire-merc" ${s.dayAP <= 0 || s.gold < 2200 || s.food < 600 ? 'disabled' : ''}>${ico('troops', 13)} 외인 용병 +1,900 (2,200)</button>
+            <button class="btn ghost sm" data-act="hire-merc" ${s.dayAP <= 0 || s.gold < 2200 || s.food < 600 ? 'disabled' : ''}>${ico('troops', 13)} ${esc(t('mercBtn'))}</button>
             ${sel.occupied ? `
               <div class="btn-row">
                 <button class="btn ghost sm" data-act="pacify" data-id="${sel.id}" data-mode="1">수탈 (+520금)</button>
@@ -250,15 +265,15 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
             ` : ''}
           ` : `
             ${canAtk ? `
-              <button class="btn crimson" data-act="start-battle" data-id="${sel.id}" ${atkChk.ok ? '' : 'disabled'}>${ico('battle', 15)} 출정 — ${esc(sel.name)} 공략</button>
+              <button class="btn crimson" data-act="start-battle" data-id="${sel.id}" ${atkChk.ok ? '' : 'disabled'}>${ico('battle', 15)} ${esc(t('attackBtn'))} — ${esc(sel.name)}</button>
               ${!atkChk.ok ? `<span class="warn-xs">${esc(atkChk.msg)}</span>` : `<span class="muted xs">군량 850 · 낮 행동력 1 소모</span>`}
             ` : `<span class="muted xs">인접 거점을 확보하면 출정할 수 있습니다.</span>`}
             ${selOwnerState.alive ? `
               <div class="btn-row">
-                <button class="btn ghost sm" data-act="envoy" data-id="${sel.owner}" ${s.dayAP <= 0 ? 'disabled' : ''}>사절 파견 (380)</button>
+                <button class="btn ghost sm" data-act="envoy" data-id="${sel.owner}" ${s.dayAP <= 0 ? 'disabled' : ''}>${esc(t('envoyBtn'))}</button>
                 ${selOwnerState.ally
-                  ? `<button class="btn danger sm" data-act="break-ally" data-id="${sel.owner}">동맹 파기</button>`
-                  : `<button class="btn ghost sm" data-act="ally" data-id="${sel.owner}" ${selOwnerState.relation < 78 || s.dayAP <= 0 ? 'disabled' : ''}>동맹 (78+)</button>`}
+                  ? `<button class="btn danger sm" data-act="break-ally" data-id="${sel.owner}">${esc(t('breakAllyBtn'))}</button>`
+                  : `<button class="btn ghost sm" data-act="ally" data-id="${sel.owner}" ${selOwnerState.relation < 78 || s.dayAP <= 0 ? 'disabled' : ''}>${esc(t('allyBtn'))}</button>`}
               </div>
             ` : ''}
           `}

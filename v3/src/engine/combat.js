@@ -176,6 +176,7 @@ export function executeTactic(s, cmd) {
     b.nextIntent = predictIntent(b); b.feed.unshift(`[${b.round}턴] ★ 필살기 「${ult.name}」 적 −${d}`);
     sound.sfx(isGreen ? 'greekfire' : 'ult');
     if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
+    autoSave(s);
     return { ok: true };
   }
 
@@ -186,7 +187,7 @@ export function executeTactic(s, cmd) {
     b.last = { cmd, d: 0, l: 0, wallDmg: 0, note: '군량 보급 · 사기 +10', countered: false };
     b.nextIntent = predictIntent(b);
     b.feed.unshift(`[${b.round}턴] 보급 정비 · 사기 +10`);
-    sound.sfx('click'); return { ok: true };
+    sound.sfx('click'); autoSave(s); return { ok: true };
   }
 
   if (cmd === '일기토') {
@@ -209,6 +210,7 @@ export function executeTactic(s, cmd) {
     b.nextIntent = predictIntent(b); b.feed.unshift(`[${b.round}턴] ${note}`);
     if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
     if (b.a < 300 || b.m <= 0) return finishBattle(s, false);
+    autoSave(s);
     return { ok: true };
   }
 
@@ -237,7 +239,15 @@ export function executeTactic(s, cmd) {
     if (s.coachStep === 1 && b.wall <= 45) s.coachStep = 2;
   } else if (cmd === '방어') { atkMult *= 0.55; defMult *= 0.45; }
 
-  b.spirit = Math.min(100, (b.spirit || 0) + (ai.countered ? 18 : 28));
+  const isCounterWin = !ai.countered && (
+    (cmd === '돌격' && ai.cmd === '공성') ||
+    (cmd === '우회' && ai.cmd === '화살') ||
+    (cmd === '화살' && ai.cmd === '돌격')
+  );
+  if (isCounterWin) b.combo = Math.min(3, (b.combo || 0) + 1);
+  else if (ai.countered) b.combo = 0;
+  const comboSpirit = isCounterWin ? b.combo * 8 : 0;
+  b.spirit = Math.min(100, (b.spirit || 0) + (ai.countered ? 18 : 28) + comboSpirit);
 
   if (ai.countered) { atkMult *= 0.68; defMult *= 1.42; }
   const supplyFactor = b.supply < 25 ? 0.65 : 0.8 + b.supply * 0.0025;
@@ -248,15 +258,17 @@ export function executeTactic(s, cmd) {
   b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
   b.supply = Math.max(0, b.supply - Math.round(9 * b.weather.supplyCost));
   b.em = clamp(b.em - Math.round(d / Math.max(400, b.startB) * 62) - (wallDmg >= 25 ? 9 : 0));
-  b.m = clamp(b.m - Math.round(l / Math.max(400, b.startA) * 56) + (d > l * 1.4 ? 4 : 0));
+  b.m = clamp(b.m - Math.round(l / Math.max(400, b.startA) * 56) + (d > l * 1.4 ? 4 : 0) + (isCounterWin ? 3 : 0));
   b.round++;
 
-  b.last = { cmd, d, l, wallDmg, note: ai.countered ? `적장이 반복 전술을 간파해 [${ai.cmd}] 역습!` : isGreekFire ? `초록빛 그리스의 불 작렬! 성벽 −${wallDmg}` : (wallDmg > 0 ? `성벽 −${wallDmg} 파괴` : `적 응수: [${ai.cmd}]`), countered: ai.countered, greekFire: isGreekFire };
+  const comboTxt = isCounterWin ? ` · ${b.combo}연격!(투지+${comboSpirit})` : '';
+  b.last = { cmd, d, l, wallDmg, note: ai.countered ? `적장이 반복 전술을 간파해 [${ai.cmd}] 역습!` : isGreekFire ? `초록빛 그리스의 불 작렬! 성벽 −${wallDmg}` : (wallDmg > 0 ? `성벽 −${wallDmg} 파괴` : `적 응수: [${ai.cmd}]${comboTxt}`), countered: ai.countered, greekFire: isGreekFire, combo: b.combo || 0, counterWin: isCounterWin };
   b.nextIntent = predictIntent(b);
-  b.feed.unshift(`[${b.round}턴] ${cmd} · 적 −${d} / 아군 −${l}${wallDmg ? ` · 성벽 −${wallDmg}` : ''}`);
+  b.feed.unshift(`[${b.round}턴] ${cmd} · 적 −${d} / 아군 −${l}${wallDmg ? ` · 성벽 −${wallDmg}` : ''}${comboTxt}`);
 
   if (ai.countered) sound.sfx('counter');
   else if (isGreekFire) sound.sfx('greekfire');
+  else if (isCounterWin) sound.sfx('combo');
   else if (cmd === '화살') sound.sfx('volley');
   else if (cmd === '공성') sound.sfx('siege');
   else sound.sfx('charge');
@@ -264,6 +276,7 @@ export function executeTactic(s, cmd) {
   if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
   if (b.a < 300 || b.m <= 0) return finishBattle(s, false);
   if (b.round >= 25) return finishBattle(s, b.b < b.a * 0.7);
+  autoSave(s);
   return { ok: true };
 }
 

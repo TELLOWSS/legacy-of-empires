@@ -14,10 +14,15 @@ const OUT_DIR = path.join(ROOT, 'qa_shots');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const CHROME_CANDIDATES = [
+  process.env.CHROME_BIN,
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Users\\user\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe',
   'C:\\Users\\user\\AppData\\Local\\ms-playwright\\chromium-1223\\chrome-win64\\chrome.exe',
-];
+].filter(Boolean);
 const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 if (!chromeBin) throw new Error('Chrome binary not found');
 
@@ -27,6 +32,7 @@ const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "bloodline_v3_qa_"));
 
 const proc = spawn(chromeBin, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`, '--window-size=1366,768', 'about:blank',
 ], { stdio: 'ignore', windowsHide: true });
 

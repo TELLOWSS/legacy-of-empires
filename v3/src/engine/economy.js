@@ -117,19 +117,19 @@ export function doEnvoy(s, targetId) {
     unlockGallery(s, 'heroinesMet', h.id);
     pushChronicle(s, 'court', `${NATIONS[targetId].name}의 ${h.name}와 사적 교류 해금!`);
   }
-  pushLog(s, `${NATIONS[targetId].name} 사절 파견 · 관계 +${delta} (${tn.relation})`); sound.sfx('coin'); return { ok: true };
+  pushLog(s, `${NATIONS[targetId].name} 사절 파견 · 관계 +${delta} (${tn.relation})`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
 export function doAlliance(s, targetId) {
   const tn = s.nations[targetId];
   if (!tn || !tn.alive || tn.ally || tn.relation < 78) return { ok: false, msg: '외교 관계 78+ 필요' };
   const res = spendDayAP(s, 450, 0); if (!res.ok) return res;
   tn.ally = true; s.prestige = clamp(s.prestige + 6);
-  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name}와 동맹 체결.`); sound.sfx('bell'); return { ok: true };
+  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name}와 동맹 체결.`); sound.sfx('bell'); autoSave(s); return { ok: true };
 }
 export function doBreakAlliance(s, targetId) {
   const tn = s.nations[targetId]; if (!tn?.ally) return { ok: false };
   tn.ally = false; tn.relation = clamp(tn.relation - 35); s.prestige = clamp(s.prestige - 8);
-  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name} 동맹 파기.`); sound.sfx('scandal'); return { ok: true };
+  pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name} 동맹 파기.`); sound.sfx('scandal'); autoSave(s); return { ok: true };
 }
 export function doSowDiscord(s, targetId) {
   const tn = s.nations[targetId]; if (!tn || !tn.alive || targetId === s.playerNation) return { ok: false, msg: '첩보 불가' };

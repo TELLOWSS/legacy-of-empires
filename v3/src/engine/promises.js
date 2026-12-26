@@ -339,5 +339,7 @@ export function getActivePromiseSummary(s) {
   if (!p) return '';
   if (p.status === 'offered' || p.status === 'refused') return `약속 대기: ${p.title} — 궁정·지도에서 선택`;
   const left = Math.max(0, p.dueAt - s.t);
-  return `약속 진행: 상경 확보까지 ${left}계절 (달성 시 중도 성벽 −25)`;
+  return p.kind === 'yeona_pow'
+    ? `약속 진행: 상경 확보까지 ${left}계절 (달성 시 중도 성벽 −25)`
+    : `약속 진행: ${p.title} (${left}계절 남음)`;
 }

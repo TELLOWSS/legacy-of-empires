@@ -19,9 +19,9 @@ export function renderArchiveView(s) {
   return `
   <section class="archive-view">
     <div class="subtab-bar glass-2">
-      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} 영구 인물·침전 갤러리 (${cgSet.size}/10)</button>
-      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} 영구 유물 도감 (${relicSet.size}/${RELICS.length})</button>
-      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} 사운드 · 저장 · 되감기</button>
+      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} ${esc(t('tabGallery'))} (${cgSet.size}/10)</button>
+      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} ${esc(t('tabMuseum'))} (${relicSet.size}/${RELICS.length})</button>
+      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} ${esc(t('tabSystem'))}</button>
     </div>
 
     ${sub === 'gallery' ? `
@@ -44,7 +44,10 @@ export function renderArchiveView(s) {
           </div>
         </div>
         <div class="panel-card glass-2">
-          <h3>${ico('night', 16)} 비밀 침전 19+ 회상 CG (다시 보기 지원!)</h3>
+          <div class="panel-head-row">
+            <h3>${ico('night', 16)} 비밀 침전 19+ 회상 CG (다시 보기 지원!)</h3>
+            ${meta.favoriteTitleCg != null ? `<button class="btn ghost sm" data-act="reset-title-cg">${esc(t('resetTitleCg'))}</button>` : ''}
+          </div>
           <div class="gallery-cgs">
             ${HEROINES.map((h) => {
               const open = cgSet.has(h.id);
@@ -58,7 +61,7 @@ export function renderArchiveView(s) {
                   </div>
                   ${open ? `<div class="gcg-actions">
                     <button class="btn gold sm" data-act="replay-cg" data-id="${h.id}">다시 보기</button>
-                    <button class="btn ghost sm" data-act="set-title-cg" data-id="${h.id}">타이틀 배경</button>
+                    <button class="btn ghost sm" data-act="set-title-cg" data-id="${h.id}">${meta.favoriteTitleCg === h.id ? '적용 중' : '타이틀 배경'}</button>
                   </div>` : `<div class="lock-veil">${ico('lock', 20)}</div>`}
                 </div>`;
             }).join('')}
@@ -74,10 +77,11 @@ export function renderArchiveView(s) {
           ${RELICS.map((r) => {
             const got = relicSet.has(r.id);
             const meta = RARITY_META[r.rarity];
+            const icoUrl = got && window.ASSETS?.relics?.[r.id];
             return `
               <div class="museum-card ${got ? '' : 'locked'}" style="--rc:${meta.color}">
                 <div class="mc-head">
-                  <span class="rarity-dot" style="background:${meta.color}"></span>
+                  ${icoUrl ? `<img class="relic-thumb sm" src="${icoUrl}" alt="${esc(r.name)}" />` : `<span class="rarity-dot" style="background:${meta.color}"></span>`}
                   <strong>${got ? esc(r.name) : '미발견 유물'}</strong>
                   <span class="rarity-tag">${meta.label}</span>
                 </div>
@@ -98,7 +102,7 @@ export function renderArchiveView(s) {
           </div>
           <div class="mixer-row">
             <label>음소거 상태</label>
-            <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' 소리 켜짐' : ico('mute', 14) + ' 음소거'}</button>
+            <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' ' + esc(t('muteOn')) : ico('mute', 14) + ' ' + esc(t('muteOff'))}</button>
           </div>
           <div class="mixer-row">
             <label>배경음악 (BGM) <span>${Math.round(sound.bgmVol * 100)}%</span></label>
@@ -113,13 +117,21 @@ export function renderArchiveView(s) {
             <input type="range" min="0" max="100" value="${Math.round(sound.voiceVol * 100)}" data-vol="voice" />
           </div>
           <hr class="hairline" />
-          <h3>${ico('court', 16)} 한국어 음성 미리듣기</h3>
-          <div class="subtab-bar">
-            ${['h0_talk_a','h1_talk','h2_talk'].map((key, id) =>
-              `<button class="btn ghost sm" data-act="preview-voice" data-clip="${key}">${ico('volume', 14)} ${esc(HEROINES[id].name)}</button>`
-            ).join('')}
-          </div>
-          <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 11개가 수록되어 있습니다. 대사 중에는 음악이 작아집니다.</p>
+          <h3>${ico('court', 16)} ${esc(t('voicePreviewHead'))}</h3>
+          ${(() => {
+            const cueLbl = { home: '첫인사', captured: '포로 대면', talk: '접견', talk_a: '응답 A', talk_b: '응답 B' };
+            const clips = Object.keys(window.BLOODLINE_AUDIO || {}).filter((k) => /^h\d+_/.test(k)).sort();
+            const count = clips.length;
+            return `
+              <div class="voice-preview-grid">
+                ${clips.map((key) => {
+                  const m = /^h(\d+)_(.+)$/.exec(key);
+                  const hName = HEROINES[Number(m[1])]?.name || '';
+                  return `<button class="btn ghost sm" data-act="preview-voice" data-clip="${esc(key)}">${ico('volume', 13)} ${esc(hName)} · ${esc(cueLbl[m[2]] || m[2])}</button>`;
+                }).join('')}
+              </div>
+              <p class="muted sm">AI로 제작한 음악 4곡과 인물 음성 ${count}개가 수록되어 있습니다. 대사 중에는 음악이 자동으로 작아집니다.</p>`;
+          })()}
           <button class="btn gold sm" data-act="preview-conquest">요양 함락 · 연화와의 첫 대면 보기</button>
         </div>
 

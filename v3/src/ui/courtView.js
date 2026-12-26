@@ -30,10 +30,10 @@ function renderTensionDiamond(h, accent) {
       <line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="rgba(255,255,255,0.1)"/>
       <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="rgba(255,255,255,0.1)"/>
       <polygon points="${poly}" fill="${accent}" fill-opacity="0.34" stroke="${accent}" stroke-width="2"/>
-      <text x="${cx}" y="${cy - R - 8}" text-anchor="middle" class="td-lbl">욕망 ${h.desire}</text>
-      <text x="${cx + R + 8}" y="${cy + 4}" text-anchor="start" class="td-lbl">신뢰 ${h.trust}</text>
-      <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" class="td-lbl">경계 ${h.guard}</text>
-      <text x="${cx - R - 8}" y="${cy + 4}" text-anchor="end" class="td-lbl">질투 ${h.jealousy}</text>
+      <text x="${cx}" y="${cy - R - 8}" text-anchor="middle" class="td-lbl">${esc(t('axisDesire'))} ${h.desire}</text>
+      <text x="${cx + R + 8}" y="${cy + 4}" text-anchor="start" class="td-lbl">${esc(t('axisTrust'))} ${h.trust}</text>
+      <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" class="td-lbl">${esc(t('axisGuard'))} ${h.guard}</text>
+      <text x="${cx - R - 8}" y="${cy + 4}" text-anchor="end" class="td-lbl">${esc(t('axisJealousy'))} ${h.jealousy}</text>
     </svg>`;
 }
 
@@ -73,7 +73,7 @@ export function renderCourtView(s) {
 
     <aside class="court-roster glass-3">
       <div class="roster-head">
-        <span>10인의 여인</span>
+        <span>${esc(t('rosterHead'))}</span>
         <span class="muted xs">밤 AP ${s.nightAP}</span>
       </div>
       <div class="roster-strip">

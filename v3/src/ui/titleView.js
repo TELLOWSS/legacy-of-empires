@@ -26,7 +26,7 @@ export function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.7 (19+ ADULT)</span>
+        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
         <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>

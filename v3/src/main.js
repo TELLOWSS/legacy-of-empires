@@ -3,8 +3,8 @@ import { NATIONS } from './data/world.js';
 import { getBanterScene } from './data/heroines.js';
 import {
   createInitialState, yearSeason, pushLog, loadFromKey, saveToSlot, deleteSlotKey,
-  autoSave, backupAutoSave, validateState, serializeState, rollbackTurn, getOwnedCities,
-  loadMeta, syncMetaFromState, restoreCloudSaves,
+  autoSave, backupAutoSave, validateState, migrateState, serializeState, rollbackTurn, getOwnedCities,
+  loadMeta, syncMetaFromState, setFavoriteTitleCg, restoreCloudSaves,
 } from './engine/state.js';
 import { sound } from './engine/audio.js';
 import { doRecruit, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
@@ -36,7 +36,7 @@ const UI = {
   rulerInput: '',
   titleRegion: 'east',
   showTitleOpts: false,
-  favoriteTitleCg: null,
+  favoriteTitleCg: loadMeta().favoriteTitleCg ?? null,
   showMetaGallery: false,
   metaReplay: null, // { heroineId, step, style }
   helpReturnModal: null, // P0-2 모달 보호 스택
@@ -190,6 +190,7 @@ function exitPreview() {
 }
 
 function renderApp() {
+  document.documentElement.lang = getLang();
   const root = document.getElementById('app');
   if (!root) return;
   if (conquest && conquest.modal === S?.modal) return;
@@ -261,16 +262,16 @@ function renderApp() {
       </div>
     </header>
 
-    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">닫기</button></div>` : ''}
+    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
 
     <main class="workspace">${body}</main>
 
     <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
-      <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>지도</span></button>
-      <button class="mnav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 18)}<span>전투</span></button>
-      <button class="mnav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 18)}<span>궁정</span></button>
-      <button class="mnav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 18)}<span>혈통</span></button>
-      <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>서고</span></button>
+      <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>${esc(t('navMap'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 18)}<span>${esc(t('navBattle'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 18)}<span>${esc(t('navCourt'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 18)}<span>${esc(t('navDynastyShort'))}</span></button>
+      <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>${esc(t('navArchive'))}</span></button>
     </nav>
 
     ${renderModalOverlay(S)}
@@ -281,11 +282,19 @@ function renderApp() {
     const b = S.battle;
     sound.setBattleIntensity(b.wall <= 35 || (b.spirit || 0) >= 100);
     syncBattlefieldState({
+      battleKey: `${S.t}_${b.cityId}_${b.isDefense ? 'd' : 'a'}`,
+      allyNationId: S.playerNation,
+      foeNationId: b.enemyNationId,
       allyColor: NATIONS[S.playerNation].color,
       foeColor: NATIONS[b.enemyNationId].color,
       allyRatio: b.a / Math.max(1, b.startA),
       foeRatio: b.b / Math.max(1, b.startB),
+      allyMorale: b.m,
+      foeMorale: b.em,
       wallRatio: b.wall / Math.max(1, b.maxWall),
+      equippedWeapon: S.equippedWeapon || null,
+      terrain: b.terrain,
+      combo: b.combo || 0,
     });
   }
   const cineHost = document.querySelector('[data-cine-fx]');
@@ -475,7 +484,11 @@ function handleAction(el) {
     const cmd = el.dataset.cmd;
     const r = executeTactic(S, cmd);
     if (!r.ok && r.msg) toast(r.msg);
-    const fxInfo = S.battle?.last ? { greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed } : {};
+    const fxInfo = S.battle?.last ? {
+      greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed,
+      equippedWeapon: S.equippedWeapon || null, terrain: S.battle.terrain, combo: S.battle.combo || 0,
+      allyNationId: S.playerNation, foeNationId: S.battle.enemyNationId,
+    } : {};
     renderApp();
     if (S.battle && S.activeTab === 'battle') triggerBattleFx(cmd, fxInfo);
     return;
@@ -559,7 +572,8 @@ function handleAction(el) {
 
   // 갤러리 & 시스템
   if (act === 'replay-cg') { S.modal = { type: 'night', heroineId: Number(el.dataset.id), step: 0, replay: true }; sound.sfx('night'); renderApp(); return; }
-  if (act === 'set-title-cg') { UI.favoriteTitleCg = Number(el.dataset.id); toast('타이틀 배경으로 지정했습니다!'); return; }
+  if (act === 'set-title-cg') { UI.favoriteTitleCg = Number(el.dataset.id); setFavoriteTitleCg(UI.favoriteTitleCg); toast('타이틀 배경으로 지정했습니다!'); renderApp(); return; }
+  if (act === 'reset-title-cg') { UI.favoriteTitleCg = null; setFavoriteTitleCg(null); toast('기본 타이틀 배경으로 복원했습니다.'); renderApp(); return; }
   if (act === 'rollback-turn') {
     const prev = rollbackTurn(S);
     if (prev) { S = prev; autoSave(S); renderApp(); toast('직전 계절로 되감았습니다!'); }
@@ -569,7 +583,9 @@ function handleAction(el) {
   if (act === 'save-slot') { saveWarn(saveToSlot(S, Number(el.dataset.slot))); toast(`슬롯 ${Number(el.dataset.slot) + 1} 저장 완료`); renderApp(); return; }
   if (act === 'export-json') {
     const blob = new Blob([serializeState(S)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bloodline_v3_${S.era}_${S.t}.json`; a.click();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `bloodline_v3_${S.era}_${S.t}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('JSON 백업 파일을 내보냈습니다.'); return;
   }
 }
@@ -601,7 +617,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'inp-import-json' && e.target.files?.[0]) {
     const reader = new FileReader();
     reader.onload = () => {
-      try { const v = JSON.parse(reader.result); validateState(v); S = v; syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
+      try { const v = JSON.parse(reader.result); validateState(v); S = migrateState(v); syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
       catch (err) { toast('불러오기 오류: ' + err.message); }
     };
     reader.readAsText(e.target.files[0]);
@@ -664,7 +680,11 @@ document.addEventListener('keydown', (e) => {
         const cmd = map[k];
         const r = executeTactic(S, cmd);
         if (!r.ok && r.msg) toast(r.msg);
-        const fxInfo = S.battle?.last ? { greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed } : {};
+        const fxInfo = S.battle?.last ? {
+          greekFire: !!S.battle.last.greekFire, duelWon: !!S.battle.last.duelWon, speed: S.battleSpeed,
+          equippedWeapon: S.equippedWeapon || null, terrain: S.battle.terrain, combo: S.battle.combo || 0,
+          allyNationId: S.playerNation, foeNationId: S.battle.enemyNationId,
+        } : {};
         renderApp();
         if (S.battle && S.activeTab === 'battle') triggerBattleFx(cmd, fxInfo);
       }
