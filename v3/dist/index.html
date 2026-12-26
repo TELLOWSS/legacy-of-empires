@@ -301,15 +301,16 @@ kbd {
   box-shadow: 0 22px 68px rgba(0,0,0,0.72), inset 0 0 0 1px rgba(246,226,174,0.12);
 }
 .map-canvas-box::after {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 32%; width: 36%; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(226,189,109,0.28) 0%, rgba(28,26,30,0.24) 44%, transparent 76%);
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 55px rgba(8,10,16,0.52);
 }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
 @media (min-width: 821px) {
   .map-canvas-box { width: calc(100% - 270px); margin-right: 266px; }
 }
 
-.reg-label { font-family: var(--font-serif); font-size: 13px; fill: rgba(240,215,154,0.82); letter-spacing: 0.14em; font-weight: 700; }
+.reg-label { font-family: var(--font-serif); font-size: 13px; fill: rgba(248,229,178,0.95); letter-spacing: 0.14em; font-weight: 700; paint-order: stroke; stroke: rgba(10,12,18,0.82); stroke-width: 3.5px; stroke-linejoin: round; }
+.sea-label { font-family: var(--font-serif); font-size: 11px; fill: rgba(196,226,244,0.86); letter-spacing: 0.12em; paint-order: stroke; stroke: rgba(8,14,22,0.78); stroke-width: 3px; stroke-linejoin: round; }
 .map-road-shadow { stroke: rgba(0,0,0,0.55); stroke-width: 3.6; fill: none; stroke-linecap: round; }
 .map-road.land-route { stroke: rgba(235,198,120,0.52); stroke-width: 1.6; fill: none; stroke-linecap: round; }
 .map-road.sea-route { stroke: rgba(135,208,248,0.48); stroke-width: 1.5; fill: none; stroke-linecap: round; }
@@ -1024,9 +1025,25 @@ kbd {
 .fortress-svg { width: min(230px, 92%); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.72)); }
 .fortress-svg.damaged { filter: drop-shadow(0 8px 20px rgba(242,140,60,0.45)); }
 .fortress-svg.breached { filter: drop-shadow(0 8px 26px rgba(255,80,60,0.68)); animation: wallShake 0.45s ease-in-out; }
+.fortress-art-wrap { position: relative; width: min(260px, 96%); display: flex; flex-direction: column; align-items: center; }
+.fortress-art-img {
+  width: 100%; height: auto; display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,0.78)) brightness(0.96) contrast(1.05);
+}
+.fortress-art-wrap.damaged .fortress-art-img { filter: drop-shadow(0 12px 26px rgba(242,140,60,0.48)) brightness(0.88) sepia(0.14); }
+.fortress-art-wrap.breached { animation: wallShake 0.45s ease-in-out; }
+.fortress-art-wrap.breached .fortress-art-img { filter: drop-shadow(0 10px 30px rgba(255,80,50,0.72)) brightness(0.76) contrast(1.12); }
+.fortress-fx-overlay { position: absolute; inset: 0; width: 100%; height: calc(100% - 10px); pointer-events: none; }
+.fortress-hp-bar { width: 82%; height: 5px; margin-top: 4px; border-radius: 999px; background: rgba(0,0,0,0.72); border: 1px solid rgba(226,189,109,0.28); overflow: hidden; }
+.fortress-hp-bar > div { height: 100%; transition: width 0.35s ease; }
 @keyframes wallShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .lg-arrow { display: inline-block; width: 16px; height: 3px; background: linear-gradient(90deg, #ff6e6e, #f7dd97); border-radius: 2px; position: relative; }
 .royal-chest-svg { filter: drop-shadow(0 10px 26px rgba(226,189,109,0.55)); animation: chestFloat 2.6s ease-in-out infinite; }
+.royal-chest-art { position: relative; display: flex; justify-content: center; align-items: center; }
+.royal-chest-art::before { content: ''; position: absolute; width: 185px; height: 130px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rc-glow) 60%, #ffe699), transparent 72%); opacity: 0.55; filter: blur(14px); pointer-events: none; }
+.royal-chest-art img { position: relative; width: 168px; height: auto; display: block; filter: drop-shadow(0 14px 28px rgba(0,0,0,0.76)) drop-shadow(0 0 18px rgba(242,199,108,0.45)); animation: chestFloat 2.8s ease-in-out infinite; }
 @keyframes chestFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
 .cine-stage-backdrop { overflow: hidden; }
@@ -1057,6 +1074,8 @@ kbd {
 .court-bg.ken-burns-slow { animation: kenBurns 28s ease-in-out infinite alternate; opacity: 0.42; filter: blur(2px) brightness(0.76); }
 
 @media (max-width: 820px) {
+  .fortress-art-wrap { width: min(158px, 60%); }
+  .wall-center { min-height: 0; gap: 4px; }
   .cine-letterbox { height: 10px; }
   .fullbleed-cine .cm-body { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
   .cm-vignette { background: linear-gradient(180deg, rgba(6,7,11,0.28) 0%, rgba(6,7,11,0.92) 48%); }
@@ -1124,7 +1143,7 @@ kbd {
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.webp","war":"assets/bg/war.webp","night":"assets/bg/night.webp"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"}};
+window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"}};
 window.__BLOODLINE_VOICE_ENABLED__ = false;
 </script>
 <script>
@@ -1263,67 +1282,67 @@ const NATIONS = [
   },
 ];
 
-// 40개 핵심 전략 거점 (10세력 × 4거점) — 1400×580 eurasia_map.jpg 정밀 매핑
+// 40개 핵심 전략 거점 (10세력 × 4거점) — 1400×580 실측 유라시아 유화 원판 정밀 매핑
 const CITIES = [
-  // 0 고려 (동아시아)
-  { id: 0, name: '개경', origin: 0, region: 'east', x: 1159, y: 271, capital: true, terrain: '산악', baseWall: 85, econ: 110, farm: 95, pop: 185000 },
-  { id: 1, name: '서경', origin: 0, region: 'east', x: 1124, y: 217, capital: false, terrain: '산악', baseWall: 70, econ: 82, farm: 88, pop: 118000 },
-  { id: 2, name: '의주', origin: 0, region: 'east', x: 1122, y: 159, capital: false, terrain: '산악', baseWall: 65, econ: 68, farm: 70, pop: 74000 },
-  { id: 3, name: '남경', origin: 0, region: 'east', x: 1174, y: 331, capital: false, terrain: '평원', baseWall: 55, econ: 94, farm: 105, pop: 102000 },
+  // 0 고려 (동아시아 · 한반도)
+  { id: 0, name: '개경', origin: 0, region: 'east', x: 1192, y: 336, capital: true, terrain: '산악', baseWall: 85, econ: 110, farm: 95, pop: 185000 },
+  { id: 1, name: '서경', origin: 0, region: 'east', x: 1204, y: 292, capital: false, terrain: '산악', baseWall: 70, econ: 82, farm: 88, pop: 118000 },
+  { id: 2, name: '의주', origin: 0, region: 'east', x: 1184, y: 258, capital: false, terrain: '산악', baseWall: 65, econ: 68, farm: 70, pop: 74000 },
+  { id: 3, name: '남경', origin: 0, region: 'east', x: 1228, y: 372, capital: false, terrain: '평원', baseWall: 55, econ: 94, farm: 105, pop: 102000 },
 
-  // 1 몽골
-  { id: 4, name: '카라코룸', origin: 1, region: 'east', x: 892, y: 130, capital: true, terrain: '평원', baseWall: 45, econ: 88, farm: 78, pop: 92000 },
-  { id: 5, name: '오논', origin: 1, region: 'east', x: 983, y: 94, capital: false, terrain: '평원', baseWall: 32, econ: 58, farm: 72, pop: 58000 },
-  { id: 6, name: '케룰렌', origin: 1, region: 'east', x: 1067, y: 80, capital: false, terrain: '평원', baseWall: 35, econ: 62, farm: 65, pop: 61000 },
-  { id: 7, name: '셀렝게', origin: 1, region: 'silk', x: 802, y: 97, capital: false, terrain: '평원', baseWall: 40, econ: 64, farm: 68, pop: 64000 },
+  // 1 몽골 (바이칼 남부 초원)
+  { id: 4, name: '카라코룸', origin: 1, region: 'east', x: 965, y: 224, capital: true, terrain: '평원', baseWall: 45, econ: 88, farm: 78, pop: 92000 },
+  { id: 5, name: '오논', origin: 1, region: 'east', x: 1038, y: 200, capital: false, terrain: '평원', baseWall: 32, econ: 58, farm: 72, pop: 58000 },
+  { id: 6, name: '케룰렌', origin: 1, region: 'east', x: 1092, y: 222, capital: false, terrain: '평원', baseWall: 35, econ: 62, farm: 65, pop: 61000 },
+  { id: 7, name: '셀렝게', origin: 1, region: 'silk', x: 916, y: 198, capital: false, terrain: '평원', baseWall: 40, econ: 64, farm: 68, pop: 64000 },
 
-  // 2 금
-  { id: 8, name: '중도', origin: 2, region: 'east', x: 968, y: 246, capital: true, terrain: '성곽', baseWall: 95, econ: 128, farm: 98, pop: 240000 },
-  { id: 9, name: '상경', origin: 2, region: 'east', x: 1039, y: 159, capital: false, terrain: '평원', baseWall: 60, econ: 76, farm: 80, pop: 95000 },
-  { id: 10, name: '요양', origin: 2, region: 'east', x: 1048, y: 217, capital: false, terrain: '성곽', baseWall: 78, econ: 88, farm: 84, pop: 112000 },
-  { id: 11, name: '개봉', origin: 2, region: 'east', x: 917, y: 307, capital: false, terrain: '성곽', baseWall: 82, econ: 108, farm: 104, pop: 175000 },
+  // 2 금 (만주 · 화북)
+  { id: 8, name: '중도', origin: 2, region: 'east', x: 1084, y: 294, capital: true, terrain: '성곽', baseWall: 95, econ: 128, farm: 98, pop: 240000 },
+  { id: 9, name: '상경', origin: 2, region: 'east', x: 1148, y: 226, capital: false, terrain: '평원', baseWall: 60, econ: 76, farm: 80, pop: 95000 },
+  { id: 10, name: '요양', origin: 2, region: 'east', x: 1142, y: 274, capital: false, terrain: '성곽', baseWall: 78, econ: 88, farm: 84, pop: 112000 },
+  { id: 11, name: '개봉', origin: 2, region: 'east', x: 1072, y: 352, capital: false, terrain: '성곽', baseWall: 82, econ: 108, farm: 104, pop: 175000 },
 
-  // 3 남송
-  { id: 12, name: '임안', origin: 3, region: 'east', x: 1015, y: 403, capital: true, terrain: '성곽', baseWall: 90, econ: 150, farm: 132, pop: 295000 },
-  { id: 13, name: '건강', origin: 3, region: 'east', x: 962, y: 360, capital: false, terrain: '성곽', baseWall: 78, econ: 122, farm: 116, pop: 186000 },
-  { id: 14, name: '성도', origin: 3, region: 'east', x: 828, y: 384, capital: false, terrain: '산악', baseWall: 74, econ: 106, farm: 124, pop: 162000 },
-  { id: 15, name: '복주', origin: 3, region: 'east', x: 1020, y: 481, capital: false, terrain: '성곽', baseWall: 68, econ: 116, farm: 108, pop: 140000 },
+  // 3 남송 (강남 · 사천 · 복건)
+  { id: 12, name: '임안', origin: 3, region: 'east', x: 1148, y: 416, capital: true, terrain: '성곽', baseWall: 90, econ: 150, farm: 132, pop: 295000 },
+  { id: 13, name: '건강', origin: 3, region: 'east', x: 1118, y: 384, capital: false, terrain: '성곽', baseWall: 78, econ: 122, farm: 116, pop: 186000 },
+  { id: 14, name: '성도', origin: 3, region: 'east', x: 985, y: 392, capital: false, terrain: '산악', baseWall: 74, econ: 106, farm: 124, pop: 162000 },
+  { id: 15, name: '복주', origin: 3, region: 'east', x: 1114, y: 468, capital: false, terrain: '성곽', baseWall: 68, econ: 116, farm: 108, pop: 140000 },
 
-  // 4 일본
-  { id: 16, name: '교토', origin: 4, region: 'east', x: 1291, y: 360, capital: true, terrain: '산악', baseWall: 76, econ: 118, farm: 94, pop: 172000 },
-  { id: 17, name: '가마쿠라', origin: 4, region: 'east', x: 1344, y: 282, capital: false, terrain: '산악', baseWall: 68, econ: 92, farm: 82, pop: 115000 },
-  { id: 18, name: '하카타', origin: 4, region: 'east', x: 1229, y: 430, capital: false, terrain: '성곽', baseWall: 64, econ: 108, farm: 86, pop: 104000 },
-  { id: 19, name: '나라', origin: 4, region: 'east', x: 1306, y: 432, capital: false, terrain: '산악', baseWall: 58, econ: 86, farm: 88, pop: 89000 },
+  // 4 일본 (열도 실측)
+  { id: 16, name: '교토', origin: 4, region: 'east', x: 1302, y: 352, capital: true, terrain: '산악', baseWall: 76, econ: 118, farm: 94, pop: 172000 },
+  { id: 17, name: '가마쿠라', origin: 4, region: 'east', x: 1358, y: 322, capital: false, terrain: '산악', baseWall: 68, econ: 92, farm: 82, pop: 115000 },
+  { id: 18, name: '하카타', origin: 4, region: 'east', x: 1268, y: 396, capital: false, terrain: '성곽', baseWall: 64, econ: 108, farm: 86, pop: 104000 },
+  { id: 19, name: '나라', origin: 4, region: 'east', x: 1316, y: 404, capital: false, terrain: '산악', baseWall: 58, econ: 86, farm: 88, pop: 89000 },
 
-  // 5 호라즘 (비단길 관문)
-  { id: 20, name: '우르겐치', origin: 5, region: 'silk', x: 565, y: 227, capital: true, terrain: '사막', baseWall: 82, econ: 138, farm: 76, pop: 210000 },
-  { id: 21, name: '사마르칸트', origin: 5, region: 'silk', x: 652, y: 282, capital: false, terrain: '사막', baseWall: 86, econ: 146, farm: 84, pop: 198000 },
-  { id: 22, name: '부하라', origin: 5, region: 'silk', x: 595, y: 331, capital: false, terrain: '사막', baseWall: 74, econ: 118, farm: 78, pop: 142000 },
-  { id: 23, name: '헤라트', origin: 5, region: 'silk', x: 674, y: 401, capital: false, terrain: '사막', baseWall: 70, econ: 104, farm: 72, pop: 118000 },
+  // 5 호라즘 (중앙아시아 비단길)
+  { id: 20, name: '우르겐치', origin: 5, region: 'silk', x: 614, y: 314, capital: true, terrain: '사막', baseWall: 82, econ: 138, farm: 76, pop: 210000 },
+  { id: 21, name: '사마르칸트', origin: 5, region: 'silk', x: 684, y: 326, capital: false, terrain: '사막', baseWall: 86, econ: 146, farm: 84, pop: 198000 },
+  { id: 22, name: '부하라', origin: 5, region: 'silk', x: 644, y: 354, capital: false, terrain: '사막', baseWall: 74, econ: 118, farm: 78, pop: 142000 },
+  { id: 23, name: '헤라트', origin: 5, region: 'silk', x: 636, y: 394, capital: false, terrain: '사막', baseWall: 70, econ: 104, farm: 72, pop: 118000 },
 
   // 6 러시아(키예프 루스)
-  { id: 24, name: '키예프', origin: 6, region: 'west', x: 355, y: 236, capital: true, terrain: '설원', baseWall: 76, econ: 112, farm: 92, pop: 140000 },
-  { id: 25, name: '노브고로드', origin: 6, region: 'west', x: 342, y: 120, capital: false, terrain: '설원', baseWall: 68, econ: 124, farm: 78, pop: 95000 },
-  { id: 26, name: '모스크바', origin: 6, region: 'west', x: 438, y: 152, capital: false, terrain: '설원', baseWall: 64, econ: 96, farm: 86, pop: 88000 },
-  { id: 27, name: '사라이', origin: 6, region: 'west', x: 468, y: 242, capital: false, terrain: '평원', baseWall: 58, econ: 102, farm: 84, pop: 106000 },
+  { id: 24, name: '키예프', origin: 6, region: 'west', x: 368, y: 244, capital: true, terrain: '설원', baseWall: 76, econ: 112, farm: 92, pop: 140000 },
+  { id: 25, name: '노브고로드', origin: 6, region: 'west', x: 372, y: 134, capital: false, terrain: '설원', baseWall: 68, econ: 124, farm: 78, pop: 95000 },
+  { id: 26, name: '모스크바', origin: 6, region: 'west', x: 436, y: 178, capital: false, terrain: '설원', baseWall: 64, econ: 96, farm: 86, pop: 88000 },
+  { id: 27, name: '사라이', origin: 6, region: 'west', x: 508, y: 250, capital: false, terrain: '평원', baseWall: 58, econ: 102, farm: 84, pop: 106000 },
 
-  // 7 비잔티움
-  { id: 28, name: '콘스탄티노플', origin: 7, region: 'west', x: 368, y: 382, capital: true, terrain: '성곽', baseWall: 100, econ: 175, farm: 104, pop: 360000 },
-  { id: 29, name: '니케아', origin: 7, region: 'west', x: 444, y: 396, capital: false, terrain: '산악', baseWall: 78, econ: 118, farm: 98, pop: 125000 },
-  { id: 30, name: '테살로니카', origin: 7, region: 'west', x: 292, y: 404, capital: false, terrain: '성곽', baseWall: 74, econ: 126, farm: 94, pop: 145000 },
-  { id: 31, name: '트라페준타', origin: 7, region: 'west', x: 452, y: 332, capital: false, terrain: '산악', baseWall: 72, econ: 110, farm: 82, pop: 96000 },
+  // 7 비잔티움 (흑해 · 보스포루스 · 아나톨리아)
+  { id: 28, name: '콘스탄티노플', origin: 7, region: 'west', x: 354, y: 336, capital: true, terrain: '성곽', baseWall: 100, econ: 175, farm: 104, pop: 360000 },
+  { id: 29, name: '니케아', origin: 7, region: 'west', x: 412, y: 376, capital: false, terrain: '산악', baseWall: 78, econ: 118, farm: 98, pop: 125000 },
+  { id: 30, name: '테살로니카', origin: 7, region: 'west', x: 298, y: 368, capital: false, terrain: '성곽', baseWall: 74, econ: 126, farm: 94, pop: 145000 },
+  { id: 31, name: '트라페준타', origin: 7, region: 'west', x: 466, y: 338, capital: false, terrain: '산악', baseWall: 72, econ: 110, farm: 82, pop: 96000 },
 
-  // 8 동유럽 기사국
-  { id: 32, name: '부다', origin: 8, region: 'west', x: 245, y: 286, capital: true, terrain: '성곽', baseWall: 82, econ: 124, farm: 108, pop: 142000 },
-  { id: 33, name: '크라쿠프', origin: 8, region: 'west', x: 256, y: 204, capital: false, terrain: '성곽', baseWall: 74, econ: 116, farm: 102, pop: 118000 },
-  { id: 34, name: '프라하', origin: 8, region: 'west', x: 192, y: 222, capital: false, terrain: '고딕성', baseWall: 78, econ: 132, farm: 100, pop: 135000 },
-  { id: 35, name: '두브로브니크', origin: 8, region: 'west', x: 248, y: 368, capital: false, terrain: '성곽', baseWall: 72, econ: 128, farm: 86, pop: 98000 },
+  // 8 동유럽 기사국 (중부 · 동유럽 · 발칸)
+  { id: 32, name: '부다', origin: 8, region: 'west', x: 270, y: 276, capital: true, terrain: '성곽', baseWall: 82, econ: 124, farm: 108, pop: 142000 },
+  { id: 33, name: '크라쿠프', origin: 8, region: 'west', x: 276, y: 224, capital: false, terrain: '성곽', baseWall: 74, econ: 116, farm: 102, pop: 118000 },
+  { id: 34, name: '프라하', origin: 8, region: 'west', x: 224, y: 228, capital: false, terrain: '고딕성', baseWall: 78, econ: 132, farm: 100, pop: 135000 },
+  { id: 35, name: '두브로브니크', origin: 8, region: 'west', x: 246, y: 336, capital: false, terrain: '성곽', baseWall: 72, econ: 128, farm: 86, pop: 98000 },
 
-  // 9 서유럽 왕실
-  { id: 36, name: '파리', origin: 9, region: 'west', x: 108, y: 242, capital: true, terrain: '고딕성', baseWall: 88, econ: 162, farm: 128, pop: 280000 },
-  { id: 37, name: '아헨', origin: 9, region: 'west', x: 148, y: 178, capital: false, terrain: '고딕성', baseWall: 78, econ: 136, farm: 106, pop: 140000 },
-  { id: 38, name: '밀라노', origin: 9, region: 'west', x: 162, y: 336, capital: false, terrain: '고딕성', baseWall: 82, econ: 148, farm: 112, pop: 176000 },
-  { id: 39, name: '마르세유', origin: 9, region: 'west', x: 102, y: 356, capital: false, terrain: '성곽', baseWall: 70, econ: 138, farm: 98, pop: 124000 },
+  // 9 서유럽 왕실 (프랑스 · 라인란트 · 북이탈리아)
+  { id: 36, name: '파리', origin: 9, region: 'west', x: 128, y: 256, capital: true, terrain: '고딕성', baseWall: 88, econ: 162, farm: 128, pop: 280000 },
+  { id: 37, name: '아헨', origin: 9, region: 'west', x: 166, y: 206, capital: false, terrain: '고딕성', baseWall: 78, econ: 136, farm: 106, pop: 140000 },
+  { id: 38, name: '밀라노', origin: 9, region: 'west', x: 194, y: 294, capital: false, terrain: '고딕성', baseWall: 82, econ: 148, farm: 112, pop: 176000 },
+  { id: 39, name: '마르세유', origin: 9, region: 'west', x: 142, y: 322, capital: false, terrain: '성곽', baseWall: 70, econ: 138, farm: 98, pop: 124000 },
 ];
 const ROADS = [
   // 고려
@@ -5182,11 +5201,11 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
     </g>` : '';
 
   const regionBadges = `
-    <text x="1160" y="38" text-anchor="middle" class="reg-label">EAST ASIA · 동아시아</text>
-    <text x="640" y="38" text-anchor="middle" class="reg-label">SILK ROAD · 비단길</text>
-    ${westOpen ? `<text x="235" y="38" text-anchor="middle" class="reg-label">EUROPE &amp; RUS · 러시아·유럽</text>` : ''}
-    <text x="1220" y="510" text-anchor="middle" class="sea-label">동해 · 남중국해</text>
-    ${westOpen ? `<text x="315" y="455" text-anchor="middle" class="sea-label">지중해 · 흑해</text>` : ''}
+    <text x="1150" y="38" text-anchor="middle" class="reg-label">EAST ASIA · 동아시아</text>
+    <text x="700" y="38" text-anchor="middle" class="reg-label">SILK ROAD · 비단길</text>
+    ${westOpen ? `<text x="260" y="38" text-anchor="middle" class="reg-label">EUROPE &amp; RUS · 러시아·유럽</text>` : ''}
+    <text x="1238" y="486" text-anchor="middle" class="sea-label">동해 · 남중국해</text>
+    ${westOpen ? `<text x="285" y="424" text-anchor="middle" class="sea-label">지중해 · 흑해</text>` : ''}
     <g transform="translate(1332,520)" opacity="0.65" class="compass-rose">
       <circle r="22" fill="rgba(10,12,18,0.6)" stroke="#e2bd6d" stroke-width="1"/>
       <polygon points="0,-17 4,-3 0,0 -4,-3" fill="#e2bd6d"/>
@@ -5839,6 +5858,23 @@ function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
   const ratio = Math.max(0, Math.min(1, wall / Math.max(1, maxWall)));
   const damaged = ratio < 0.72;
   const breached = ratio < 0.38;
+  const imgSrc = window.ASSETS?.bg?.fortressWall;
+  if (imgSrc) {
+    return `
+      <div class="fortress-art-wrap ${breached ? 'breached' : damaged ? 'damaged' : ''}" aria-label="성벽 ${wall}/${maxWall}">
+        <img class="fortress-art-img" src="${imgSrc}" alt="성곽" draggable="false" />
+        ${damaged || breached || isCrumbled ? `
+          <svg class="fortress-fx-overlay" viewBox="0 0 260 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="fortFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff4d14" stop-opacity="0.92"/><stop offset="55%" stop-color="#ffa93d" stop-opacity="0.65"/><stop offset="100%" stop-color="#ffe89e" stop-opacity="0"/></linearGradient>
+              <radialGradient id="fortSmoke" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#141112" stop-opacity="0.72"/><stop offset="100%" stop-color="#141112" stop-opacity="0"/></radialGradient>
+            </defs>
+            ${damaged ? `<path d="M84,56 L96,76 L80,94 L98,118" fill="none" stroke="rgba(12,8,6,0.85)" stroke-width="3"/><path d="M174,58 L160,82 L180,104" fill="none" stroke="rgba(12,8,6,0.82)" stroke-width="2.8"/>` : ''}
+            ${breached || isCrumbled ? `<ellipse cx="78" cy="40" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="182" cy="36" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="130" cy="112" rx="30" ry="26" fill="url(#fortFire)"/><ellipse cx="82" cy="72" rx="18" ry="24" fill="url(#fortFire)"/><ellipse cx="176" cy="70" rx="18" ry="24" fill="url(#fortFire)"/>` : ''}
+          </svg>` : ''}
+        <div class="fortress-hp-bar"><div style="width:${Math.round(ratio * 100)}%;background:${breached ? '#ff6b6b' : damaged ? '#f2b84b' : '#e2bd6d'}"></div></div>
+      </div>`;
+  }
   return `
     <svg class="fortress-svg ${breached ? 'breached' : damaged ? 'damaged' : ''}" viewBox="0 0 260 116" aria-label="성벽 ${wall}/${maxWall}">
       <defs>
@@ -6632,6 +6668,10 @@ const COURT_PARTICLE_KIND = {
 };
 
 function renderRoyalChestSvg(color) {
+  const chestSrc = window.ASSETS?.bg?.lootChest;
+  if (chestSrc) {
+    return `<div class="royal-chest-art" style="--rc-glow:${color}"><img src="${chestSrc}" alt="왕실 보물 상자" draggable="false" /></div>`;
+  }
   return `
     <svg class="royal-chest-svg" viewBox="0 0 156 124" width="142" height="114" aria-hidden="true">
       <defs>

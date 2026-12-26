@@ -130,67 +130,67 @@ export const NATIONS = [
   },
 ];
 
-// 40개 핵심 전략 거점 (10세력 × 4거점) — 1400×580 eurasia_map.jpg 정밀 매핑
+// 40개 핵심 전략 거점 (10세력 × 4거점) — 1400×580 실측 유라시아 유화 원판 정밀 매핑
 export const CITIES = [
-  // 0 고려 (동아시아)
-  { id: 0, name: '개경', origin: 0, region: 'east', x: 1159, y: 271, capital: true, terrain: '산악', baseWall: 85, econ: 110, farm: 95, pop: 185000 },
-  { id: 1, name: '서경', origin: 0, region: 'east', x: 1124, y: 217, capital: false, terrain: '산악', baseWall: 70, econ: 82, farm: 88, pop: 118000 },
-  { id: 2, name: '의주', origin: 0, region: 'east', x: 1122, y: 159, capital: false, terrain: '산악', baseWall: 65, econ: 68, farm: 70, pop: 74000 },
-  { id: 3, name: '남경', origin: 0, region: 'east', x: 1174, y: 331, capital: false, terrain: '평원', baseWall: 55, econ: 94, farm: 105, pop: 102000 },
+  // 0 고려 (동아시아 · 한반도)
+  { id: 0, name: '개경', origin: 0, region: 'east', x: 1192, y: 336, capital: true, terrain: '산악', baseWall: 85, econ: 110, farm: 95, pop: 185000 },
+  { id: 1, name: '서경', origin: 0, region: 'east', x: 1204, y: 292, capital: false, terrain: '산악', baseWall: 70, econ: 82, farm: 88, pop: 118000 },
+  { id: 2, name: '의주', origin: 0, region: 'east', x: 1184, y: 258, capital: false, terrain: '산악', baseWall: 65, econ: 68, farm: 70, pop: 74000 },
+  { id: 3, name: '남경', origin: 0, region: 'east', x: 1228, y: 372, capital: false, terrain: '평원', baseWall: 55, econ: 94, farm: 105, pop: 102000 },
 
-  // 1 몽골
-  { id: 4, name: '카라코룸', origin: 1, region: 'east', x: 892, y: 130, capital: true, terrain: '평원', baseWall: 45, econ: 88, farm: 78, pop: 92000 },
-  { id: 5, name: '오논', origin: 1, region: 'east', x: 983, y: 94, capital: false, terrain: '평원', baseWall: 32, econ: 58, farm: 72, pop: 58000 },
-  { id: 6, name: '케룰렌', origin: 1, region: 'east', x: 1067, y: 80, capital: false, terrain: '평원', baseWall: 35, econ: 62, farm: 65, pop: 61000 },
-  { id: 7, name: '셀렝게', origin: 1, region: 'silk', x: 802, y: 97, capital: false, terrain: '평원', baseWall: 40, econ: 64, farm: 68, pop: 64000 },
+  // 1 몽골 (바이칼 남부 초원)
+  { id: 4, name: '카라코룸', origin: 1, region: 'east', x: 965, y: 224, capital: true, terrain: '평원', baseWall: 45, econ: 88, farm: 78, pop: 92000 },
+  { id: 5, name: '오논', origin: 1, region: 'east', x: 1038, y: 200, capital: false, terrain: '평원', baseWall: 32, econ: 58, farm: 72, pop: 58000 },
+  { id: 6, name: '케룰렌', origin: 1, region: 'east', x: 1092, y: 222, capital: false, terrain: '평원', baseWall: 35, econ: 62, farm: 65, pop: 61000 },
+  { id: 7, name: '셀렝게', origin: 1, region: 'silk', x: 916, y: 198, capital: false, terrain: '평원', baseWall: 40, econ: 64, farm: 68, pop: 64000 },
 
-  // 2 금
-  { id: 8, name: '중도', origin: 2, region: 'east', x: 968, y: 246, capital: true, terrain: '성곽', baseWall: 95, econ: 128, farm: 98, pop: 240000 },
-  { id: 9, name: '상경', origin: 2, region: 'east', x: 1039, y: 159, capital: false, terrain: '평원', baseWall: 60, econ: 76, farm: 80, pop: 95000 },
-  { id: 10, name: '요양', origin: 2, region: 'east', x: 1048, y: 217, capital: false, terrain: '성곽', baseWall: 78, econ: 88, farm: 84, pop: 112000 },
-  { id: 11, name: '개봉', origin: 2, region: 'east', x: 917, y: 307, capital: false, terrain: '성곽', baseWall: 82, econ: 108, farm: 104, pop: 175000 },
+  // 2 금 (만주 · 화북)
+  { id: 8, name: '중도', origin: 2, region: 'east', x: 1084, y: 294, capital: true, terrain: '성곽', baseWall: 95, econ: 128, farm: 98, pop: 240000 },
+  { id: 9, name: '상경', origin: 2, region: 'east', x: 1148, y: 226, capital: false, terrain: '평원', baseWall: 60, econ: 76, farm: 80, pop: 95000 },
+  { id: 10, name: '요양', origin: 2, region: 'east', x: 1142, y: 274, capital: false, terrain: '성곽', baseWall: 78, econ: 88, farm: 84, pop: 112000 },
+  { id: 11, name: '개봉', origin: 2, region: 'east', x: 1072, y: 352, capital: false, terrain: '성곽', baseWall: 82, econ: 108, farm: 104, pop: 175000 },
 
-  // 3 남송
-  { id: 12, name: '임안', origin: 3, region: 'east', x: 1015, y: 403, capital: true, terrain: '성곽', baseWall: 90, econ: 150, farm: 132, pop: 295000 },
-  { id: 13, name: '건강', origin: 3, region: 'east', x: 962, y: 360, capital: false, terrain: '성곽', baseWall: 78, econ: 122, farm: 116, pop: 186000 },
-  { id: 14, name: '성도', origin: 3, region: 'east', x: 828, y: 384, capital: false, terrain: '산악', baseWall: 74, econ: 106, farm: 124, pop: 162000 },
-  { id: 15, name: '복주', origin: 3, region: 'east', x: 1020, y: 481, capital: false, terrain: '성곽', baseWall: 68, econ: 116, farm: 108, pop: 140000 },
+  // 3 남송 (강남 · 사천 · 복건)
+  { id: 12, name: '임안', origin: 3, region: 'east', x: 1148, y: 416, capital: true, terrain: '성곽', baseWall: 90, econ: 150, farm: 132, pop: 295000 },
+  { id: 13, name: '건강', origin: 3, region: 'east', x: 1118, y: 384, capital: false, terrain: '성곽', baseWall: 78, econ: 122, farm: 116, pop: 186000 },
+  { id: 14, name: '성도', origin: 3, region: 'east', x: 985, y: 392, capital: false, terrain: '산악', baseWall: 74, econ: 106, farm: 124, pop: 162000 },
+  { id: 15, name: '복주', origin: 3, region: 'east', x: 1114, y: 468, capital: false, terrain: '성곽', baseWall: 68, econ: 116, farm: 108, pop: 140000 },
 
-  // 4 일본
-  { id: 16, name: '교토', origin: 4, region: 'east', x: 1291, y: 360, capital: true, terrain: '산악', baseWall: 76, econ: 118, farm: 94, pop: 172000 },
-  { id: 17, name: '가마쿠라', origin: 4, region: 'east', x: 1344, y: 282, capital: false, terrain: '산악', baseWall: 68, econ: 92, farm: 82, pop: 115000 },
-  { id: 18, name: '하카타', origin: 4, region: 'east', x: 1229, y: 430, capital: false, terrain: '성곽', baseWall: 64, econ: 108, farm: 86, pop: 104000 },
-  { id: 19, name: '나라', origin: 4, region: 'east', x: 1306, y: 432, capital: false, terrain: '산악', baseWall: 58, econ: 86, farm: 88, pop: 89000 },
+  // 4 일본 (열도 실측)
+  { id: 16, name: '교토', origin: 4, region: 'east', x: 1302, y: 352, capital: true, terrain: '산악', baseWall: 76, econ: 118, farm: 94, pop: 172000 },
+  { id: 17, name: '가마쿠라', origin: 4, region: 'east', x: 1358, y: 322, capital: false, terrain: '산악', baseWall: 68, econ: 92, farm: 82, pop: 115000 },
+  { id: 18, name: '하카타', origin: 4, region: 'east', x: 1268, y: 396, capital: false, terrain: '성곽', baseWall: 64, econ: 108, farm: 86, pop: 104000 },
+  { id: 19, name: '나라', origin: 4, region: 'east', x: 1316, y: 404, capital: false, terrain: '산악', baseWall: 58, econ: 86, farm: 88, pop: 89000 },
 
-  // 5 호라즘 (비단길 관문)
-  { id: 20, name: '우르겐치', origin: 5, region: 'silk', x: 565, y: 227, capital: true, terrain: '사막', baseWall: 82, econ: 138, farm: 76, pop: 210000 },
-  { id: 21, name: '사마르칸트', origin: 5, region: 'silk', x: 652, y: 282, capital: false, terrain: '사막', baseWall: 86, econ: 146, farm: 84, pop: 198000 },
-  { id: 22, name: '부하라', origin: 5, region: 'silk', x: 595, y: 331, capital: false, terrain: '사막', baseWall: 74, econ: 118, farm: 78, pop: 142000 },
-  { id: 23, name: '헤라트', origin: 5, region: 'silk', x: 674, y: 401, capital: false, terrain: '사막', baseWall: 70, econ: 104, farm: 72, pop: 118000 },
+  // 5 호라즘 (중앙아시아 비단길)
+  { id: 20, name: '우르겐치', origin: 5, region: 'silk', x: 614, y: 314, capital: true, terrain: '사막', baseWall: 82, econ: 138, farm: 76, pop: 210000 },
+  { id: 21, name: '사마르칸트', origin: 5, region: 'silk', x: 684, y: 326, capital: false, terrain: '사막', baseWall: 86, econ: 146, farm: 84, pop: 198000 },
+  { id: 22, name: '부하라', origin: 5, region: 'silk', x: 644, y: 354, capital: false, terrain: '사막', baseWall: 74, econ: 118, farm: 78, pop: 142000 },
+  { id: 23, name: '헤라트', origin: 5, region: 'silk', x: 636, y: 394, capital: false, terrain: '사막', baseWall: 70, econ: 104, farm: 72, pop: 118000 },
 
   // 6 러시아(키예프 루스)
-  { id: 24, name: '키예프', origin: 6, region: 'west', x: 355, y: 236, capital: true, terrain: '설원', baseWall: 76, econ: 112, farm: 92, pop: 140000 },
-  { id: 25, name: '노브고로드', origin: 6, region: 'west', x: 342, y: 120, capital: false, terrain: '설원', baseWall: 68, econ: 124, farm: 78, pop: 95000 },
-  { id: 26, name: '모스크바', origin: 6, region: 'west', x: 438, y: 152, capital: false, terrain: '설원', baseWall: 64, econ: 96, farm: 86, pop: 88000 },
-  { id: 27, name: '사라이', origin: 6, region: 'west', x: 468, y: 242, capital: false, terrain: '평원', baseWall: 58, econ: 102, farm: 84, pop: 106000 },
+  { id: 24, name: '키예프', origin: 6, region: 'west', x: 368, y: 244, capital: true, terrain: '설원', baseWall: 76, econ: 112, farm: 92, pop: 140000 },
+  { id: 25, name: '노브고로드', origin: 6, region: 'west', x: 372, y: 134, capital: false, terrain: '설원', baseWall: 68, econ: 124, farm: 78, pop: 95000 },
+  { id: 26, name: '모스크바', origin: 6, region: 'west', x: 436, y: 178, capital: false, terrain: '설원', baseWall: 64, econ: 96, farm: 86, pop: 88000 },
+  { id: 27, name: '사라이', origin: 6, region: 'west', x: 508, y: 250, capital: false, terrain: '평원', baseWall: 58, econ: 102, farm: 84, pop: 106000 },
 
-  // 7 비잔티움
-  { id: 28, name: '콘스탄티노플', origin: 7, region: 'west', x: 368, y: 382, capital: true, terrain: '성곽', baseWall: 100, econ: 175, farm: 104, pop: 360000 },
-  { id: 29, name: '니케아', origin: 7, region: 'west', x: 444, y: 396, capital: false, terrain: '산악', baseWall: 78, econ: 118, farm: 98, pop: 125000 },
-  { id: 30, name: '테살로니카', origin: 7, region: 'west', x: 292, y: 404, capital: false, terrain: '성곽', baseWall: 74, econ: 126, farm: 94, pop: 145000 },
-  { id: 31, name: '트라페준타', origin: 7, region: 'west', x: 452, y: 332, capital: false, terrain: '산악', baseWall: 72, econ: 110, farm: 82, pop: 96000 },
+  // 7 비잔티움 (흑해 · 보스포루스 · 아나톨리아)
+  { id: 28, name: '콘스탄티노플', origin: 7, region: 'west', x: 354, y: 336, capital: true, terrain: '성곽', baseWall: 100, econ: 175, farm: 104, pop: 360000 },
+  { id: 29, name: '니케아', origin: 7, region: 'west', x: 412, y: 376, capital: false, terrain: '산악', baseWall: 78, econ: 118, farm: 98, pop: 125000 },
+  { id: 30, name: '테살로니카', origin: 7, region: 'west', x: 298, y: 368, capital: false, terrain: '성곽', baseWall: 74, econ: 126, farm: 94, pop: 145000 },
+  { id: 31, name: '트라페준타', origin: 7, region: 'west', x: 466, y: 338, capital: false, terrain: '산악', baseWall: 72, econ: 110, farm: 82, pop: 96000 },
 
-  // 8 동유럽 기사국
-  { id: 32, name: '부다', origin: 8, region: 'west', x: 245, y: 286, capital: true, terrain: '성곽', baseWall: 82, econ: 124, farm: 108, pop: 142000 },
-  { id: 33, name: '크라쿠프', origin: 8, region: 'west', x: 256, y: 204, capital: false, terrain: '성곽', baseWall: 74, econ: 116, farm: 102, pop: 118000 },
-  { id: 34, name: '프라하', origin: 8, region: 'west', x: 192, y: 222, capital: false, terrain: '고딕성', baseWall: 78, econ: 132, farm: 100, pop: 135000 },
-  { id: 35, name: '두브로브니크', origin: 8, region: 'west', x: 248, y: 368, capital: false, terrain: '성곽', baseWall: 72, econ: 128, farm: 86, pop: 98000 },
+  // 8 동유럽 기사국 (중부 · 동유럽 · 발칸)
+  { id: 32, name: '부다', origin: 8, region: 'west', x: 270, y: 276, capital: true, terrain: '성곽', baseWall: 82, econ: 124, farm: 108, pop: 142000 },
+  { id: 33, name: '크라쿠프', origin: 8, region: 'west', x: 276, y: 224, capital: false, terrain: '성곽', baseWall: 74, econ: 116, farm: 102, pop: 118000 },
+  { id: 34, name: '프라하', origin: 8, region: 'west', x: 224, y: 228, capital: false, terrain: '고딕성', baseWall: 78, econ: 132, farm: 100, pop: 135000 },
+  { id: 35, name: '두브로브니크', origin: 8, region: 'west', x: 246, y: 336, capital: false, terrain: '성곽', baseWall: 72, econ: 128, farm: 86, pop: 98000 },
 
-  // 9 서유럽 왕실
-  { id: 36, name: '파리', origin: 9, region: 'west', x: 108, y: 242, capital: true, terrain: '고딕성', baseWall: 88, econ: 162, farm: 128, pop: 280000 },
-  { id: 37, name: '아헨', origin: 9, region: 'west', x: 148, y: 178, capital: false, terrain: '고딕성', baseWall: 78, econ: 136, farm: 106, pop: 140000 },
-  { id: 38, name: '밀라노', origin: 9, region: 'west', x: 162, y: 336, capital: false, terrain: '고딕성', baseWall: 82, econ: 148, farm: 112, pop: 176000 },
-  { id: 39, name: '마르세유', origin: 9, region: 'west', x: 102, y: 356, capital: false, terrain: '성곽', baseWall: 70, econ: 138, farm: 98, pop: 124000 },
+  // 9 서유럽 왕실 (프랑스 · 라인란트 · 북이탈리아)
+  { id: 36, name: '파리', origin: 9, region: 'west', x: 128, y: 256, capital: true, terrain: '고딕성', baseWall: 88, econ: 162, farm: 128, pop: 280000 },
+  { id: 37, name: '아헨', origin: 9, region: 'west', x: 166, y: 206, capital: false, terrain: '고딕성', baseWall: 78, econ: 136, farm: 106, pop: 140000 },
+  { id: 38, name: '밀라노', origin: 9, region: 'west', x: 194, y: 294, capital: false, terrain: '고딕성', baseWall: 82, econ: 148, farm: 112, pop: 176000 },
+  { id: 39, name: '마르세유', origin: 9, region: 'west', x: 142, y: 322, capital: false, terrain: '성곽', baseWall: 70, econ: 138, farm: 98, pop: 124000 },
 ];
 
 export const ROADS = [

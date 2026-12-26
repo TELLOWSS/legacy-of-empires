@@ -20,6 +20,10 @@ const COURT_PARTICLE_KIND = {
 };
 
 function renderRoyalChestSvg(color) {
+  const chestSrc = window.ASSETS?.bg?.lootChest;
+  if (chestSrc) {
+    return `<div class="royal-chest-art" style="--rc-glow:${color}"><img src="${chestSrc}" alt="왕실 보물 상자" draggable="false" /></div>`;
+  }
   return `
     <svg class="royal-chest-svg" viewBox="0 0 156 124" width="142" height="114" aria-hidden="true">
       <defs>

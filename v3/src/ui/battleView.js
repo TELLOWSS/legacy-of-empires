@@ -10,6 +10,23 @@ function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
   const ratio = Math.max(0, Math.min(1, wall / Math.max(1, maxWall)));
   const damaged = ratio < 0.72;
   const breached = ratio < 0.38;
+  const imgSrc = window.ASSETS?.bg?.fortressWall;
+  if (imgSrc) {
+    return `
+      <div class="fortress-art-wrap ${breached ? 'breached' : damaged ? 'damaged' : ''}" aria-label="성벽 ${wall}/${maxWall}">
+        <img class="fortress-art-img" src="${imgSrc}" alt="성곽" draggable="false" />
+        ${damaged || breached || isCrumbled ? `
+          <svg class="fortress-fx-overlay" viewBox="0 0 260 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="fortFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff4d14" stop-opacity="0.92"/><stop offset="55%" stop-color="#ffa93d" stop-opacity="0.65"/><stop offset="100%" stop-color="#ffe89e" stop-opacity="0"/></linearGradient>
+              <radialGradient id="fortSmoke" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#141112" stop-opacity="0.72"/><stop offset="100%" stop-color="#141112" stop-opacity="0"/></radialGradient>
+            </defs>
+            ${damaged ? `<path d="M84,56 L96,76 L80,94 L98,118" fill="none" stroke="rgba(12,8,6,0.85)" stroke-width="3"/><path d="M174,58 L160,82 L180,104" fill="none" stroke="rgba(12,8,6,0.82)" stroke-width="2.8"/>` : ''}
+            ${breached || isCrumbled ? `<ellipse cx="78" cy="40" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="182" cy="36" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="130" cy="112" rx="30" ry="26" fill="url(#fortFire)"/><ellipse cx="82" cy="72" rx="18" ry="24" fill="url(#fortFire)"/><ellipse cx="176" cy="70" rx="18" ry="24" fill="url(#fortFire)"/>` : ''}
+          </svg>` : ''}
+        <div class="fortress-hp-bar"><div style="width:${Math.round(ratio * 100)}%;background:${breached ? '#ff6b6b' : damaged ? '#f2b84b' : '#e2bd6d'}"></div></div>
+      </div>`;
+  }
   return `
     <svg class="fortress-svg ${breached ? 'breached' : damaged ? 'damaged' : ''}" viewBox="0 0 260 116" aria-label="성벽 ${wall}/${maxWall}">
       <defs>

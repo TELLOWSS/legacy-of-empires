@@ -32,8 +32,8 @@ for (const fontName of ['NotoSerifKR-Bold.woff2', 'Pretendard-Regular.woff2', 'P
   }
 }
 
-// Helper: resize JPEG via Windows .NET System.Drawing (zero npm deps!)
-function optimizeJpeg(srcPath, dstPath, maxW, quality = 84) {
+// Helper: resize JPEG/PNG via Windows .NET System.Drawing (zero npm deps!)
+function optimizeJpeg(srcPath, dstPath, maxW, quality = 84, cropAspect = 0) {
   const ext = path.extname(srcPath).toLowerCase();
   if (ext === '.webp') {
     fs.copyFileSync(srcPath, dstPath);
@@ -42,18 +42,63 @@ function optimizeJpeg(srcPath, dstPath, maxW, quality = 84) {
   const ps = `
 Add-Type -AssemblyName System.Drawing
 $img = [System.Drawing.Image]::FromFile('${srcPath.replace(/'/g, "''")}')
-$tw = [Math]::Min(${maxW}, $img.Width)
-$th = [int]($img.Height * ($tw / [double]$img.Width))
+$sx = 0; $sy = 0; $sw = $img.Width; $sh = $img.Height
+if (${cropAspect} -gt 0) {
+  $cur = $img.Width / [double]$img.Height
+  if ($cur -lt ${cropAspect}) {
+    $sh = [int]($img.Width / ${cropAspect})
+    $sy = [int](($img.Height - $sh) / 2)
+  } elseif ($cur -gt ${cropAspect}) {
+    $sw = [int]($img.Height * ${cropAspect})
+    $sx = [int](($img.Width - $sw) / 2)
+  }
+}
+$tw = [Math]::Min(${maxW}, $sw)
+$th = [int][Math]::Round($sh * ($tw / [double]$sw))
 $bmp = New-Object System.Drawing.Bitmap($tw, $th, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-$g.DrawImage($img, 0, 0, $tw, $th)
+$g.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $tw, $th)), (New-Object System.Drawing.Rectangle($sx, $sy, $sw, $sh)), [System.Drawing.GraphicsUnit]::Pixel)
 $g.Dispose(); $img.Dispose()
 $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
 $ep = New-Object System.Drawing.Imaging.EncoderParameters(1)
 $ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, ${quality}L)
 $bmp.Save('${dstPath.replace(/'/g, "''")}', $codec, $ep)
+$bmp.Dispose()
+`;
+  execFileSync('powershell.exe', ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'\n" + ps], { stdio: 'inherit', windowsHide: true });
+  return dstPath;
+}
+
+function optimizePng(srcPath, dstPath, maxW, alphaFloor = 18) {
+  const ps = `
+Add-Type -AssemblyName System.Drawing
+$img = [System.Drawing.Image]::FromFile('${srcPath.replace(/'/g, "''")}')
+$tw = [Math]::Min(${maxW}, $img.Width)
+$th = [int][Math]::Round($img.Height * ($tw / [double]$img.Width))
+$bmp = New-Object System.Drawing.Bitmap($tw, $th, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.Clear([System.Drawing.Color]::Transparent)
+$g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+$g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+$g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+$g.DrawImage($img, 0, 0, $tw, $th)
+$g.Dispose(); $img.Dispose()
+if (${alphaFloor} -gt 0) {
+  $rect = New-Object System.Drawing.Rectangle(0, 0, $tw, $th)
+  $data = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadWrite, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $bytes = New-Object byte[] ($data.Stride * $th)
+  [System.Runtime.InteropServices.Marshal]::Copy($data.Scan0, $bytes, 0, $bytes.Length)
+  for ($i = 3; $i -lt $bytes.Length; $i += 4) {
+    if ($bytes[$i] -lt ${alphaFloor}) {
+      $bytes[$i] = 0; $bytes[$i-1] = 0; $bytes[$i-2] = 0; $bytes[$i-3] = 0
+    }
+  }
+  [System.Runtime.InteropServices.Marshal]::Copy($bytes, 0, $data.Scan0, $bytes.Length)
+  $bmp.UnlockBits($data)
+}
+$bmp.Save('${dstPath.replace(/'/g, "''")}', [System.Drawing.Imaging.ImageFormat]::Png)
 $bmp.Dispose()
 `;
   execFileSync('powershell.exe', ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'\n" + ps], { stdio: 'inherit', windowsHide: true });
@@ -66,25 +111,31 @@ function toDataUri(filePath) {
   return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
 }
 
-// 1. Copy/optimize clean background plates
+// 1. Copy/optimize clean background plates & painted transparent props (V3.8.1 PNGs preferred!)
 const bgFiles = [
-  ['title', 'clean/title.webp', 'bg/title.webp', 1600],
-  ['eurasia', 'clean/eurasia_map.jpg', 'bg/eurasia_map.jpg', 1400],
-  ['map', 'clean/map.webp', 'bg/map.webp', 1400],
-  ['field', 'clean/field.webp', 'bg/field.webp', 1400],
-  ['war', 'clean/war.webp', 'bg/war.webp', 1280],
-  ['night', 'clean/night.webp', 'bg/night.webp', 1280],
+  ['title', ['clean/title.webp'], 'bg/title.webp', 1600, 0, 'jpeg'],
+  ['eurasia', ['clean/eurasia_map.png', 'clean/eurasia_map.jpg'], 'bg/eurasia_map.jpg', 1400, 1400 / 580, 'jpeg'],
+  ['map', ['clean/map.webp'], 'bg/map.webp', 1400, 0, 'jpeg'],
+  ['field', ['clean/field.png', 'clean/field.webp'], 'bg/field.jpg', 1400, 16 / 9, 'jpeg'],
+  ['war', ['clean/war.png', 'clean/war.webp'], 'bg/war.jpg', 1280, 16 / 9, 'jpeg'],
+  ['night', ['clean/night.webp'], 'bg/night.webp', 1280, 0, 'jpeg'],
+  ['fortressWall', ['clean/fortress_wall.png'], 'bg/fortress_wall.png', 520, 0, 'png'],
+  ['lootChest', ['clean/loot_chest.png'], 'bg/loot_chest.png', 360, 0, 'png'],
 ];
 const distBgMap = {};
 const inlineBgMap = {};
-for (const [key, relSrc, relDst, maxW] of bgFiles) {
-  const sp = path.join(ASSETS_SRC, relSrc);
-  const dp = path.join(DIST_ASSETS, relDst);
-  if (fs.existsSync(sp)) {
-    optimizeJpeg(sp, dp, maxW, 84);
-    distBgMap[key] = `assets/${relDst}`;
-    inlineBgMap[key] = toDataUri(dp);
+for (const [key, candidates, relDst, maxW, cropAspect, mode] of bgFiles) {
+  const sp = candidates.map((c) => path.join(ASSETS_SRC, c)).find((p) => fs.existsSync(p));
+  if (!sp) continue;
+  const actualDst = path.extname(sp).toLowerCase() === '.webp' ? relDst.replace(/\.(jpg|png)$/, '.webp') : relDst;
+  const dp = path.join(DIST_ASSETS, actualDst);
+  if (mode === 'png') {
+    optimizePng(sp, dp, maxW, 18);
+  } else {
+    optimizeJpeg(sp, dp, maxW, 82, cropAspect);
   }
+  distBgMap[key] = `assets/${actualDst}`;
+  inlineBgMap[key] = toDataUri(dp);
 }
 
 // 2. Auto-scan heroines 0..9 (zero-code drop-in upgrade!)

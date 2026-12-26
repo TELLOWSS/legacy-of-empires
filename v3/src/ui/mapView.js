@@ -101,11 +101,11 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
     </g>` : '';
 
   const regionBadges = `
-    <text x="1160" y="38" text-anchor="middle" class="reg-label">EAST ASIA · 동아시아</text>
-    <text x="640" y="38" text-anchor="middle" class="reg-label">SILK ROAD · 비단길</text>
-    ${westOpen ? `<text x="235" y="38" text-anchor="middle" class="reg-label">EUROPE &amp; RUS · 러시아·유럽</text>` : ''}
-    <text x="1220" y="510" text-anchor="middle" class="sea-label">동해 · 남중국해</text>
-    ${westOpen ? `<text x="315" y="455" text-anchor="middle" class="sea-label">지중해 · 흑해</text>` : ''}
+    <text x="1150" y="38" text-anchor="middle" class="reg-label">EAST ASIA · 동아시아</text>
+    <text x="700" y="38" text-anchor="middle" class="reg-label">SILK ROAD · 비단길</text>
+    ${westOpen ? `<text x="260" y="38" text-anchor="middle" class="reg-label">EUROPE &amp; RUS · 러시아·유럽</text>` : ''}
+    <text x="1238" y="486" text-anchor="middle" class="sea-label">동해 · 남중국해</text>
+    ${westOpen ? `<text x="285" y="424" text-anchor="middle" class="sea-label">지중해 · 흑해</text>` : ''}
     <g transform="translate(1332,520)" opacity="0.65" class="compass-rose">
       <circle r="22" fill="rgba(10,12,18,0.6)" stroke="#e2bd6d" stroke-width="1"/>
       <polygon points="0,-17 4,-3 0,0 -4,-3" fill="#e2bd6d"/>
