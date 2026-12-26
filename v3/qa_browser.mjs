@@ -215,6 +215,7 @@ try {
   await cdp.click('[data-act="toggle-lang"]');
 
   // Play out the final siege turn through the real UI, then resolve exactly one pact.
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await cdp.click('[data-act=start-game]');
   await cdp.click('[data-act=select-city][data-id="10"]');
   await cdp.click('[data-act=start-battle]');
@@ -222,7 +223,8 @@ try {
   await cdp.eval('Object.assign(window.__V3_DEBUG__.getState().battle,{wall:5,b:301,em:1})');
   await cdp.click('[data-act=tactic][data-cmd="공성"]');
   assert.equal(await cdp.eval("document.querySelector('.conquest')?.dataset.entry"), 'breach');
-  assert.ok(await cdp.eval('(()=>{const a=window.__V3_DEBUG__.getAudio();return !a.voice&&!a.scene&&!a.synth})()'));
+  const breachAudio = await cdp.eval('window.__V3_DEBUG__.getAudio()');
+  assert.ok(!breachAudio.voice && !breachAudio.scene && !breachAudio.synth, 'Expected breach silence, got: ' + JSON.stringify(breachAudio));
   await cdp.checkAudio('court','h2_talk',6000);
   await cdp.shot('fall_choice',600);
   await cdp.send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});

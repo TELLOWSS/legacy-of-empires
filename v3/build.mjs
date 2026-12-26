@@ -317,7 +317,7 @@ for (const key of [...Object.keys(tracks), ...Object.keys(lines)]) {
   inventory.push('| ' + rel + ' | ' + (tracks[key] || lines[key]) + ' | ' + createHash('sha256').update(bytes).digest('hex') + ' |');
 }
 function buildHtml(assetsObj, isDist = false) {
-  const pwaHead = isDist ? `\n<link rel="manifest" href="manifest.json" />\n<link rel="apple-touch-icon" href="assets/icons/icon-192.png" />` : '';
+  const pwaHead = isDist ? `\n<link rel="manifest" href="manifest.json" />\n<link rel="icon" type="image/png" href="assets/icons/icon-192.png" />\n<link rel="apple-touch-icon" href="assets/icons/icon-192.png" />` : '';
   const fontFaceCss = (isDist && copiedFonts.length) ? `
 @font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }

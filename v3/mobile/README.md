@@ -1,9 +1,10 @@
 # 모바일 패키징 안내 (Web/PWA · Android APK/AAB · 배포 전략)
 
 ## 1. 원격 모바일 접속 (가장 추천 · GitHub Pages HTTPS PWA)
-집 밖(LTE/5G)에서 PC를 켜 두지 않고도 접속하고 **홈 화면 설치 + 오프라인 52파일 캐시(`sw.js`)**까지 쓰려면 GitHub Pages 배포를 사용합니다.
+집 밖(LTE/5G)에서 PC를 켜 두지 않고도 접속하고 **홈 화면 설치 + 오프라인 65파일 캐시(`sw.js`)**까지 쓰려면 GitHub Pages 배포를 사용합니다.
 - 저장소 `Settings → Pages → Source`를 **`GitHub Actions`**로 한 번만 설정하면 [`.github/workflows/deploy-pages.yml`](../../.github/workflows/deploy-pages.yml)이 `main` 푸시마다 자동 배포합니다.
-- 배포 주소: `https://tellowss.github.io/legacy-of-empires/`
+- 배포 주소: `https://tellowss.github.io/legacy-of-empires/` *(활성화 완료)*
+- **Vercel 연동**: 루트 [`vercel.json`](../../vercel.json)에 `outputDirectory: "v3/dist"` 및 `cleanUrls: false`가 설정되어 있으므로 Vercel에서 저장소 Import → Deploy만 누르면 자동 동기화됩니다.
 - **Android Chrome**: 우측 상단 메뉴 `⋮ → 홈 화면에 추가` (오프라인 실행·진동 알림 지원)
 - **iOS Safari**: 하단 공유 버튼 `□↑ → 홈 화면에 추가` *(iOS Safari 구버전은 `.ogg` Vorbis 재생이 제한될 수 있으며, 이 경우 내장 Web Audio 합성 BGM으로 자동 전환됩니다.)*
 

@@ -13,14 +13,15 @@
 - **풀블리드 궁정 시네마틱 & 10인 서약**: 10/10 전용 유화 초상화, 10/10 전용 16:9 침전 유화 CG, 60fps 모티프 파티클·레터박스·도장 연출, 4축 관계 다이아몬드(욕망·신뢰·경계·질투), 고유 서약·3막 서사·해독 영약 역전·왕조 계승.
 - **「군주 칙령 반자동 & 감상 오토」**: 수동(`manual`) / 칙령 반자동(`decree`) / 감상 오토(`watch`) 3모드(`1×/2×/4×`, `P` 단축키).
 - **오리지널 BGM 4곡 & 한국어 합성 음성 11줄**: `title`, `map`, `battle`, `court.ogg` 루프(덕킹·음소거·Web Audio 대체 지원) 및 서연(`h0`)·아르나(`h1`)·연화(`h2`) 음성. 출처와 SHA-256은 [`v3/dist/audio/AUDIO_PROVENANCE.md`](v3/dist/audio/AUDIO_PROVENANCE.md)에 기록.
-- **오프라인 PWA & Steam PC/Steam Deck 래퍼**: SIL OFL `.woff2` 오프라인 폰트 3종, 52파일 프리캐시 Service Worker(`v3/dist/sw.js`), Electron 포터블 EXE/AppImage 래퍼 및 양방향 Steam Cloud 브리지(개발 모드 안전 격리), KR/EN UI 전환 기초(`i18n.js`).
+- **오프라인 PWA & Steam PC/Steam Deck 래퍼**: SIL OFL `.woff2` 오프라인 폰트 3종, 65파일 프리캐시 Service Worker(`v3/dist/sw.js`), Electron 포터블 EXE/AppImage 래퍼 및 양방향 Steam Cloud 브리지(개발 모드 안전 격리), KR/EN UI 전환 기초(`i18n.js`).
 
 ---
 
 ## 빠른 실행
 
+- **모바일·웹 라이브 PWA (GitHub Pages)**: https://tellowss.github.io/legacy-of-empires/ (Vercel 연동 시 루트 [`vercel.json`](vercel.json) 자동 인식)
 - **단독 실행 HTML (로컬 빌드 산출물)**: `node v3/build.mjs` 실행 후 생성되는 `제국의혈통_V3.html`을 Chrome/Edge에서 열기
-- **Steam PC / 모바일 PWA 배포본**: `v3/dist/index.html` (오프라인 프리캐시 52개 파일)
+- **Steam PC / 모바일 PWA 배포본**: `v3/dist/index.html` (오프라인 프리캐시 65개 파일)
 - **Windows / Linux 데스크톱 패키징**: [`.github/workflows/build-desktop.yml`](.github/workflows/build-desktop.yml) (`v*` 태그 푸시 시 자동 실행) 또는 로컬 `v3/steam/`에서 `electron-builder` 실행
 - **모바일 안내**: [`v3/mobile/README.md`](v3/mobile/README.md) · [`v3/mobile/DEVICE_TEST_CHECKLIST.md`](v3/mobile/DEVICE_TEST_CHECKLIST.md)
 
