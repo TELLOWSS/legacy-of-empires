@@ -15,6 +15,7 @@ await new Promise(resolve => sock.listen(0,'127.0.0.1',resolve));
 const {port} = sock.address();
 await new Promise(resolve => sock.close(resolve));
 const env = { ...process.env, APPDATA:profile, LOCALAPPDATA:profile, STEAM_APP_ID:'0', SteamAppId:'0' };
+delete env.ELECTRON_RUN_AS_NODE;
 const proc = spawn(exe,[`--user-data-dir=${profile}`,`--remote-debugging-port=${port}`],
   {env, windowsHide:true, stdio:'ignore'});
 let cdp;
@@ -56,10 +57,10 @@ try {
   await cdp.click('[data-act=continue-auto]');
   assert.equal(await cdp.eval('window.__V3_DEBUG__.getSummary().troops'),summary.troops);
   const loaded = await cdp.eval(`Promise.all(Object.values(window.ASSETS).flatMap(bucket=>Object.values(bucket)).map(src=>{ const image=new Image(); image.src=src; return image.decode().then(()=>image.naturalWidth>0) }))`);
-  assert.equal(loaded.length,26);
+  assert.equal(loaded.length,28);
   assert.ok(loaded.every(Boolean));
   assert.deepEqual(cdp.errors,[]);
-  console.log('DESKTOP PASS',path.basename(exe), '26 game images, mute, IPC, cold autosave + slot recovery, continue',summary.troops);
+  console.log('DESKTOP PASS',path.basename(exe), `${loaded.length} game images, mute, IPC, cold autosave + slot recovery, continue`,summary.troops);
 } finally {
   if (cdp) { await cdp.send('Page.close').catch(()=>{}); cdp.close(); }
   for (let i=0;i<40 && proc.exitCode===null;i++) await sleep(200);

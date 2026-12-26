@@ -1,9 +1,9 @@
 {
   "name": "legacy-of-empires-v3",
   "productName": "Legacy of Empires : Throne & Desire",
-  "version": "3.7.0",
+  "version": "3.8.1",
   "author": "Legacy of Empires Studio",
-  "description": "제국의 혈통 V3.7 — Steam PC / Steam Deck Adult-Only 19+ Edition",
+  "description": "제국의 혈통 V3.8.1 — Steam PC / Steam Deck Adult-Only 19+ Edition",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
