@@ -127,6 +127,7 @@ const moduleOrder = [
   'data/events.js',
   'data/wonders.js',
   'data/arcs.js',
+  'data/i18n.js',
   'engine/audio.js',
   'engine/platform.js',
   'engine/state.js',
@@ -184,7 +185,7 @@ function buildHtml(assetsObj, isDist = false) {
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0b0f" />${pwaHead}
-<title>제국의 혈통 V3.6 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V3.7 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 ${fontFaceCss}${css}
 </style>

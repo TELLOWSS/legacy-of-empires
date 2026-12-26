@@ -66,11 +66,20 @@ export function startBattle(s, cityId) {
   const aTotal = s.nations[s.playerNation].troops;
   const bTotal = Math.max(900, Math.round(enemy.troops * 0.72 + city.wall * 10));
 
-  // 중복 등용·처형 장수 제외! 후보 소진 시 무명 수비대장 투입
+  // 중복 등용·처형 장수 제외! 후보 소진 시 무명 수비대장 투입 + 2회+ 조우 시 숙적(Rival) 각인!
   s.usedGenerals = s.usedGenerals || {};
+  s.generalEncounters = s.generalEncounters || {};
   const used = new Set(s.usedGenerals[city.owner] || []);
   const availGens = en.generals.filter((g) => !used.has(g));
   const enemyGen = availGens.length ? availGens[(city.id + s.t) % availGens.length] : '무명 수비대장';
+  let isRival = false, rivalCount = 0;
+  if (enemyGen !== '무명 수비대장') {
+    const rec = s.generalEncounters[enemyGen] || { count: 0, nationId: city.owner };
+    rec.count++; rec.nationId = city.owner;
+    s.generalEncounters[enemyGen] = rec;
+    rivalCount = rec.count;
+    isRival = rec.count >= 2;
+  }
 
   // 연화의 수문 해금 등 1회성 성벽 감소 보너스 적용
   const siegeBonus = s.citySiegeBonus?.[city.id] || 0;
@@ -81,13 +90,17 @@ export function startBattle(s, cityId) {
     cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, originNation: city.origin,
     enemyNationId: city.owner,
     enemyGeneral: enemyGen,
+    isRival, rivalCount,
     allyGeneral: pn.generals[s.t % pn.generals.length],
     terrain: city.terrain, weather, wall: startWall, maxWall: city.maxWall, watergateApplied: siegeBonus > 0,
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: splitUnits(aTotal, pn.mix), bUnits: splitUnits(bTotal, en.mix),
     m: 92, em: 90, supply: 92, spirit: 45, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0,
     last: null, nextIntent: null,
-    feed: [`${city.name} 공방 개시! ${city.terrain} · ${weather.name} · 성벽 ${startWall}${siegeBonus ? ` (수문 −${siegeBonus} 적용!)` : ''}`],
+    feed: [
+      `${city.name} 공방 개시! ${city.terrain} · ${weather.name} · 성벽 ${startWall}${siegeBonus ? ` (수문 −${siegeBonus} 적용!)` : ''}`,
+      ...(isRival ? [`[숙적 ${rivalCount}차전!] ${enemyGen}: “지난번 빚을 오늘 반드시 갚겠다!”`] : []),
+    ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -106,18 +119,28 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
   const aTotal = Math.max(400, s.nations[s.playerNation].troops);
   const bTotal = Math.max(1200, enemyTroopsOverride || Math.round(enemy.troops * 0.8));
   s.usedGenerals = s.usedGenerals || {};
+  s.generalEncounters = s.generalEncounters || {};
   const used = new Set(s.usedGenerals[attackerId] || []);
   const availGens = en.generals.filter((g) => !used.has(g));
   const enemyGen = availGens.length ? availGens[(city.id + s.t) % availGens.length] : '침공군 선봉장';
+  let isRival = false, rivalCount = 0;
+  if (enemyGen !== '침공군 선봉장') {
+    const rec = s.generalEncounters[enemyGen] || { count: 0, nationId: attackerId };
+    rec.count++; rec.nationId = attackerId; s.generalEncounters[enemyGen] = rec;
+    rivalCount = rec.count; isRival = rec.count >= 2;
+  }
   s.battle = {
     isDefense: true, cityId: city.id, cityName: city.name, fromId: city.id, originNation: city.origin,
-    enemyNationId: attackerId, enemyGeneral: enemyGen, allyGeneral: pn.generals[s.t % pn.generals.length],
+    enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: pn.generals[s.t % pn.generals.length],
     terrain: city.terrain, weather, wall: city.wall, maxWall: city.maxWall, watergateApplied: false,
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: splitUnits(aTotal, pn.mix), bUnits: splitUnits(bTotal, en.mix),
     m: 94, em: 88, supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0,
     last: null, nextIntent: null,
-    feed: [`[수성전] ${en.name} 대군이 ${city.name}으로 쇄도! 성벽 ${city.wall} 사수!`],
+    feed: [
+      `[수성전] ${en.name} 대군이 ${city.name}으로 쇄도! 성벽 ${city.wall} 사수!`,
+      ...(isRival ? [`[숙적 ${rivalCount}차전!] ${enemyGen} 재침공!`] : []),
+    ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -172,7 +195,13 @@ export function executeTactic(s, cmd) {
     const chance = clamp((0.46 + (pn.bonusCmd === '일기토' ? 0.16 : 0) + rBonus.atk * 1.4 + (wBonus.duel || 0) - diff.def * 0.08 + (b.m - b.em) * 0.004) * 100, 22, 88) / 100;
     const won = Math.random() < chance;
     let d = 0, l = 0, note = '';
-    if (won) { d = Math.min(b.b, Math.round(b.b * 0.20)); b.b -= d; b.em = Math.max(0, b.em - 36); b.m = Math.min(100, b.m + 16); note = `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`; sound.sfx('duel'); sound.sfx('win'); }
+    if (won) {
+      const mSwing = b.isRival ? 46 : 36;
+      d = Math.min(b.b, Math.round(b.b * (b.isRival ? 0.24 : 0.20))); b.b -= d; b.em = Math.max(0, b.em - mSwing); b.m = Math.min(100, b.m + (b.isRival ? 22 : 16));
+      if (b.isRival) s.prestige = clamp(s.prestige + 8);
+      note = b.isRival ? `숙적 ${b.enemyGeneral} 일기토 격파! 명성 +8 · 적 사기 붕괴!` : `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`;
+      sound.sfx('duel'); sound.sfx('win');
+    }
     else { l = Math.min(b.a, Math.round(b.a * 0.12)); b.a -= l; b.m = Math.max(0, b.m - 18); note = `일기토 패배! ${b.enemyGeneral}의 반격!`; sound.sfx('duel'); sound.sfx('lose'); }
     b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
     b.last = { cmd, d, l, wallDmg: 0, note, countered: false, duelWon: won };
@@ -274,7 +303,10 @@ function finishBattle(s, win, retreated = false) {
     }
 
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 34; city.revolt = 42; city.revoltDue = null; city.occupied = true;
-    s.gold += s.lastBattleReport.lootGold; s.food += 550; s.prestige = clamp(s.prestige + 9);
+    const rivalBonusGold = b.isRival ? 600 : 0;
+    s.gold += s.lastBattleReport.lootGold + rivalBonusGold; s.food += 550; s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9));
+    s.lastBattleReport.lootGold += rivalBonusGold;
+    s.lastBattleReport.rivalDefeated = !!b.isRival;
     enemy.alive = getOwnedCities(s, enemy.id).length > 0;
     grantAchievement(s, 'ACH_FIRST_CAPTURE');
 
@@ -295,6 +327,11 @@ function finishBattle(s, win, retreated = false) {
       ? { name: b.enemyGeneral, nationId: b.enemyNationId, cityName: city.name }
       : null;
     s.pendingLoot = rollBattleLoot(s, city.origin);
+    if (b.isRival && s.pendingLoot && (s.pendingLoot.rarity === 'common' || s.pendingLoot.rarity === 'rare')) {
+      // 숙적 격파 보상: 명병기/희귀 유물 상향 보너스!
+      const up = rollBattleLoot(s, city.origin);
+      if (up && (up.rarity === 'epic' || up.rarity === 'legendary')) s.pendingLoot = up;
+    }
     s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate };
 
     pushChronicle(s, 'war', `${pn.name}, ${en.name}의 ${city.name} 함락! 전리품 금 +${s.lastBattleReport.lootGold}`);

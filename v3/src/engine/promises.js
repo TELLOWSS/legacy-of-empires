@@ -3,6 +3,177 @@ import { clamp, pushLog, pushChronicle, autoSave } from './state.js';
 import { addMemory } from './relationship.js';
 import { sound } from './audio.js';
 
+// 나머지 9인 여인 고유 서사 약속 스펙 (연화 yeona_pow와 동일한 3갈래 파급 구조!)
+export const HEROINE_PROMISE_SPECS = {
+  0: {
+    kind: 'seoyeon_archive',
+    title: '서연의 봉인 실록 — 비밀 사관의 맹세',
+    note: '서연이 “선대 왕조의 치부가 담긴 실록을 공개할지 봉인할지 전하께서 결단하십시오”라고 청했다.',
+    paths: [
+      { key: 'a', label: '실록 공개·개혁 단행(낮1)', desc: '영구 세수 +4% · 신뢰 +16 · 안정 −4', ap: 1, taxPerm: 0.04, trust: 16, desire: 12, guard: -14, stab: -4 },
+      { key: 'b', label: '황실 금고에 영구 봉인(낮1)', desc: '안정 +10 · 명성 +6 · 욕망 +14', ap: 1, stab: 10, pres: 6, desire: 14, trust: 10, guard: -8 },
+      { key: 'c', label: '결단을 미루고 방치', desc: '서연 경계 +16 · 신뢰 −10', ap: 0, guard: 16, trust: -10, status: 'broken' },
+    ],
+  },
+  1: {
+    kind: 'arna_steeds',
+    title: '아르나의 초원 맹약 — 백마 300필',
+    note: '아르나가 “초원의 명마 떼를 제국 기병에 편입시키려면 먼저 족장들의 깃발을 인정하라”고 요구했다.',
+    paths: [
+      { key: 'a', label: '초원 깃발 인정·백마 편입(낮1)', desc: '병력 +950 · 신뢰 +16 · 욕망 +14', ap: 1, troops: 950, trust: 16, desire: 14, guard: -16 },
+      { key: 'b', label: '부족 깃발 압수·강제 복속', desc: '명성 +10 · 금 +600 · 경계 +18', ap: 0, pres: 10, gold: 600, guard: 18, trust: -8, raidCityFromOrigin: 1 },
+      { key: 'c', label: '협상 결렬·진격 강행', desc: '아르나 경계 +16 · 반격 위험', ap: 0, guard: 16, trust: -10, status: 'broken', raidCityFromOrigin: 1 },
+    ],
+  },
+  3: {
+    kind: 'soran_library',
+    title: '소란의 강남 금서 — 은밀한 거래',
+    note: '소란이 “남송 대서고의 금서와 상인 장부를 지켜 주신다면 제국의 세수를 열어 드리죠”라며 미소 지었다.',
+    paths: [
+      { key: 'a', label: '대서고 보호·장부 협약(낮1)', desc: '금 +1,100 · 영구 세수 +3% · 신뢰 +18', ap: 1, gold: 1100, taxPerm: 0.03, trust: 18, desire: 14, guard: -14 },
+      { key: 'b', label: '상단 재산 몰수·금서 소각', desc: '금 +1,600 · 안정 −8 · 경계 +16', ap: 0, gold: 1600, stab: -8, guard: 16, trust: -10 },
+      { key: 'c', label: '결정 유보·감시 강화', desc: '소란 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+  4: {
+    kind: 'ayame_onsen',
+    title: '아야메의 월영 밀서 — 교토의 맹세',
+    note: '아야메가 “신사와 온천의 정전을 보장해 주시면… 그 밤의 답장을 먼저 드리겠습니다”라고 속삭였다.',
+    paths: [
+      { key: 'a', label: '월영 정전·밀약 수락(낮1)', desc: '욕망 +18 · 신뢰 +16 · 안정 +6', ap: 1, desire: 18, trust: 16, guard: -18, stab: 6 },
+      { key: 'b', label: '신사 보물 압수(강경)', desc: '금 +950 · 명성 +6 · 경계 +16', ap: 0, gold: 950, pres: 6, guard: 16, trust: -8 },
+      { key: 'c', label: '답장을 찢고 진격', desc: '아야메 경계 +18 · 반격 위험', ap: 0, guard: 18, trust: -12, status: 'broken', raidCityFromOrigin: 4 },
+    ],
+  },
+  5: {
+    kind: 'sharia_caravan',
+    title: '샤리아의 향료 대상단 — 비단길 계약',
+    note: '샤리아가 “사막 대상단을 호위해 주면 제국의 국고와 군량을 모두 채워 드리죠”라고 제안했다.',
+    paths: [
+      { key: 'a', label: '대상단 호위·이익 분배(낮1)', desc: '금 +1,200 · 식량 +900 · 신뢰 +16', ap: 1, gold: 1200, food: 900, trust: 16, desire: 14, guard: -14 },
+      { key: 'b', label: '고율 통행세 징수', desc: '금 +2,000 · 안정 −6 · 경계 +18', ap: 0, gold: 2000, stab: -6, guard: 18, trust: -10 },
+      { key: 'c', label: '거래 파기·사막 방치', desc: '샤리아 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+  6: {
+    kind: 'yelena_chalice',
+    title: '옐레나의 은성배 — 백야 성당의 서약',
+    note: '옐레나가 “얼어붙은 성당의 은성배를 돌려주신다면, 북방의 겨울을 버틸 비책을 나누겠습니다”라고 말했다.',
+    paths: [
+      { key: 'a', label: '은성배 반환·겨울 협정(낮1)', desc: '식량 +1,400 · 신뢰 +18 · 욕망 +14', ap: 1, food: 1400, trust: 18, desire: 14, guard: -18 },
+      { key: 'b', label: '은성배 용해·군자금 환수', desc: '금 +1,500 · 경계 +20 · 안정 −4', ap: 0, gold: 1500, guard: 20, stab: -4, trust: -12 },
+      { key: 'c', label: '묵살·철군 명령', desc: '옐레나 경계 +16 · 반격 위험', ap: 0, guard: 16, status: 'broken', raidCityFromOrigin: 6 },
+    ],
+  },
+  7: {
+    kind: 'theodora_key',
+    title: '테오도라의 황금 열쇠 — 해협의 주권',
+    note: '테오도라가 “여제의 이름을 지켜 주신다면… 그리스의 불 비방과 황금 해협을 내어 드리죠”라고 도발했다.',
+    paths: [
+      { key: 'a', label: '여제 예우·해협 동맹(낮1)', desc: '명성 +12 · 신뢰 +18 · 욕망 +16', ap: 1, pres: 12, trust: 18, desire: 16, guard: -18, taxPerm: 0.03 },
+      { key: 'b', label: '화염 병기고 강제 접수', desc: '금 +1,600 · 그리스의 불 획득 가능', ap: 0, gold: 1600, grantRelic: 'wp_greekfire', guard: 18, trust: -10 },
+      { key: 'c', label: '열쇠 거부·포위 지속', desc: '테오도라 경계 +18 · 반격 위험', ap: 0, guard: 18, status: 'broken', raidCityFromOrigin: 7 },
+    ],
+  },
+  8: {
+    kind: 'valeria_knights',
+    title: '발레리아의 검은 탑 — 기사의 서약',
+    note: '발레리아가 “사로잡은 기사들에게 칼을 돌려줄 배포가 있다면, 나 역시 당신 편에 서겠어”라고 웃었다.',
+    paths: [
+      { key: 'a', label: '기사단 서약·휘하 편입(낮1)', desc: '병력 +1,100 · 신뢰 +16 · 욕망 +14', ap: 1, troops: 1100, trust: 16, desire: 14, guard: -16 },
+      { key: 'b', label: '기사 몸값 일괄 징수', desc: '금 +1,700 · 경계 +16 · 명성 +4', ap: 0, gold: 1700, pres: 4, guard: 16, trust: -8 },
+      { key: 'c', label: '탑 봉쇄·무기 몰수', desc: '발레리아 경계 +16 · 반격 위험', ap: 0, guard: 16, status: 'broken', raidCityFromOrigin: 8 },
+    ],
+  },
+  9: {
+    kind: 'camilla_rose',
+    title: '카밀라의 장미창 — 금지된 전언',
+    note: '카밀라가 “대성당의 밤 종이 울리기 전… 제 이름을 왕조에 새겨 주시겠습니까?”라고 물었다.',
+    paths: [
+      { key: 'a', label: '성당 서약·비밀 맹세(낮1)', desc: '명성 +12 · 욕망 +18 · 신뢰 +16', ap: 1, pres: 12, desire: 18, trust: 16, guard: -18 },
+      { key: 'b', label: '왕실 십일조 국고 귀속', desc: '금 +1,800 · 안정 −6 · 경계 +14', ap: 0, gold: 1800, stab: -6, guard: 14, trust: -8 },
+      { key: 'c', label: '서신 반송·거리 두기', desc: '카밀라 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+};
+
+export function offerHeroinePromise(s, heroineId, pactChoice = 'bargain') {
+  const spec = HEROINE_PROMISE_SPECS[heroineId];
+  if (!spec) return null;
+  const pid = `g${s.era}_h${heroineId}_prom`;
+  const exists = s.promises.find((p) => p.id === pid);
+  if (exists) return exists;
+  const status = pactChoice === 'brutal' ? 'refused' : 'offered';
+  const p = {
+    id: pid,
+    kind: spec.kind,
+    heroineId,
+    era: s.era,
+    title: spec.title,
+    note: spec.note,
+    createdAt: s.t,
+    dueAt: s.t + 3,
+    chosenPath: null,
+    status,
+    rewardClaimed: false,
+  };
+  s.promises.push(p);
+  pushChronicle(s, 'court', `[서약] ${spec.title} (${status === 'refused' ? '거절' : '결단 대기'})`);
+  return p;
+}
+
+export function getPendingHeroinePromise(s, heroineId) {
+  if (!s || !Array.isArray(s.promises)) return null;
+  return s.promises.find((p) => p.heroineId === heroineId && p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused')) || null;
+}
+
+export function resolveHeroinePromise(s, heroineId, pathKey) {
+  if (heroineId === 2) {
+    return resolveYeonhwaPromise(s, pathKey === 'a' ? 'return_pows' : pathKey === 'b' ? 'give_to_seoyeon' : 'march_zhongdu');
+  }
+  const spec = HEROINE_PROMISE_SPECS[heroineId];
+  const p = getPendingHeroinePromise(s, heroineId);
+  if (!spec || !p) return { ok: false, msg: '진행 중인 서약이 없습니다.' };
+  const opt = spec.paths.find((x) => x.key === pathKey);
+  if (!opt) return { ok: false, msg: '알 수 없는 선택입니다.' };
+  if (opt.ap && s.dayAP < opt.ap) return { ok: false, msg: `낮 행동력 ${opt.ap}이 필요합니다.` };
+  if (opt.ap) s.dayAP -= opt.ap;
+
+  const h = s.heroines[heroineId];
+  if (opt.gold) s.gold = Math.max(0, s.gold + opt.gold);
+  if (opt.food) s.food = Math.max(0, s.food + opt.food);
+  if (opt.troops) s.nations[s.playerNation].troops += opt.troops;
+  if (opt.pres) s.prestige = clamp(s.prestige + opt.pres);
+  if (opt.stab) s.stability = clamp(s.stability + opt.stab);
+  if (opt.taxPerm) s.permanentTaxBonus = (s.permanentTaxBonus || 0) + opt.taxPerm;
+  if (opt.grantRelic && !s.relics.includes(opt.grantRelic)) {
+    s.relics.push(opt.grantRelic);
+    if (!s.collectedRelics.includes(opt.grantRelic)) s.collectedRelics.push(opt.grantRelic);
+  }
+  if (h) {
+    if (opt.trust) h.trust = clamp(h.trust + opt.trust);
+    if (opt.desire) h.desire = clamp(h.desire + opt.desire);
+    if (opt.guard) h.guard = clamp(h.guard + opt.guard);
+    addMemory(h, s, `[${spec.title}] ${opt.label}`);
+  }
+  if (opt.raidCityFromOrigin != null && !s.raidAlert) {
+    const foeId = opt.raidCityFromOrigin;
+    const foeCity = s.cities.find((c) => c.owner === s.playerNation && c.origin === foeId);
+    if (foeCity && s.nations[foeId]?.alive && !s.nations[foeId].ally && s.nations[foeId].truceUntil <= s.t) {
+      s.raidAlert = { cityId: foeCity.id, cityName: foeCity.name, attackerId: foeId, stage: 0, issuedAt: s.t, dueAt: s.t + 2, reason: '서약 결렬로 반격 예고 발령!' };
+    }
+  }
+  p.chosenPath = pathKey;
+  p.status = opt.status || 'fulfilled';
+  p.rewardClaimed = true;
+  p.note = `완료: ${opt.label} (${opt.desc})`;
+  pushChronicle(s, 'court', `[서약 완료] ${spec.title} → ${opt.label}`);
+  pushLog(s, `${spec.title} · ${opt.label}`);
+  sound.sfx(p.status === 'broken' ? 'horn' : 'seal');
+  autoSave(s);
+  return { ok: true, promise: p };
+}
+
 export function offerYeonhwaPowPromise(s, pactChoice) {
   // 중복 방지: 같은 세대에 이미 생성되어 있으면 재발급 금지
   const exists = s.promises.find((p) => p.id === `g${s.era}_yeona_pow`);
@@ -145,6 +316,10 @@ export function tickPromises(s) {
         p.note = '기한 만료: 약속이 이행되지 않아 연화의 수문 제안이 철회됐다.';
         pushLog(s, `[약속 만료] ${p.title}`);
       }
+    } else if ((p.status === 'offered' || p.status === 'refused') && s.t >= p.dueAt) {
+      p.status = 'expired';
+      p.note = '기한 만료: 서약 응답 시한이 지나 철회됐다.';
+      pushLog(s, `[서약 만료] ${p.title}`);
     }
   }
 }

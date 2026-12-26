@@ -3,6 +3,7 @@ import { NATIONS, TERRAIN_MOD } from '../data/world.js';
 import { RELIC_BY_ID } from '../data/relics.js';
 import { TACTICS, FACTION_ULTS } from '../engine/combat.js';
 import { esc } from '../engine/state.js';
+import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
 
 export function renderBattleView(s) {
@@ -52,6 +53,7 @@ export function renderBattleView(s) {
           <span class="pill-soft">${esc(b.weather.name)}</span>
           ${wp ? `<span class="pill-wp">${ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
           ${genCount ? `<span class="badge-gold">등용 명장 +${genCount * 4}%</span>` : ''}
+          ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} ${esc(t('rivalBadge'))} ${b.rivalCount}차전!</span>` : ''}
         </div>
         <div class="bt-right">
           <div class="spirit-pill" title="${esc(ult.name)}: ${esc(ult.desc)}">

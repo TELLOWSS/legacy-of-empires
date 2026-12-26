@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0b0f" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
-<title>제국의 혈통 V3.6 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V3.7 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 
 @font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -1821,6 +1821,104 @@ function getHeroineArc(id, act, hName, nationName) {
 }
 
 
+/* === data/i18n.js === */
+// 제국의 혈통 V3.7 — 글로벌 Steam용 KR / EN i18n 기반 레이어
+const LANG_KEY = 'bloodline_v3_lang';
+
+const DICT = {
+  ko: {
+    brandTitle: '제국의 혈통',
+    brandSub: '동방에서 유럽까지 — 10대 제국 · 40거점 · 10인의 치명적 권력자',
+    ageEyebrow: '19+ ADULT ONLY · 성인 전용 작품',
+    ageTitle: '만 19세 이상 연령 확인',
+    ageEnter: '만 19세 이상 · 입장',
+    ageLeave: '나가기',
+    continueBtn: '이어하기',
+    metaGallery: '영구 갤러리',
+    titleOpts: '세부 설정',
+    startBtn: '패업 시작',
+    regionEast: '동방 · 비단길 (6)',
+    regionWest: '러시아 · 비잔티움 · 유럽 (4)',
+    navMap: '지도',
+    navBattle: '전투',
+    navCourt: '궁정',
+    navDynasty: '혈통·창고',
+    navArchive: '서고',
+    apManual: '칙령',
+    apDecree: '반자동',
+    apWatch: '오토',
+    nextSeason: '다음 계절',
+    toCourt: '밤의 궁정으로 →',
+    recruit: '징병',
+    farm: '둔전',
+    trade: '교역',
+    talk: '심야 접견',
+    feast: '밀실 야연',
+    bribe: '황금 밀약',
+    night: '침전 19+ 밀회',
+    marry: '정실 책봉',
+    conceive: '후계자 잉태',
+    banquet: '황실 대연회',
+    promiseTitle: '고유 서약 결단',
+    rivalBadge: '숙적',
+    langLabel: '언어',
+  },
+  en: {
+    brandTitle: 'Legacy of Empires',
+    brandSub: 'East Asia to Europe — 10 Empires · 40 Strongholds · 10 Sovereign Heroines',
+    ageEyebrow: '19+ ADULT ONLY · MATURE DRAMA',
+    ageTitle: 'Age Verification (19+)',
+    ageEnter: 'I am 19+ · Enter',
+    ageLeave: 'Exit',
+    continueBtn: 'Continue',
+    metaGallery: 'Gallery',
+    titleOpts: 'Options',
+    startBtn: 'Begin Conquest',
+    regionEast: 'East & Silk Road (6)',
+    regionWest: 'Rus · Byzantium · Europe (4)',
+    navMap: 'Map',
+    navBattle: 'Battle',
+    navCourt: 'Court',
+    navDynasty: 'Dynasty',
+    navArchive: 'Archive',
+    apManual: 'Decree',
+    apDecree: 'Semi-Auto',
+    apWatch: 'Watch',
+    nextSeason: 'Next Season',
+    toCourt: 'Night Court →',
+    recruit: 'Levy',
+    farm: 'Farm',
+    trade: 'Trade',
+    talk: 'Audience',
+    feast: 'Private Feast',
+    bribe: 'Golden Pact',
+    night: 'Chamber (19+)',
+    marry: 'Crown Queen',
+    conceive: 'Bear Heir',
+    banquet: 'Grand Banquet',
+    promiseTitle: 'Royal Vow',
+    rivalBadge: 'RIVAL',
+    langLabel: 'Language',
+  },
+};
+function getLang() {
+  if (typeof localStorage === 'undefined') return 'ko';
+  const v = localStorage.getItem(LANG_KEY);
+  return v === 'en' ? 'en' : 'ko';
+}
+function setLang(lang) {
+  const next = lang === 'en' ? 'en' : 'ko';
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.setItem(LANG_KEY, next); } catch {}
+  }
+  return next;
+}
+function t(key, fallback = '') {
+  const lang = getLang();
+  return DICT[lang]?.[key] ?? DICT.ko[key] ?? fallback ?? key;
+}
+
+
 /* === engine/audio.js === */
 // 제국의 혈통 V3.3 — 저작권 프리 다중 레이어 절차적 오디오 엔진 (드론 패드 + 에코 딜레이 + 10대 문명 음색 + 전장 텐션 + 노이즈 폴리)
 // ※ 외부 저작권 음원 0건! Steam 상업 배포 리스크 제로. (dist/audio/ 확장 슬롯도 그대로 유지)
@@ -2153,7 +2251,7 @@ function startGamepadLoop(onBtn) {
 
 /* === engine/state.js === */
 // 제국의 혈통 V3.5 — 상태 스키마 · 저장/손상격리 · 마이그레이션 · 5턴 롤백 · 영구 메타 갤러리
-const APP_VERSION = 'V3.6';
+const APP_VERSION = 'V3.7';
 const SAVE_VERSION = 3;
 const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -2226,6 +2324,7 @@ function migrateState(v) {
   if (!Array.isArray(v.recruitedGenerals)) v.recruitedGenerals = [];
   if (!Array.isArray(v.executedGenerals)) v.executedGenerals = [];
   if (!v.usedGenerals || typeof v.usedGenerals !== 'object') v.usedGenerals = {};
+  if (!v.generalEncounters || typeof v.generalEncounters !== 'object') v.generalEncounters = {};
   if (!v.citySiegeBonus || typeof v.citySiegeBonus !== 'object') v.citySiegeBonus = {};
   if (!v.wonderLevels || typeof v.wonderLevels !== 'object') v.wonderLevels = {};
   if (typeof v.permanentTaxBonus !== 'number') v.permanentTaxBonus = 0;
@@ -2334,6 +2433,7 @@ function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     recruitedGenerals: [],
     executedGenerals: [],
     usedGenerals: {},
+    generalEncounters: {},
     promises: [],
     pastEraRecords: [],
     citySiegeBonus: {},
@@ -2557,6 +2657,176 @@ function listSaves() {
 
 /* === engine/promises.js === */
 // 제국의 혈통 V3.5 — 통합 약속 · 계약 · 연화의 붉은 인장 (고려·금 첫 4계절 시제품)
+
+
+
+// 나머지 9인 여인 고유 서사 약속 스펙 (연화 yeona_pow와 동일한 3갈래 파급 구조!)
+const HEROINE_PROMISE_SPECS = {
+  0: {
+    kind: 'seoyeon_archive',
+    title: '서연의 봉인 실록 — 비밀 사관의 맹세',
+    note: '서연이 “선대 왕조의 치부가 담긴 실록을 공개할지 봉인할지 전하께서 결단하십시오”라고 청했다.',
+    paths: [
+      { key: 'a', label: '실록 공개·개혁 단행(낮1)', desc: '영구 세수 +4% · 신뢰 +16 · 안정 −4', ap: 1, taxPerm: 0.04, trust: 16, desire: 12, guard: -14, stab: -4 },
+      { key: 'b', label: '황실 금고에 영구 봉인(낮1)', desc: '안정 +10 · 명성 +6 · 욕망 +14', ap: 1, stab: 10, pres: 6, desire: 14, trust: 10, guard: -8 },
+      { key: 'c', label: '결단을 미루고 방치', desc: '서연 경계 +16 · 신뢰 −10', ap: 0, guard: 16, trust: -10, status: 'broken' },
+    ],
+  },
+  1: {
+    kind: 'arna_steeds',
+    title: '아르나의 초원 맹약 — 백마 300필',
+    note: '아르나가 “초원의 명마 떼를 제국 기병에 편입시키려면 먼저 족장들의 깃발을 인정하라”고 요구했다.',
+    paths: [
+      { key: 'a', label: '초원 깃발 인정·백마 편입(낮1)', desc: '병력 +950 · 신뢰 +16 · 욕망 +14', ap: 1, troops: 950, trust: 16, desire: 14, guard: -16 },
+      { key: 'b', label: '부족 깃발 압수·강제 복속', desc: '명성 +10 · 금 +600 · 경계 +18', ap: 0, pres: 10, gold: 600, guard: 18, trust: -8, raidCityFromOrigin: 1 },
+      { key: 'c', label: '협상 결렬·진격 강행', desc: '아르나 경계 +16 · 반격 위험', ap: 0, guard: 16, trust: -10, status: 'broken', raidCityFromOrigin: 1 },
+    ],
+  },
+  3: {
+    kind: 'soran_library',
+    title: '소란의 강남 금서 — 은밀한 거래',
+    note: '소란이 “남송 대서고의 금서와 상인 장부를 지켜 주신다면 제국의 세수를 열어 드리죠”라며 미소 지었다.',
+    paths: [
+      { key: 'a', label: '대서고 보호·장부 협약(낮1)', desc: '금 +1,100 · 영구 세수 +3% · 신뢰 +18', ap: 1, gold: 1100, taxPerm: 0.03, trust: 18, desire: 14, guard: -14 },
+      { key: 'b', label: '상단 재산 몰수·금서 소각', desc: '금 +1,600 · 안정 −8 · 경계 +16', ap: 0, gold: 1600, stab: -8, guard: 16, trust: -10 },
+      { key: 'c', label: '결정 유보·감시 강화', desc: '소란 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+  4: {
+    kind: 'ayame_onsen',
+    title: '아야메의 월영 밀서 — 교토의 맹세',
+    note: '아야메가 “신사와 온천의 정전을 보장해 주시면… 그 밤의 답장을 먼저 드리겠습니다”라고 속삭였다.',
+    paths: [
+      { key: 'a', label: '월영 정전·밀약 수락(낮1)', desc: '욕망 +18 · 신뢰 +16 · 안정 +6', ap: 1, desire: 18, trust: 16, guard: -18, stab: 6 },
+      { key: 'b', label: '신사 보물 압수(강경)', desc: '금 +950 · 명성 +6 · 경계 +16', ap: 0, gold: 950, pres: 6, guard: 16, trust: -8 },
+      { key: 'c', label: '답장을 찢고 진격', desc: '아야메 경계 +18 · 반격 위험', ap: 0, guard: 18, trust: -12, status: 'broken', raidCityFromOrigin: 4 },
+    ],
+  },
+  5: {
+    kind: 'sharia_caravan',
+    title: '샤리아의 향료 대상단 — 비단길 계약',
+    note: '샤리아가 “사막 대상단을 호위해 주면 제국의 국고와 군량을 모두 채워 드리죠”라고 제안했다.',
+    paths: [
+      { key: 'a', label: '대상단 호위·이익 분배(낮1)', desc: '금 +1,200 · 식량 +900 · 신뢰 +16', ap: 1, gold: 1200, food: 900, trust: 16, desire: 14, guard: -14 },
+      { key: 'b', label: '고율 통행세 징수', desc: '금 +2,000 · 안정 −6 · 경계 +18', ap: 0, gold: 2000, stab: -6, guard: 18, trust: -10 },
+      { key: 'c', label: '거래 파기·사막 방치', desc: '샤리아 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+  6: {
+    kind: 'yelena_chalice',
+    title: '옐레나의 은성배 — 백야 성당의 서약',
+    note: '옐레나가 “얼어붙은 성당의 은성배를 돌려주신다면, 북방의 겨울을 버틸 비책을 나누겠습니다”라고 말했다.',
+    paths: [
+      { key: 'a', label: '은성배 반환·겨울 협정(낮1)', desc: '식량 +1,400 · 신뢰 +18 · 욕망 +14', ap: 1, food: 1400, trust: 18, desire: 14, guard: -18 },
+      { key: 'b', label: '은성배 용해·군자금 환수', desc: '금 +1,500 · 경계 +20 · 안정 −4', ap: 0, gold: 1500, guard: 20, stab: -4, trust: -12 },
+      { key: 'c', label: '묵살·철군 명령', desc: '옐레나 경계 +16 · 반격 위험', ap: 0, guard: 16, status: 'broken', raidCityFromOrigin: 6 },
+    ],
+  },
+  7: {
+    kind: 'theodora_key',
+    title: '테오도라의 황금 열쇠 — 해협의 주권',
+    note: '테오도라가 “여제의 이름을 지켜 주신다면… 그리스의 불 비방과 황금 해협을 내어 드리죠”라고 도발했다.',
+    paths: [
+      { key: 'a', label: '여제 예우·해협 동맹(낮1)', desc: '명성 +12 · 신뢰 +18 · 욕망 +16', ap: 1, pres: 12, trust: 18, desire: 16, guard: -18, taxPerm: 0.03 },
+      { key: 'b', label: '화염 병기고 강제 접수', desc: '금 +1,600 · 그리스의 불 획득 가능', ap: 0, gold: 1600, grantRelic: 'wp_greekfire', guard: 18, trust: -10 },
+      { key: 'c', label: '열쇠 거부·포위 지속', desc: '테오도라 경계 +18 · 반격 위험', ap: 0, guard: 18, status: 'broken', raidCityFromOrigin: 7 },
+    ],
+  },
+  8: {
+    kind: 'valeria_knights',
+    title: '발레리아의 검은 탑 — 기사의 서약',
+    note: '발레리아가 “사로잡은 기사들에게 칼을 돌려줄 배포가 있다면, 나 역시 당신 편에 서겠어”라고 웃었다.',
+    paths: [
+      { key: 'a', label: '기사단 서약·휘하 편입(낮1)', desc: '병력 +1,100 · 신뢰 +16 · 욕망 +14', ap: 1, troops: 1100, trust: 16, desire: 14, guard: -16 },
+      { key: 'b', label: '기사 몸값 일괄 징수', desc: '금 +1,700 · 경계 +16 · 명성 +4', ap: 0, gold: 1700, pres: 4, guard: 16, trust: -8 },
+      { key: 'c', label: '탑 봉쇄·무기 몰수', desc: '발레리아 경계 +16 · 반격 위험', ap: 0, guard: 16, status: 'broken', raidCityFromOrigin: 8 },
+    ],
+  },
+  9: {
+    kind: 'camilla_rose',
+    title: '카밀라의 장미창 — 금지된 전언',
+    note: '카밀라가 “대성당의 밤 종이 울리기 전… 제 이름을 왕조에 새겨 주시겠습니까?”라고 물었다.',
+    paths: [
+      { key: 'a', label: '성당 서약·비밀 맹세(낮1)', desc: '명성 +12 · 욕망 +18 · 신뢰 +16', ap: 1, pres: 12, desire: 18, trust: 16, guard: -18 },
+      { key: 'b', label: '왕실 십일조 국고 귀속', desc: '금 +1,800 · 안정 −6 · 경계 +14', ap: 0, gold: 1800, stab: -6, guard: 14, trust: -8 },
+      { key: 'c', label: '서신 반송·거리 두기', desc: '카밀라 경계 +14', ap: 0, guard: 14, status: 'broken' },
+    ],
+  },
+};
+function offerHeroinePromise(s, heroineId, pactChoice = 'bargain') {
+  const spec = HEROINE_PROMISE_SPECS[heroineId];
+  if (!spec) return null;
+  const pid = `g${s.era}_h${heroineId}_prom`;
+  const exists = s.promises.find((p) => p.id === pid);
+  if (exists) return exists;
+  const status = pactChoice === 'brutal' ? 'refused' : 'offered';
+  const p = {
+    id: pid,
+    kind: spec.kind,
+    heroineId,
+    era: s.era,
+    title: spec.title,
+    note: spec.note,
+    createdAt: s.t,
+    dueAt: s.t + 3,
+    chosenPath: null,
+    status,
+    rewardClaimed: false,
+  };
+  s.promises.push(p);
+  pushChronicle(s, 'court', `[서약] ${spec.title} (${status === 'refused' ? '거절' : '결단 대기'})`);
+  return p;
+}
+function getPendingHeroinePromise(s, heroineId) {
+  if (!s || !Array.isArray(s.promises)) return null;
+  return s.promises.find((p) => p.heroineId === heroineId && p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused')) || null;
+}
+function resolveHeroinePromise(s, heroineId, pathKey) {
+  if (heroineId === 2) {
+    return resolveYeonhwaPromise(s, pathKey === 'a' ? 'return_pows' : pathKey === 'b' ? 'give_to_seoyeon' : 'march_zhongdu');
+  }
+  const spec = HEROINE_PROMISE_SPECS[heroineId];
+  const p = getPendingHeroinePromise(s, heroineId);
+  if (!spec || !p) return { ok: false, msg: '진행 중인 서약이 없습니다.' };
+  const opt = spec.paths.find((x) => x.key === pathKey);
+  if (!opt) return { ok: false, msg: '알 수 없는 선택입니다.' };
+  if (opt.ap && s.dayAP < opt.ap) return { ok: false, msg: `낮 행동력 ${opt.ap}이 필요합니다.` };
+  if (opt.ap) s.dayAP -= opt.ap;
+
+  const h = s.heroines[heroineId];
+  if (opt.gold) s.gold = Math.max(0, s.gold + opt.gold);
+  if (opt.food) s.food = Math.max(0, s.food + opt.food);
+  if (opt.troops) s.nations[s.playerNation].troops += opt.troops;
+  if (opt.pres) s.prestige = clamp(s.prestige + opt.pres);
+  if (opt.stab) s.stability = clamp(s.stability + opt.stab);
+  if (opt.taxPerm) s.permanentTaxBonus = (s.permanentTaxBonus || 0) + opt.taxPerm;
+  if (opt.grantRelic && !s.relics.includes(opt.grantRelic)) {
+    s.relics.push(opt.grantRelic);
+    if (!s.collectedRelics.includes(opt.grantRelic)) s.collectedRelics.push(opt.grantRelic);
+  }
+  if (h) {
+    if (opt.trust) h.trust = clamp(h.trust + opt.trust);
+    if (opt.desire) h.desire = clamp(h.desire + opt.desire);
+    if (opt.guard) h.guard = clamp(h.guard + opt.guard);
+    addMemory(h, s, `[${spec.title}] ${opt.label}`);
+  }
+  if (opt.raidCityFromOrigin != null && !s.raidAlert) {
+    const foeId = opt.raidCityFromOrigin;
+    const foeCity = s.cities.find((c) => c.owner === s.playerNation && c.origin === foeId);
+    if (foeCity && s.nations[foeId]?.alive && !s.nations[foeId].ally && s.nations[foeId].truceUntil <= s.t) {
+      s.raidAlert = { cityId: foeCity.id, cityName: foeCity.name, attackerId: foeId, stage: 0, issuedAt: s.t, dueAt: s.t + 2, reason: '서약 결렬로 반격 예고 발령!' };
+    }
+  }
+  p.chosenPath = pathKey;
+  p.status = opt.status || 'fulfilled';
+  p.rewardClaimed = true;
+  p.note = `완료: ${opt.label} (${opt.desc})`;
+  pushChronicle(s, 'court', `[서약 완료] ${spec.title} → ${opt.label}`);
+  pushLog(s, `${spec.title} · ${opt.label}`);
+  sound.sfx(p.status === 'broken' ? 'horn' : 'seal');
+  autoSave(s);
+  return { ok: true, promise: p };
+}
 function offerYeonhwaPowPromise(s, pactChoice) {
   // 중복 방지: 같은 세대에 이미 생성되어 있으면 재발급 금지
   const exists = s.promises.find((p) => p.id === `g${s.era}_yeona_pow`);
@@ -2698,6 +2968,10 @@ function tickPromises(s) {
         p.note = '기한 만료: 약속이 이행되지 않아 연화의 수문 제안이 철회됐다.';
         pushLog(s, `[약속 만료] ${p.title}`);
       }
+    } else if ((p.status === 'offered' || p.status === 'refused') && s.t >= p.dueAt) {
+      p.status = 'expired';
+      p.note = '기한 만료: 서약 응답 시한이 지나 철회됐다.';
+      pushLog(s, `[서약 만료] ${p.title}`);
     }
   }
 }
@@ -2755,9 +3029,11 @@ function resolveCapturePact(s, heroineId, choice) {
     addMemory(h, s, `자존심을 지켜 주자 그녀가 먼저 시선을 붙잡았다.`);
   }
   s.selectedHeroine = heroineId;
-  // 요양 함락(연화 id=2) 시 「연화의 붉은 인장」 약속 생성!
+  // 요양 함락(연화 id=2) 시 「연화의 붉은 인장」, 나머지 9인은 각 고유 서약 생성!
   if (city?.id === 10 && heroineId === 2) {
     offerYeonhwaPowPromise(s, choice);
+  } else {
+    offerHeroinePromise(s, heroineId, choice);
   }
   // 직후 적장 처분 → 전리품 언박싱 체인!
   if (s.pendingGeneral) {
@@ -3439,11 +3715,20 @@ function startBattle(s, cityId) {
   const aTotal = s.nations[s.playerNation].troops;
   const bTotal = Math.max(900, Math.round(enemy.troops * 0.72 + city.wall * 10));
 
-  // 중복 등용·처형 장수 제외! 후보 소진 시 무명 수비대장 투입
+  // 중복 등용·처형 장수 제외! 후보 소진 시 무명 수비대장 투입 + 2회+ 조우 시 숙적(Rival) 각인!
   s.usedGenerals = s.usedGenerals || {};
+  s.generalEncounters = s.generalEncounters || {};
   const used = new Set(s.usedGenerals[city.owner] || []);
   const availGens = en.generals.filter((g) => !used.has(g));
   const enemyGen = availGens.length ? availGens[(city.id + s.t) % availGens.length] : '무명 수비대장';
+  let isRival = false, rivalCount = 0;
+  if (enemyGen !== '무명 수비대장') {
+    const rec = s.generalEncounters[enemyGen] || { count: 0, nationId: city.owner };
+    rec.count++; rec.nationId = city.owner;
+    s.generalEncounters[enemyGen] = rec;
+    rivalCount = rec.count;
+    isRival = rec.count >= 2;
+  }
 
   // 연화의 수문 해금 등 1회성 성벽 감소 보너스 적용
   const siegeBonus = s.citySiegeBonus?.[city.id] || 0;
@@ -3454,13 +3739,17 @@ function startBattle(s, cityId) {
     cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, originNation: city.origin,
     enemyNationId: city.owner,
     enemyGeneral: enemyGen,
+    isRival, rivalCount,
     allyGeneral: pn.generals[s.t % pn.generals.length],
     terrain: city.terrain, weather, wall: startWall, maxWall: city.maxWall, watergateApplied: siegeBonus > 0,
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: splitUnits(aTotal, pn.mix), bUnits: splitUnits(bTotal, en.mix),
     m: 92, em: 90, supply: 92, spirit: 45, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0,
     last: null, nextIntent: null,
-    feed: [`${city.name} 공방 개시! ${city.terrain} · ${weather.name} · 성벽 ${startWall}${siegeBonus ? ` (수문 −${siegeBonus} 적용!)` : ''}`],
+    feed: [
+      `${city.name} 공방 개시! ${city.terrain} · ${weather.name} · 성벽 ${startWall}${siegeBonus ? ` (수문 −${siegeBonus} 적용!)` : ''}`,
+      ...(isRival ? [`[숙적 ${rivalCount}차전!] ${enemyGen}: “지난번 빚을 오늘 반드시 갚겠다!”`] : []),
+    ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -3478,18 +3767,28 @@ function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
   const aTotal = Math.max(400, s.nations[s.playerNation].troops);
   const bTotal = Math.max(1200, enemyTroopsOverride || Math.round(enemy.troops * 0.8));
   s.usedGenerals = s.usedGenerals || {};
+  s.generalEncounters = s.generalEncounters || {};
   const used = new Set(s.usedGenerals[attackerId] || []);
   const availGens = en.generals.filter((g) => !used.has(g));
   const enemyGen = availGens.length ? availGens[(city.id + s.t) % availGens.length] : '침공군 선봉장';
+  let isRival = false, rivalCount = 0;
+  if (enemyGen !== '침공군 선봉장') {
+    const rec = s.generalEncounters[enemyGen] || { count: 0, nationId: attackerId };
+    rec.count++; rec.nationId = attackerId; s.generalEncounters[enemyGen] = rec;
+    rivalCount = rec.count; isRival = rec.count >= 2;
+  }
   s.battle = {
     isDefense: true, cityId: city.id, cityName: city.name, fromId: city.id, originNation: city.origin,
-    enemyNationId: attackerId, enemyGeneral: enemyGen, allyGeneral: pn.generals[s.t % pn.generals.length],
+    enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: pn.generals[s.t % pn.generals.length],
     terrain: city.terrain, weather, wall: city.wall, maxWall: city.maxWall, watergateApplied: false,
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: splitUnits(aTotal, pn.mix), bUnits: splitUnits(bTotal, en.mix),
     m: 94, em: 88, supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0,
     last: null, nextIntent: null,
-    feed: [`[수성전] ${en.name} 대군이 ${city.name}으로 쇄도! 성벽 ${city.wall} 사수!`],
+    feed: [
+      `[수성전] ${en.name} 대군이 ${city.name}으로 쇄도! 성벽 ${city.wall} 사수!`,
+      ...(isRival ? [`[숙적 ${rivalCount}차전!] ${enemyGen} 재침공!`] : []),
+    ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -3543,7 +3842,13 @@ function executeTactic(s, cmd) {
     const chance = clamp((0.46 + (pn.bonusCmd === '일기토' ? 0.16 : 0) + rBonus.atk * 1.4 + (wBonus.duel || 0) - diff.def * 0.08 + (b.m - b.em) * 0.004) * 100, 22, 88) / 100;
     const won = Math.random() < chance;
     let d = 0, l = 0, note = '';
-    if (won) { d = Math.min(b.b, Math.round(b.b * 0.20)); b.b -= d; b.em = Math.max(0, b.em - 36); b.m = Math.min(100, b.m + 16); note = `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`; sound.sfx('duel'); sound.sfx('win'); }
+    if (won) {
+      const mSwing = b.isRival ? 46 : 36;
+      d = Math.min(b.b, Math.round(b.b * (b.isRival ? 0.24 : 0.20))); b.b -= d; b.em = Math.max(0, b.em - mSwing); b.m = Math.min(100, b.m + (b.isRival ? 22 : 16));
+      if (b.isRival) s.prestige = clamp(s.prestige + 8);
+      note = b.isRival ? `숙적 ${b.enemyGeneral} 일기토 격파! 명성 +8 · 적 사기 붕괴!` : `${b.allyGeneral} 일기토 압승! 적 사기 붕괴!`;
+      sound.sfx('duel'); sound.sfx('win');
+    }
     else { l = Math.min(b.a, Math.round(b.a * 0.12)); b.a -= l; b.m = Math.max(0, b.m - 18); note = `일기토 패배! ${b.enemyGeneral}의 반격!`; sound.sfx('duel'); sound.sfx('lose'); }
     b.aUnits = splitUnits(b.a, pn.mix); b.bUnits = splitUnits(b.b, en.mix);
     b.last = { cmd, d, l, wallDmg: 0, note, countered: false, duelWon: won };
@@ -3644,7 +3949,10 @@ function finishBattle(s, win, retreated = false) {
     }
 
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 34; city.revolt = 42; city.revoltDue = null; city.occupied = true;
-    s.gold += s.lastBattleReport.lootGold; s.food += 550; s.prestige = clamp(s.prestige + 9);
+    const rivalBonusGold = b.isRival ? 600 : 0;
+    s.gold += s.lastBattleReport.lootGold + rivalBonusGold; s.food += 550; s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9));
+    s.lastBattleReport.lootGold += rivalBonusGold;
+    s.lastBattleReport.rivalDefeated = !!b.isRival;
     enemy.alive = getOwnedCities(s, enemy.id).length > 0;
     grantAchievement(s, 'ACH_FIRST_CAPTURE');
 
@@ -3665,6 +3973,11 @@ function finishBattle(s, win, retreated = false) {
       ? { name: b.enemyGeneral, nationId: b.enemyNationId, cityName: city.name }
       : null;
     s.pendingLoot = rollBattleLoot(s, city.origin);
+    if (b.isRival && s.pendingLoot && (s.pendingLoot.rarity === 'common' || s.pendingLoot.rarity === 'rare')) {
+      // 숙적 격파 보상: 명병기/희귀 유물 상향 보너스!
+      const up = rollBattleLoot(s, city.origin);
+      if (up && (up.rarity === 'epic' || up.rarity === 'legendary')) s.pendingLoot = up;
+    }
     s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: s.lastBattleReport.lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate };
 
     pushChronicle(s, 'war', `${pn.name}, ${en.name}의 ${city.name} 함락! 전리품 금 +${s.lastBattleReport.lootGold}`);
@@ -4416,13 +4729,19 @@ function stepAutopilot(s) {
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
     }
-    // 약속 대기 체크
-    const pendProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused'));
+    // 약속 대기 체크 (연화 + 나머지 9인 고유 서약 전부 처리!)
+    const pendProm = (s.promises || []).find((p) => p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused'));
     if (pendProm) {
-      if (shouldPause('promise')) return { acted: false, paused: true, reason: '「연화의 붉은 인장」 결단 대기', vibrate: true };
-      const resolved = resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows');
-      if (!resolved.ok) return { acted: false, paused: true, reason: resolved.msg };
-      return { acted: true, reason: '포로 약속 자동 결단' };
+      if (shouldPause('promise')) return { acted: false, paused: true, reason: `「${pendProm.title}」 결단 대기`, vibrate: true };
+      const resolved = pendProm.kind === 'yeona_pow'
+        ? resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows')
+        : resolveHeroinePromise(s, pendProm.heroineId, ap.crisis === 'iron' ? 'b' : 'a');
+      if (!resolved.ok) {
+        // AP 부족 등으로 현재 계절 처리 불가 시 무리하게 멈추지 않고 다음 행동으로 넘김
+        if (s.dayAP <= 0) return { acted: false, paused: true, reason: resolved.msg };
+      } else {
+        return { acted: true, reason: `${pendProm.title} 자동 결단` };
+      }
     }
     // 반란 임박 거점 위무
     const hotCity = owned.find((c) => c.revolt >= 62);
@@ -4560,14 +4879,15 @@ function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.6 (19+ ADULT)</span>
-        <h1 class="title-logo">제국의 혈통</h1>
-        <p class="title-sub">동방에서 유럽까지 — 10대 제국 · 40거점 · 10인의 치명적 권력자</p>
+        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.7 (19+ ADULT)</span>
+        <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
+        <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
       <div class="title-top-actions">
-        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} 이어하기 · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
-        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} 영구 갤러리 (${meta.nightCgs.length}/10)</button>
-        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} 세부 설정</button>
+        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
+        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} ${esc(t('metaGallery'))} (${meta.nightCgs.length}/10)</button>
+        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} ${esc(t('titleOpts'))}</button>
+        <button class="btn ghost sm" data-act="toggle-lang" title="KR / EN">${getLang() === 'en' ? 'EN' : 'KR'}</button>
         <button class="icon-btn" data-act="toggle-audio" title="소리 토글 (M)">${ico(sound.enabled ? 'volume' : 'mute', 15)}</button>
       </div>
     </div>
@@ -4595,7 +4915,7 @@ function renderTitleView(ui) {
             <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} 패업 시작 — ${esc(picked.name)}</button>
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(picked.name)}</button>
           </div>
         </div>
       </div>
@@ -4618,8 +4938,8 @@ function renderTitleView(ui) {
 
     <div class="title-deck-wrap">
       <div class="title-region-tabs">
-        <button class="rtab ${group === 'east' ? 'on' : ''}" data-act="title-region" data-region="east">동방 · 비단길 (6)</button>
-        <button class="rtab ${group === 'west' ? 'on' : ''}" data-act="title-region" data-region="west">러시아 · 비잔티움 · 유럽 (4)</button>
+        <button class="rtab ${group === 'east' ? 'on' : ''}" data-act="title-region" data-region="east">${esc(t('regionEast'))}</button>
+        <button class="rtab ${group === 'west' ? 'on' : ''}" data-act="title-region" data-region="west">${esc(t('regionWest'))}</button>
       </div>
       <div class="title-deck">
         ${list.map((n) => `
@@ -4642,12 +4962,12 @@ function renderTitleView(ui) {
     ${!ui.ageConfirmed ? `
       <div class="modal-backdrop blackout" role="dialog" aria-modal="true" aria-label="19세 이상 성인 확인">
         <div class="std-modal glass-4 siege-modal" style="text-align:center;">
-          <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} 19+ ADULT ONLY · 성인 전용 작품</span>
-          <h2>만 19세 이상 연령 확인</h2>
+          <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} ${esc(t('ageEyebrow'))}</span>
+          <h2>${esc(t('ageTitle'))}</h2>
           <p class="cm-text">본 작품 <b>「제국의 혈통」</b>은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 <b>성인 전용(19+) 전략 시뮬레이션</b>입니다. 만 19세 이상 성인만 입장할 수 있습니다.</p>
           <div class="cm-choices two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="btn gold lg" data-act="confirm-age">만 19세 이상 · 입장</button>
-            <button class="btn ghost lg" data-act="leave-age">나가기</button>
+            <button class="btn gold lg" data-act="confirm-age">${esc(t('ageEnter'))}</button>
+            <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>
           </div>
           <span class="muted xs">등장인물은 전원 만 26~32세 성인이며, 기기 내 localStorage에 확인 상태가 저장됩니다.</span>
         </div>
@@ -5203,6 +5523,7 @@ function renderBattleView(s) {
           <span class="pill-soft">${esc(b.weather.name)}</span>
           ${wp ? `<span class="pill-wp">${ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
           ${genCount ? `<span class="badge-gold">등용 명장 +${genCount * 4}%</span>` : ''}
+          ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} ${esc(t('rivalBadge'))} ${b.rivalCount}차전!</span>` : ''}
         </div>
         <div class="bt-right">
           <div class="spirit-pill" title="${esc(ult.name)}: ${esc(ult.desc)}">
@@ -5324,6 +5645,7 @@ function renderBattleView(s) {
 
 
 
+
 function renderTensionDiamond(h, accent) {
   // 4축: 상=욕망, 우=신뢰, 하=경계, 좌=질투 (SVG 정밀 좌표, 라벨 잘림 방지 여유폭)
   const cx = 106, cy = 74, R = 44;
@@ -5378,6 +5700,8 @@ function renderCourtView(s) {
   const yeonProm = (h.id === 2 || h.id === 0)
     ? (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'))
     : null;
+  const hProm = !yeonProm ? getPendingHeroinePromise(s, h.id) : null;
+  const hPromSpec = hProm ? HEROINE_PROMISE_SPECS[h.id] : null;
 
   return `
   <section class="court-view ${auraClass}" style="--h-accent:${tpl.accent}">
@@ -5471,17 +5795,25 @@ function renderCourtView(s) {
                   <button class="mini-pill" data-act="prom-act" data-path="march_zhongdu">곧장 중도 진군</button>
                 </div>
               </div>
-            ` : ''}
+            ` : (hProm && hPromSpec ? `
+              <div class="promise-inline">
+                <strong>${esc(t('promiseTitle'))}: ${esc(hPromSpec.title)}</strong>
+                <p class="xs muted">${esc(hPromSpec.note)}</p>
+                <div class="pi-btns">
+                  ${hPromSpec.paths.map((opt) => `<button class="mini-pill" data-act="prom-h-act" data-hid="${h.id}" data-path="${opt.key}" ${opt.ap && s.dayAP < opt.ap ? 'disabled' : ''} title="${esc(opt.desc)}">${esc(opt.label)}</button>`).join('')}
+                </div>
+              </div>
+            ` : '')}
           </div>
         </div>
 
         <div class="court-actions">
-          <button class="btn ghost" data-act="talk" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('court', 15)} 심야 접견</button>
-          <button class="btn ghost" data-act="feast" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('flame', 15)} 밀실 야연 (350)</button>
-          <button class="btn ghost" data-act="bribe" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('gold', 15)} 황금 밀약 (550)</button>
-          <button class="btn crimson ${nightReady ? 'pulse-btn' : ''}" data-act="night" data-id="${h.id}" ${!nightReady || s.nightAP <= 0 ? 'disabled' : ''}>${ico('night', 15)} 침전 19+ 밀회 ${nightReady ? '(180)' : '(욕망 52+)'}</button>
-          <button class="btn gold" data-act="marry" data-id="${h.id}" ${!canMarry || s.nightAP <= 0 ? 'disabled' : ''}>${ico('dynasty', 15)} ${h.married ? '정실 책봉됨' : '정실 책봉 (500)'}</button>
-          <button class="btn ghost" data-act="conceive" data-id="${h.id}" ${!canConceive || s.nightAP <= 0 ? 'disabled' : ''}>${ico('star', 15)} ${h.hasChildWithEra ? '잉태 완료' : '후계자 잉태'}</button>
+          <button class="btn ghost" data-act="talk" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('court', 15)} ${esc(t('talk'))}</button>
+          <button class="btn ghost" data-act="feast" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('flame', 15)} ${esc(t('feast'))} (350)</button>
+          <button class="btn ghost" data-act="bribe" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('gold', 15)} ${esc(t('bribe'))} (550)</button>
+          <button class="btn crimson ${nightReady ? 'pulse-btn' : ''}" data-act="night" data-id="${h.id}" ${!nightReady || s.nightAP <= 0 ? 'disabled' : ''}>${ico('night', 15)} ${esc(t('night'))} ${nightReady ? '(180)' : '(52+)'}</button>
+          <button class="btn gold" data-act="marry" data-id="${h.id}" ${!canMarry || s.nightAP <= 0 ? 'disabled' : ''}>${ico('dynasty', 15)} ${h.married ? '정실 책봉됨' : `${esc(t('marry'))} (500)`}</button>
+          <button class="btn ghost" data-act="conceive" data-id="${h.id}" ${!canConceive || s.nightAP <= 0 ? 'disabled' : ''}>${ico('star', 15)} ${h.hasChildWithEra ? '잉태 완료' : esc(t('conceive'))}</button>
         </div>
 
         <div class="gift-drawer glass-2">
@@ -5777,7 +6109,11 @@ function renderArchiveView(s) {
     ${sub === 'system' ? `
       <div class="sys-grid">
         <div class="panel-card glass-2">
-          <h3>${ico('volume', 16)} 3채널 오디오 믹서 (BGM · SFX · 성우 보이스)</h3>
+          <h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3>
+          <div class="mixer-row">
+            <label>${esc(t('langLabel'))} (Global Preview)</label>
+            <button class="btn ghost sm" data-act="toggle-lang">${getLang() === 'en' ? 'English (EN) → KR' : '한국어 (KR) → EN'}</button>
+          </div>
           <div class="mixer-row">
             <label>음소거 상태</label>
             <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' 소리 켜짐' : ico('mute', 14) + ' 음소거'}</button>
@@ -6475,6 +6811,7 @@ function renderModalOverlay(s) {
 
 
 
+
 let S = null;
 const UI = {
   pickNation: 0,
@@ -6638,11 +6975,11 @@ function renderApp() {
       </div>
 
       <nav class="top-nav" aria-label="주 메뉴">
-        <button class="nav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 14)} 지도 <kbd>1</kbd></button>
-        <button class="nav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 14)} 전투 <kbd>2</kbd>${S.battle ? '<i class="nav-dot war" title="전투 진행 중"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 14)} 궁정 <kbd>3</kbd>${courtReady ? '<i class="nav-dot rose" title="밀회·위기 이벤트 가능"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 14)} 혈통·창고 <kbd>4</kbd>${hasUnequippedWp ? '<i class="nav-dot gold" title="미장착 병기 있음"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 14)} 서고 <kbd>5</kbd></button>
+        <button class="nav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 14)} ${esc(t('navMap'))} <kbd>1</kbd></button>
+        <button class="nav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 14)} ${esc(t('navBattle'))} <kbd>2</kbd>${S.battle ? '<i class="nav-dot war" title="전투 진행 중"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 14)} ${esc(t('navCourt'))} <kbd>3</kbd>${courtReady ? '<i class="nav-dot rose" title="밀회·위기 이벤트 가능"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 14)} ${esc(t('navDynasty'))} <kbd>4</kbd>${hasUnequippedWp ? '<i class="nav-dot gold" title="미장착 병기 있음"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 14)} ${esc(t('navArchive'))} <kbd>5</kbd></button>
       </nav>
 
       <div class="hud-stats">
@@ -6652,7 +6989,7 @@ function renderApp() {
         <span class="hstat ap">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
         ${(() => {
           const ap = ensureAutopilot(S);
-          const lbl = ap.mode === 'manual' ? '칙령' : ap.mode === 'decree' ? `반자동${apPaused ? ' ⏸' : ' ▶'}` : `오토${apPaused ? ' ⏸' : ' ▶'}`;
+          const lbl = ap.mode === 'manual' ? t('apManual') : ap.mode === 'decree' ? `${t('apDecree')}${apPaused ? ' ⏸' : ' ▶'}` : `${t('apWatch')}${apPaused ? ' ⏸' : ' ▶'}`;
           return `<button class="ap-pill ${ap.mode !== 'manual' ? (apPaused ? 'paused' : 'live') : ''}" data-act="open-decree" title="군주 칙령 반자동/감상 오토 (P)">${lbl}</button>`;
         })()}
         <button class="icon-btn" data-act="open-help" title="단축키·가이드 (?)">?</button>
@@ -6707,6 +7044,12 @@ function updateMapTransformDom() {
 function handleAction(el) {
   const act = el.dataset.act;
   if (!act) return;
+
+  if (act === 'toggle-lang') {
+    const next = setLang(getLang() === 'en' ? 'ko' : 'en');
+    toast(next === 'en' ? 'Language: English (UI Preview)' : '언어: 한국어');
+    renderApp(); return;
+  }
 
   // 19+ 성인 확인 게이트
   if (act === 'confirm-age') {
@@ -6894,6 +7237,7 @@ function handleAction(el) {
     saveWarn(autoSave(S)); renderApp(); return;
   }
   if (act === 'prom-act') { const r = resolveYeonhwaPromise(S, el.dataset.path); toast(r.ok ? '약속 선택이 전선과 궁정에 반영됐습니다!' : r.msg); renderApp(); return; }
+  if (act === 'prom-h-act') { const r = resolveHeroinePromise(S, Number(el.dataset.hid), el.dataset.path); toast(r.ok ? '서약 결단이 전선과 궁정에 반영됐습니다!' : r.msg); renderApp(); return; }
   if (act === 'raid-def') { const r = resolveRaidDefense(S, el.dataset.mode); toast(r.ok ? '반격 경보 대응 완료!' : r.msg); renderApp(); return; }
   if (act === 'fast-forward') { const r = fastForwardToEvent(S); toast(`도약 ${r.stepped}계절 · ${r.reason}`); renderApp(); return; }
   if (act === 'coronation-ff') { S.modal = null; const r = fastForwardToEvent(S); toast(`왕조 도약 ${r.stepped}계절 · ${r.reason}`); renderApp(); return; }

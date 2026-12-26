@@ -9,7 +9,8 @@ import { createInitialState, validateState, serializeState, rollbackTurn, getOwn
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
 import { startBattle, startDefenseBattle, executeTactic, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall } from './src/engine/combat.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
-import { resolveYeonhwaPromise, offerYeonhwaPowPromise, tickPromises } from './src/engine/promises.js';
+import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
+import { getLang, setLang, t } from './src/data/i18n.js';
 import { equipWeapon, giftHeroine, useTool, FAV_GIFT_MULT } from './src/engine/relics.js';
 import { appointHeir, executeSuccession, fastForwardToEvent, checkHeirYouthEvent, resolveHeirYouthEvent } from './src/engine/dynasty.js';
 import { ensureAutopilot, stepAutopilot } from './src/engine/autoPilot.js';
@@ -471,5 +472,52 @@ test('Steam Cloud 양방향 · 손상 시 디스크 복원 · 개발용 AppID �
     passed++; console.log('  [PASS] cloudLoad 부팅 복원 · 충돌 · 시간 초과 · 동시 쓰기 보호');
   } finally { delete globalThis.localStorage; }
 }
+
+// 26. V3.7 나머지 9인 여인 고유 서약 발급·해결·중복 차단
+test('V3.7 나머지 9인 여인 고유 서약 발급·해결·중복 차단', () => {
+  assert.equal(Object.keys(HEROINE_PROMISE_SPECS).length, 9);
+  const s = createInitialState(0, 1);
+  s.gold = 4000; s.food = 4000; s.dayAP = 20;
+  for (const id of [0, 1, 3, 4, 5, 6, 7, 8, 9]) {
+    s.heroines[id].open = true;
+    const p = offerHeroinePromise(s, id, 'honor');
+    assert.ok(p && getPendingHeroinePromise(s, id));
+    const res = resolveHeroinePromise(s, id, 'a');
+    assert.equal(res.ok, true, `promise ${id} failed`);
+    assert.equal(resolveHeroinePromise(s, id, 'a').ok, false);
+  }
+  assert.ok(s.permanentTaxBonus >= 0.09);
+});
+
+// 27. V3.7 적장 숙적(Rival) 2회 조우 판정
+test('V3.7 적장 숙적(Rival) 2회 조우 각인 검증', () => {
+  const s = createInitialState(0, 1);
+  s.food = 20000; s.dayAP = 6; s.nations[0].troops = 18000;
+  startBattle(s, 10);
+  const gen = s.battle.enemyGeneral;
+  assert.equal(s.battle.isRival, false);
+  s.battle = null;
+  startBattle(s, 10);
+  assert.equal(s.battle.enemyGeneral, gen);
+  assert.equal(s.battle.isRival, true);
+  assert.equal(s.battle.rivalCount, 2);
+});
+
+// 28. V3.7 글로벌 KR/EN i18n 전환 및 폴백 검증
+test('V3.7 KR/EN i18n 전환 및 폴백 검증', () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  assert.equal(getLang(), 'ko');
+  assert.equal(t('brandTitle'), '제국의 혈통');
+  setLang('en');
+  assert.equal(getLang(), 'en');
+  assert.equal(t('brandTitle'), 'Legacy of Empires');
+  setLang('ko');
+  delete globalThis.localStorage;
+});
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

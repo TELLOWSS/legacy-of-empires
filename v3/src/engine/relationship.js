@@ -4,7 +4,7 @@ import { getHeroineArc } from '../data/arcs.js';
 import { computeWonderBonuses } from '../data/wonders.js';
 import { NATIONS } from '../data/world.js';
 import { clamp, pushLog, pushChronicle, getRulerBonus, unlockGallery, grantAchievement, autoSave } from './state.js';
-import { offerYeonhwaPowPromise } from './promises.js';
+import { offerYeonhwaPowPromise, offerHeroinePromise } from './promises.js';
 import { sound } from './audio.js';
 
 export function spendNightAP(s, goldCost = 0) {
@@ -42,9 +42,11 @@ export function resolveCapturePact(s, heroineId, choice) {
     addMemory(h, s, `자존심을 지켜 주자 그녀가 먼저 시선을 붙잡았다.`);
   }
   s.selectedHeroine = heroineId;
-  // 요양 함락(연화 id=2) 시 「연화의 붉은 인장」 약속 생성!
+  // 요양 함락(연화 id=2) 시 「연화의 붉은 인장」, 나머지 9인은 각 고유 서약 생성!
   if (city?.id === 10 && heroineId === 2) {
     offerYeonhwaPowPromise(s, choice);
+  } else {
+    offerHeroinePromise(s, heroineId, choice);
   }
   // 직후 적장 처분 → 전리품 언박싱 체인!
   if (s.pendingGeneral) {

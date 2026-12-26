@@ -3,6 +3,7 @@ import { HEROINES } from '../data/heroines.js';
 import { RELICS, RARITY_META } from '../data/relics.js';
 import { NATIONS } from '../data/world.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { getLang, t } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
 import { ico } from './icons.js';
 
@@ -90,7 +91,11 @@ export function renderArchiveView(s) {
     ${sub === 'system' ? `
       <div class="sys-grid">
         <div class="panel-card glass-2">
-          <h3>${ico('volume', 16)} 3채널 오디오 믹서 (BGM · SFX · 성우 보이스)</h3>
+          <h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3>
+          <div class="mixer-row">
+            <label>${esc(t('langLabel'))} (Global Preview)</label>
+            <button class="btn ghost sm" data-act="toggle-lang">${getLang() === 'en' ? 'English (EN) → KR' : '한국어 (KR) → EN'}</button>
+          </div>
           <div class="mixer-row">
             <label>음소거 상태</label>
             <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' 소리 켜짐' : ico('mute', 14) + ' 음소거'}</button>

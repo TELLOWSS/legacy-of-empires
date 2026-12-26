@@ -9,7 +9,8 @@ import { sound } from './engine/audio.js';
 import { doRecruit, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
 import { startBattle, executeTactic, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall } from './engine/combat.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './engine/relationship.js';
-import { resolveYeonhwaPromise, getActivePromiseSummary } from './engine/promises.js';
+import { resolveYeonhwaPromise, resolveHeroinePromise, getActivePromiseSummary } from './engine/promises.js';
+import { getLang, setLang, t } from './data/i18n.js';
 import { equipWeapon, useTool, giftHeroine } from './engine/relics.js';
 import { educateHeir, sponsorHeir, appointHeir, triggerManualSuccession, executeSuccession, fastForwardToEvent, resolveHeirYouthEvent } from './engine/dynasty.js';
 import { ensureAutopilot, stepAutopilot } from './engine/autoPilot.js';
@@ -187,11 +188,11 @@ function renderApp() {
       </div>
 
       <nav class="top-nav" aria-label="주 메뉴">
-        <button class="nav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 14)} 지도 <kbd>1</kbd></button>
-        <button class="nav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 14)} 전투 <kbd>2</kbd>${S.battle ? '<i class="nav-dot war" title="전투 진행 중"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 14)} 궁정 <kbd>3</kbd>${courtReady ? '<i class="nav-dot rose" title="밀회·위기 이벤트 가능"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 14)} 혈통·창고 <kbd>4</kbd>${hasUnequippedWp ? '<i class="nav-dot gold" title="미장착 병기 있음"></i>' : ''}</button>
-        <button class="nav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 14)} 서고 <kbd>5</kbd></button>
+        <button class="nav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 14)} ${esc(t('navMap'))} <kbd>1</kbd></button>
+        <button class="nav-btn ${S.activeTab === 'battle' ? 'on' : ''}" data-act="go-tab" data-tab="battle">${ico('battle', 14)} ${esc(t('navBattle'))} <kbd>2</kbd>${S.battle ? '<i class="nav-dot war" title="전투 진행 중"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'court' ? 'on' : ''}" data-act="go-tab" data-tab="court">${ico('court', 14)} ${esc(t('navCourt'))} <kbd>3</kbd>${courtReady ? '<i class="nav-dot rose" title="밀회·위기 이벤트 가능"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'dynasty' ? 'on' : ''}" data-act="go-tab" data-tab="dynasty">${ico('dynasty', 14)} ${esc(t('navDynasty'))} <kbd>4</kbd>${hasUnequippedWp ? '<i class="nav-dot gold" title="미장착 병기 있음"></i>' : ''}</button>
+        <button class="nav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 14)} ${esc(t('navArchive'))} <kbd>5</kbd></button>
       </nav>
 
       <div class="hud-stats">
@@ -201,7 +202,7 @@ function renderApp() {
         <span class="hstat ap">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
         ${(() => {
           const ap = ensureAutopilot(S);
-          const lbl = ap.mode === 'manual' ? '칙령' : ap.mode === 'decree' ? `반자동${apPaused ? ' ⏸' : ' ▶'}` : `오토${apPaused ? ' ⏸' : ' ▶'}`;
+          const lbl = ap.mode === 'manual' ? t('apManual') : ap.mode === 'decree' ? `${t('apDecree')}${apPaused ? ' ⏸' : ' ▶'}` : `${t('apWatch')}${apPaused ? ' ⏸' : ' ▶'}`;
           return `<button class="ap-pill ${ap.mode !== 'manual' ? (apPaused ? 'paused' : 'live') : ''}" data-act="open-decree" title="군주 칙령 반자동/감상 오토 (P)">${lbl}</button>`;
         })()}
         <button class="icon-btn" data-act="open-help" title="단축키·가이드 (?)">?</button>
@@ -256,6 +257,12 @@ function updateMapTransformDom() {
 function handleAction(el) {
   const act = el.dataset.act;
   if (!act) return;
+
+  if (act === 'toggle-lang') {
+    const next = setLang(getLang() === 'en' ? 'ko' : 'en');
+    toast(next === 'en' ? 'Language: English (UI Preview)' : '언어: 한국어');
+    renderApp(); return;
+  }
 
   // 19+ 성인 확인 게이트
   if (act === 'confirm-age') {
@@ -443,6 +450,7 @@ function handleAction(el) {
     saveWarn(autoSave(S)); renderApp(); return;
   }
   if (act === 'prom-act') { const r = resolveYeonhwaPromise(S, el.dataset.path); toast(r.ok ? '약속 선택이 전선과 궁정에 반영됐습니다!' : r.msg); renderApp(); return; }
+  if (act === 'prom-h-act') { const r = resolveHeroinePromise(S, Number(el.dataset.hid), el.dataset.path); toast(r.ok ? '서약 결단이 전선과 궁정에 반영됐습니다!' : r.msg); renderApp(); return; }
   if (act === 'raid-def') { const r = resolveRaidDefense(S, el.dataset.mode); toast(r.ok ? '반격 경보 대응 완료!' : r.msg); renderApp(); return; }
   if (act === 'fast-forward') { const r = fastForwardToEvent(S); toast(`도약 ${r.stepped}계절 · ${r.reason}`); renderApp(); return; }
   if (act === 'coronation-ff') { S.modal = null; const r = fastForwardToEvent(S); toast(`왕조 도약 ${r.stepped}계절 · ${r.reason}`); renderApp(); return; }

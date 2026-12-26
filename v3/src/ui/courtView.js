@@ -4,7 +4,8 @@ import { NATIONS } from '../data/world.js';
 import { RELIC_BY_ID, RARITY_META } from '../data/relics.js';
 import { esc } from '../engine/state.js';
 import { canEnterNightChamber } from '../engine/relationship.js';
-import { getActivePromiseSummary } from '../engine/promises.js';
+import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
+import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
 
 function renderTensionDiamond(h, accent) {
@@ -62,6 +63,8 @@ export function renderCourtView(s) {
   const yeonProm = (h.id === 2 || h.id === 0)
     ? (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'))
     : null;
+  const hProm = !yeonProm ? getPendingHeroinePromise(s, h.id) : null;
+  const hPromSpec = hProm ? HEROINE_PROMISE_SPECS[h.id] : null;
 
   return `
   <section class="court-view ${auraClass}" style="--h-accent:${tpl.accent}">
@@ -155,17 +158,25 @@ export function renderCourtView(s) {
                   <button class="mini-pill" data-act="prom-act" data-path="march_zhongdu">곧장 중도 진군</button>
                 </div>
               </div>
-            ` : ''}
+            ` : (hProm && hPromSpec ? `
+              <div class="promise-inline">
+                <strong>${esc(t('promiseTitle'))}: ${esc(hPromSpec.title)}</strong>
+                <p class="xs muted">${esc(hPromSpec.note)}</p>
+                <div class="pi-btns">
+                  ${hPromSpec.paths.map((opt) => `<button class="mini-pill" data-act="prom-h-act" data-hid="${h.id}" data-path="${opt.key}" ${opt.ap && s.dayAP < opt.ap ? 'disabled' : ''} title="${esc(opt.desc)}">${esc(opt.label)}</button>`).join('')}
+                </div>
+              </div>
+            ` : '')}
           </div>
         </div>
 
         <div class="court-actions">
-          <button class="btn ghost" data-act="talk" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('court', 15)} 심야 접견</button>
-          <button class="btn ghost" data-act="feast" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('flame', 15)} 밀실 야연 (350)</button>
-          <button class="btn ghost" data-act="bribe" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('gold', 15)} 황금 밀약 (550)</button>
-          <button class="btn crimson ${nightReady ? 'pulse-btn' : ''}" data-act="night" data-id="${h.id}" ${!nightReady || s.nightAP <= 0 ? 'disabled' : ''}>${ico('night', 15)} 침전 19+ 밀회 ${nightReady ? '(180)' : '(욕망 52+)'}</button>
-          <button class="btn gold" data-act="marry" data-id="${h.id}" ${!canMarry || s.nightAP <= 0 ? 'disabled' : ''}>${ico('dynasty', 15)} ${h.married ? '정실 책봉됨' : '정실 책봉 (500)'}</button>
-          <button class="btn ghost" data-act="conceive" data-id="${h.id}" ${!canConceive || s.nightAP <= 0 ? 'disabled' : ''}>${ico('star', 15)} ${h.hasChildWithEra ? '잉태 완료' : '후계자 잉태'}</button>
+          <button class="btn ghost" data-act="talk" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('court', 15)} ${esc(t('talk'))}</button>
+          <button class="btn ghost" data-act="feast" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('flame', 15)} ${esc(t('feast'))} (350)</button>
+          <button class="btn ghost" data-act="bribe" data-id="${h.id}" ${!h.open || h.estranged || s.nightAP <= 0 ? 'disabled' : ''}>${ico('gold', 15)} ${esc(t('bribe'))} (550)</button>
+          <button class="btn crimson ${nightReady ? 'pulse-btn' : ''}" data-act="night" data-id="${h.id}" ${!nightReady || s.nightAP <= 0 ? 'disabled' : ''}>${ico('night', 15)} ${esc(t('night'))} ${nightReady ? '(180)' : '(52+)'}</button>
+          <button class="btn gold" data-act="marry" data-id="${h.id}" ${!canMarry || s.nightAP <= 0 ? 'disabled' : ''}>${ico('dynasty', 15)} ${h.married ? '정실 책봉됨' : `${esc(t('marry'))} (500)`}</button>
+          <button class="btn ghost" data-act="conceive" data-id="${h.id}" ${!canConceive || s.nightAP <= 0 ? 'disabled' : ''}>${ico('star', 15)} ${h.hasChildWithEra ? '잉태 완료' : esc(t('conceive'))}</button>
         </div>
 
         <div class="gift-drawer glass-2">

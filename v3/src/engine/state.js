@@ -4,7 +4,7 @@ import { HEROINES, HEIR_TRAITS } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { unlockPlatformAchievement, cloudMirrorSave } from './platform.js';
 
-export const APP_VERSION = 'V3.6';
+export const APP_VERSION = 'V3.7';
 export const SAVE_VERSION = 3;
 export const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 export const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -83,6 +83,7 @@ export function migrateState(v) {
   if (!Array.isArray(v.recruitedGenerals)) v.recruitedGenerals = [];
   if (!Array.isArray(v.executedGenerals)) v.executedGenerals = [];
   if (!v.usedGenerals || typeof v.usedGenerals !== 'object') v.usedGenerals = {};
+  if (!v.generalEncounters || typeof v.generalEncounters !== 'object') v.generalEncounters = {};
   if (!v.citySiegeBonus || typeof v.citySiegeBonus !== 'object') v.citySiegeBonus = {};
   if (!v.wonderLevels || typeof v.wonderLevels !== 'object') v.wonderLevels = {};
   if (typeof v.permanentTaxBonus !== 'number') v.permanentTaxBonus = 0;
@@ -192,6 +193,7 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     recruitedGenerals: [],
     executedGenerals: [],
     usedGenerals: {},
+    generalEncounters: {},
     promises: [],
     pastEraRecords: [],
     citySiegeBonus: {},

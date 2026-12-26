@@ -173,6 +173,10 @@ try {
   await cdp.click('[data-act="to-title"]');
   await cdp.click('[data-act="open-meta-gallery"]');
   await cdp.shot('16_title_meta_gallery', 300);
+  await cdp.click('[data-act="close-meta-gallery"]');
+  await cdp.click('[data-act="toggle-lang"]');
+  await cdp.shot('17_en_title_i18n', 250);
+  await cdp.click('[data-act="toggle-lang"]');
 
   await verifyOffline(cdp);
   console.log('OVERFLOW:', JSON.stringify({ over1920, over1366, over1280, over390, over390Court, over390Decree, over390Battle }));

@@ -3,6 +3,7 @@ import { NATIONS } from '../data/world.js';
 import { HEROINES } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { getLang, t } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
 import { ico } from './icons.js';
 
@@ -25,14 +26,15 @@ export function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.6 (19+ ADULT)</span>
-        <h1 class="title-logo">제국의 혈통</h1>
-        <p class="title-sub">동방에서 유럽까지 — 10대 제국 · 40거점 · 10인의 치명적 권력자</p>
+        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.7 (19+ ADULT)</span>
+        <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
+        <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
       <div class="title-top-actions">
-        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} 이어하기 · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
-        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} 영구 갤러리 (${meta.nightCgs.length}/10)</button>
-        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} 세부 설정</button>
+        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
+        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} ${esc(t('metaGallery'))} (${meta.nightCgs.length}/10)</button>
+        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} ${esc(t('titleOpts'))}</button>
+        <button class="btn ghost sm" data-act="toggle-lang" title="KR / EN">${getLang() === 'en' ? 'EN' : 'KR'}</button>
         <button class="icon-btn" data-act="toggle-audio" title="소리 토글 (M)">${ico(sound.enabled ? 'volume' : 'mute', 15)}</button>
       </div>
     </div>
@@ -60,7 +62,7 @@ export function renderTitleView(ui) {
             <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} 패업 시작 — ${esc(picked.name)}</button>
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} ${esc(t('startBtn'))} — ${esc(picked.name)}</button>
           </div>
         </div>
       </div>
@@ -83,8 +85,8 @@ export function renderTitleView(ui) {
 
     <div class="title-deck-wrap">
       <div class="title-region-tabs">
-        <button class="rtab ${group === 'east' ? 'on' : ''}" data-act="title-region" data-region="east">동방 · 비단길 (6)</button>
-        <button class="rtab ${group === 'west' ? 'on' : ''}" data-act="title-region" data-region="west">러시아 · 비잔티움 · 유럽 (4)</button>
+        <button class="rtab ${group === 'east' ? 'on' : ''}" data-act="title-region" data-region="east">${esc(t('regionEast'))}</button>
+        <button class="rtab ${group === 'west' ? 'on' : ''}" data-act="title-region" data-region="west">${esc(t('regionWest'))}</button>
       </div>
       <div class="title-deck">
         ${list.map((n) => `
@@ -107,12 +109,12 @@ export function renderTitleView(ui) {
     ${!ui.ageConfirmed ? `
       <div class="modal-backdrop blackout" role="dialog" aria-modal="true" aria-label="19세 이상 성인 확인">
         <div class="std-modal glass-4 siege-modal" style="text-align:center;">
-          <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} 19+ ADULT ONLY · 성인 전용 작품</span>
-          <h2>만 19세 이상 연령 확인</h2>
+          <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} ${esc(t('ageEyebrow'))}</span>
+          <h2>${esc(t('ageTitle'))}</h2>
           <p class="cm-text">본 작품 <b>「제국의 혈통」</b>은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 <b>성인 전용(19+) 전략 시뮬레이션</b>입니다. 만 19세 이상 성인만 입장할 수 있습니다.</p>
           <div class="cm-choices two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="btn gold lg" data-act="confirm-age">만 19세 이상 · 입장</button>
-            <button class="btn ghost lg" data-act="leave-age">나가기</button>
+            <button class="btn gold lg" data-act="confirm-age">${esc(t('ageEnter'))}</button>
+            <button class="btn ghost lg" data-act="leave-age">${esc(t('ageLeave'))}</button>
           </div>
           <span class="muted xs">등장인물은 전원 만 26~32세 성인이며, 기기 내 localStorage에 확인 상태가 저장됩니다.</span>
         </div>

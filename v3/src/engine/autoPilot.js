@@ -4,7 +4,7 @@ import { getAttackableTargets, getOwnedCities, defaultAutopilot } from './state.
 import { doRecruit, doFarm, doTrade, doFortify, doEnvoy, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, pacifyCity, setTax, applySeasonEventChoice, nextSeason } from './economy.js';
 import { startBattle, executeTactic, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall } from './combat.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './relationship.js';
-import { resolveYeonhwaPromise } from './promises.js';
+import { resolveYeonhwaPromise, resolveHeroinePromise } from './promises.js';
 import { executeSuccession, resolveHeirYouthEvent } from './dynasty.js';
 import { WONDERS } from '../data/wonders.js';
 import { SEASON_EVENTS } from '../data/events.js';
@@ -214,13 +214,19 @@ export function stepAutopilot(s) {
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
     }
-    // 약속 대기 체크
-    const pendProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused'));
+    // 약속 대기 체크 (연화 + 나머지 9인 고유 서약 전부 처리!)
+    const pendProm = (s.promises || []).find((p) => p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused'));
     if (pendProm) {
-      if (shouldPause('promise')) return { acted: false, paused: true, reason: '「연화의 붉은 인장」 결단 대기', vibrate: true };
-      const resolved = resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows');
-      if (!resolved.ok) return { acted: false, paused: true, reason: resolved.msg };
-      return { acted: true, reason: '포로 약속 자동 결단' };
+      if (shouldPause('promise')) return { acted: false, paused: true, reason: `「${pendProm.title}」 결단 대기`, vibrate: true };
+      const resolved = pendProm.kind === 'yeona_pow'
+        ? resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows')
+        : resolveHeroinePromise(s, pendProm.heroineId, ap.crisis === 'iron' ? 'b' : 'a');
+      if (!resolved.ok) {
+        // AP 부족 등으로 현재 계절 처리 불가 시 무리하게 멈추지 않고 다음 행동으로 넘김
+        if (s.dayAP <= 0) return { acted: false, paused: true, reason: resolved.msg };
+      } else {
+        return { acted: true, reason: `${pendProm.title} 자동 결단` };
+      }
     }
     // 반란 임박 거점 위무
     const hotCity = owned.find((c) => c.revolt >= 62);
