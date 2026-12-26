@@ -1,0 +1,122 @@
+// 제국의 혈통 V3.0 — 100vh 제로 스크롤 히어로 타이틀 (동방 6 · 서방 4 전 세력 대등 주인공!)
+import { NATIONS } from '../data/world.js';
+import { HEROINES } from '../data/heroines.js';
+import { DIFFICULTIES } from '../data/events.js';
+import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { sound } from '../engine/audio.js';
+import { ico } from './icons.js';
+
+export function renderTitleView(ui) {
+  const picked = NATIONS[ui.pickNation] || NATIONS[0];
+  const heroine = HEROINES[ui.pickNation] || HEROINES[0];
+  const saves = listSaves().filter((x) => !x.empty && !x.corrupt);
+  const meta = loadMeta();
+  const bgUrl = ui.favoriteTitleCg != null && window.ASSETS?.cgs?.[ui.favoriteTitleCg]
+    ? window.ASSETS.cgs[ui.favoriteTitleCg]
+    : (window.ASSETS?.bg?.title || '');
+  const group = ui.titleRegion || 'east';
+  const list = NATIONS.filter((n) => group === 'east' ? (n.region === 'east' || n.region === 'silk') : n.region === 'west');
+
+  return `
+  <section class="title-hero" style="--faction-accent:${picked.color}">
+    <div class="title-bg" style="background-image:url('${bgUrl}')"></div>
+    <div class="title-bg-tint"></div>
+    <div class="title-vignette"></div>
+
+    <div class="title-top">
+      <div class="title-brand">
+        <span class="title-eyebrow">${ico('compass', 13)} LEGACY OF EMPIRES · EURASIA V3.6 (19+ ADULT)</span>
+        <h1 class="title-logo">제국의 혈통</h1>
+        <p class="title-sub">동방에서 유럽까지 — 10대 제국 · 40거점 · 10인의 치명적 권력자</p>
+      </div>
+      <div class="title-top-actions">
+        ${saves.length ? `<button class="btn ghost sm" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 14)} 이어하기 · ${esc(saves[0].nation)} (${esc(saves[0].when)})</button>` : ''}
+        <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 14)} 영구 갤러리 (${meta.nightCgs.length}/10)</button>
+        <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 14)} 세부 설정</button>
+        <button class="icon-btn" data-act="toggle-audio" title="소리 토글 (M)">${ico(sound.enabled ? 'volume' : 'mute', 15)}</button>
+      </div>
+    </div>
+
+    <div class="title-center-stage">
+      <div class="hero-faction-card glass-3">
+        <div class="hero-portrait-frame">
+          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" />
+          <div class="hero-portrait-grad"></div>
+          <span class="hero-region-pill">${picked.region === 'west' ? '서방·유럽' : picked.region === 'silk' ? '비단길' : '동방'}</span>
+        </div>
+        <div class="hero-faction-info">
+          <div class="hero-crest-row">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${picked.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${picked.sealPath}"/></svg>
+            <div>
+              <h2>${esc(picked.name)}</h2>
+              <span class="muted">${esc(picked.rulerTitle)} · ${esc(picked.doctrine)}</span>
+            </div>
+          </div>
+          <p class="hero-fantasy">“${esc(picked.fantasy)}”</p>
+          <div class="hero-meta-grid">
+            <div><span class="k">인연 인물</span><strong>${esc(heroine.name)} (${heroine.age}세)</strong></div>
+            <div><span class="k">주력 전술</span><strong>${esc(picked.bonusCmd)} ×${picked.bonusMult.toFixed(2)}</strong></div>
+            <div><span class="k">초기 군비</span><strong>병력 ${picked.startTroops.toLocaleString()}</strong></div>
+            <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
+          </div>
+          <div class="hero-cta-row">
+            <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 18)} 패업 시작 — ${esc(picked.name)}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${ui.showTitleOpts ? `
+      <div class="title-opts-bar glass-4">
+        <div class="opt-field">
+          <label>군주 이름</label>
+          <input id="inp-ruler" type="text" maxlength="14" value="${esc(ui.rulerInput || picked.defaultRuler)}" placeholder="${esc(picked.defaultRuler)}" />
+        </div>
+        <div class="opt-field">
+          <label>난이도</label>
+          <div class="diff-pills">
+            ${DIFFICULTIES.map((d) => `<button class="pill ${ui.pickDiff === d.id ? 'on' : ''}" data-act="pick-diff" data-id="${d.id}" title="${esc(d.desc)}">${esc(d.name)}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="title-deck-wrap">
+      <div class="title-region-tabs">
+        <button class="rtab ${group === 'east' ? 'on' : ''}" data-act="title-region" data-region="east">동방 · 비단길 (6)</button>
+        <button class="rtab ${group === 'west' ? 'on' : ''}" data-act="title-region" data-region="west">러시아 · 비잔티움 · 유럽 (4)</button>
+      </div>
+      <div class="title-deck">
+        ${list.map((n) => `
+          <button class="deck-card glass-2 ${ui.pickNation === n.id ? 'on' : ''}" style="--c:${n.color}" data-act="pick-nation" data-id="${n.id}">
+            <div class="deck-top">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${n.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${n.sealPath}"/></svg>
+              <strong>${esc(n.name)}</strong>
+            </div>
+            <span class="deck-sub">${esc(n.doctrine)}</span>
+            <span class="deck-heroine">${esc(HEROINES[n.id].name)} · ${esc(n.bonusCmd)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="title-footer">
+      <span>19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.6)</span>
+      <span>단축키: <kbd>1~5</kbd> 탭 · <kbd>P</kbd> 칙령 반자동 · <kbd>Space</kbd> 대사 · <kbd>M</kbd> 음소거</span>
+    </div>
+    ${!ui.ageConfirmed ? `
+      <div class="modal-backdrop blackout" role="dialog" aria-modal="true" aria-label="19세 이상 성인 확인">
+        <div class="std-modal glass-4 siege-modal" style="text-align:center;">
+          <span class="cm-kicker warn" style="justify-content:center;">${ico('skull', 14)} 19+ ADULT ONLY · 성인 전용 작품</span>
+          <h2>만 19세 이상 연령 확인</h2>
+          <p class="cm-text">본 작품 <b>「제국의 혈통」</b>은 성인 간 합의된 관능 로맨스·궁중 치정·배신·전쟁 서사를 다루는 <b>성인 전용(19+) 전략 시뮬레이션</b>입니다. 만 19세 이상 성인만 입장할 수 있습니다.</p>
+          <div class="cm-choices two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn gold lg" data-act="confirm-age">만 19세 이상 · 입장</button>
+            <button class="btn ghost lg" data-act="leave-age">나가기</button>
+          </div>
+          <span class="muted xs">등장인물은 전원 만 26~32세 성인이며, 기기 내 localStorage에 확인 상태가 저장됩니다.</span>
+        </div>
+      </div>
+    ` : ''}
+  </section>`;
+}

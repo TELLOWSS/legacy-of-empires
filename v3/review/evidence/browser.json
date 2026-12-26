@@ -1,0 +1,492 @@
+[
+  {
+    "step": "시작",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6800,
+    "troops": 3800,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "targets": [
+      {
+        "id": "9",
+        "x": 815.382568359375,
+        "y": 326.6902160644531,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "10",
+        "x": 822.4281311035156,
+        "y": 372.09490966796875,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "12",
+        "x": 796.5944213867188,
+        "y": 517.7030334472656,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "18",
+        "x": 964.1220703125,
+        "y": 538.8397216796875,
+        "ok": true,
+        "cover": "circle"
+      }
+    ]
+  },
+  {
+    "step": "초기 지도 390",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6800,
+    "troops": 3800,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "targets": [
+      {
+        "id": "9",
+        "x": 112.87548828125,
+        "y": 316.73033142089844,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "10",
+        "x": 122.90740966796875,
+        "y": 381.3802490234375,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "12",
+        "x": 86.12384033203125,
+        "y": 588.7058715820312,
+        "ok": false,
+        "cover": "ins-owner"
+      },
+      {
+        "id": "18",
+        "x": 324.6597900390625,
+        "y": 618.8015441894531,
+        "ok": false,
+        "cover": "ins-head"
+      }
+    ]
+  },
+  {
+    "step": "초기 지도 1920",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6800,
+    "troops": 3800,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "targets": [
+      {
+        "id": "9",
+        "x": 1226.530517578125,
+        "y": 430.8591613769531,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "10",
+        "x": 1237.1375122070312,
+        "y": 499.2154083251953,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "12",
+        "x": 1198.2451171875,
+        "y": 718.4268188476562,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "18",
+        "x": 1450.4561767578125,
+        "y": 750.2478332519531,
+        "ok": true,
+        "cover": "circle"
+      }
+    ]
+  },
+  {
+    "step": "초기 지도 1280",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6800,
+    "troops": 3800,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "targets": [
+      {
+        "id": "9",
+        "x": 751.5603942871094,
+        "y": 350.7365417480469,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "10",
+        "x": 758.0531311035156,
+        "y": 392.57875061035156,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "12",
+        "x": 734.2463684082031,
+        "y": 526.7623138427734,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "18",
+        "x": 888.6296081542969,
+        "y": 546.2405700683594,
+        "ok": true,
+        "cover": "circle"
+      }
+    ]
+  },
+  {
+    "step": "초기 지도 1366",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6800,
+    "troops": 3800,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "targets": [
+      {
+        "id": "9",
+        "x": 815.382568359375,
+        "y": 326.6902160644531,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "10",
+        "x": 822.4281311035156,
+        "y": 372.09490966796875,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "12",
+        "x": 796.5944213867188,
+        "y": 517.7030487060547,
+        "ok": true,
+        "cover": "circle"
+      },
+      {
+        "id": "18",
+        "x": 964.1220703125,
+        "y": 538.8396911621094,
+        "ok": true,
+        "cover": "circle"
+      }
+    ]
+  },
+  {
+    "step": "징병",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 6420,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "savedTroops": 4749
+  },
+  {
+    "step": "슬롯1 저장",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 6420,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "archive",
+    "modal": null,
+    "loadButtons": [
+      {
+        "x": 1259,
+        "y": 406.125,
+        "ok": true,
+        "cover": "btn ghost sm"
+      },
+      {
+        "x": 1259,
+        "y": 468.875,
+        "ok": true,
+        "cover": "btn ghost sm"
+      },
+      {
+        "x": 1259,
+        "y": 531.625,
+        "ok": false,
+        "cover": "btn ghost sm"
+      },
+      {
+        "x": 1259,
+        "y": 594.375,
+        "ok": false,
+        "cover": "btn ghost sm"
+      }
+    ],
+    "slotTroops": 4749
+  },
+  {
+    "step": "새로고침",
+    "continue": [
+      {
+        "x": 947.390625,
+        "y": 35,
+        "ok": true,
+        "cover": "btn ghost sm"
+      }
+    ],
+    "slotExists": true
+  },
+  {
+    "step": "출정",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "공성",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "화살",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "필살기",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "우회",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "화살",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "우회",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3120,
+    "food": 5570,
+    "troops": 4749,
+    "ownedCities": 4,
+    "relics": 2,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": null
+  },
+  {
+    "step": "화살",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3900,
+    "food": 6170,
+    "troops": 3404,
+    "ownedCities": 5,
+    "relics": 3,
+    "westOpen": false,
+    "tab": "battle",
+    "modal": "capture"
+  },
+  {
+    "step": "위무·등용·상자 후",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6170,
+    "troops": 3824,
+    "ownedCities": 5,
+    "relics": 3,
+    "westOpen": false,
+    "tab": "court",
+    "modal": null
+  },
+  {
+    "step": "접견 후",
+    "nation": 0,
+    "era": 1,
+    "t": 0,
+    "gold": 3600,
+    "food": 6170,
+    "troops": 3824,
+    "ownedCities": 5,
+    "relics": 3,
+    "westOpen": false,
+    "tab": "court",
+    "modal": null,
+    "heroine": {
+      "id": 2,
+      "uid": "g1_h2",
+      "era": 1,
+      "name": "연화",
+      "title": "붉은 인장의 여장군",
+      "age": 29,
+      "origin": 2,
+      "open": true,
+      "capturedFrom": true,
+      "pactCity": "요양",
+      "pactStep": 3,
+      "desire": 46,
+      "trust": 78,
+      "guard": 32,
+      "jealousy": 0,
+      "married": false,
+      "lover": false,
+      "estranged": false,
+      "hasChildWithEra": false,
+      "intimacyCount": 0,
+      "lastNightSeason": -1,
+      "sceneNote": "연화의 시선이 흔들렸다. “군령을 어긴 죄, 오늘 밤 직접 물으시지요.”",
+      "act": 1,
+      "arcDone": false,
+      "pickedBanter": [
+        "talk_a"
+      ],
+      "memories": [
+        "1184년 봄 · 연화의 시선이 흔들렸다. “군령을 어긴 죄, 오늘 밤 직접 물으시지요.”",
+        "1184년 봄 · 자존심을 지켜 주자 그녀가 먼저 시선을 붙잡았다."
+      ]
+    }
+  },
+  {
+    "step": "다음 계절",
+    "nation": 0,
+    "era": 1,
+    "t": 1,
+    "gold": 4325,
+    "food": 7306,
+    "troops": 4114,
+    "ownedCities": 5,
+    "relics": 3,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null
+  },
+  {
+    "step": "종료",
+    "nation": 0,
+    "era": 1,
+    "t": 1,
+    "gold": 4325,
+    "food": 7306,
+    "troops": 4114,
+    "ownedCities": 5,
+    "relics": 3,
+    "westOpen": false,
+    "tab": "map",
+    "modal": null,
+    "errors": []
+  }
+]

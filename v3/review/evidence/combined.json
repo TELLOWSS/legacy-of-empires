@@ -1,0 +1,1195 @@
+[
+  {
+    "i": 0,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112,
+    "timeline": [
+      {
+        "t": 0,
+        "era": 1,
+        "city": "임안",
+        "night": "talk0",
+        "owned": 5
+      },
+      {
+        "t": 1,
+        "era": 1,
+        "city": "복주",
+        "night": "act2",
+        "owned": 6
+      },
+      {
+        "t": 2,
+        "era": 1,
+        "city": "건강",
+        "night": "act3",
+        "owned": 7
+      },
+      {
+        "t": 3,
+        "era": 1,
+        "city": "성도",
+        "night": "birth",
+        "owned": 8
+      },
+      {
+        "t": 4,
+        "era": 1,
+        "city": "하카타",
+        "night": "talk3",
+        "owned": 9
+      },
+      {
+        "t": 5,
+        "era": 1,
+        "city": "나라",
+        "night": "talk4",
+        "owned": 10
+      },
+      {
+        "t": 6,
+        "era": 1,
+        "city": "교토",
+        "night": "talk4",
+        "owned": 11
+      },
+      {
+        "t": 7,
+        "era": 1,
+        "city": "가마쿠라",
+        "owned": 12
+      },
+      {
+        "t": 8,
+        "era": 1,
+        "city": "헤라트",
+        "night": "talk5",
+        "owned": 13
+      },
+      {
+        "t": 9,
+        "era": 1,
+        "city": "부하라",
+        "night": "talk5",
+        "owned": 14
+      },
+      {
+        "t": 10,
+        "era": 1,
+        "city": "우르겐치",
+        "owned": 15
+      },
+      {
+        "t": 11,
+        "era": 1,
+        "city": "사마르칸트",
+        "owned": 16
+      },
+      {
+        "t": 12,
+        "era": 1,
+        "city": "상경",
+        "night": "talk2",
+        "owned": 17
+      },
+      {
+        "t": 13,
+        "era": 1,
+        "city": "요양",
+        "night": "talk2",
+        "owned": 18
+      },
+      {
+        "t": 14,
+        "era": 1,
+        "city": "개봉",
+        "owned": 19
+      },
+      {
+        "t": 15,
+        "era": 1,
+        "city": "중도",
+        "owned": 20
+      },
+      {
+        "t": 16,
+        "era": 1,
+        "city": "트라페준타",
+        "owned": 21
+      },
+      {
+        "t": 17,
+        "era": 1,
+        "city": "니케아",
+        "owned": 22
+      },
+      {
+        "t": 18,
+        "era": 1,
+        "city": "콘스탄티노플",
+        "owned": 23
+      },
+      {
+        "t": 19,
+        "era": 1,
+        "city": "테살로니카",
+        "owned": 24
+      },
+      {
+        "t": 20,
+        "era": 1,
+        "city": "사라이",
+        "owned": 25
+      },
+      {
+        "t": 21,
+        "era": 1,
+        "city": "모스크바",
+        "owned": 26
+      },
+      {
+        "t": 22,
+        "era": 1,
+        "city": "노브고로드",
+        "owned": 27
+      },
+      {
+        "t": 23,
+        "era": 1,
+        "city": "키예프",
+        "owned": 28
+      },
+      {
+        "t": 24,
+        "era": 1,
+        "city": "두브로브니크",
+        "owned": 29
+      },
+      {
+        "t": 25,
+        "era": 1,
+        "city": "크라쿠프",
+        "owned": 30
+      },
+      {
+        "t": 26,
+        "era": 1,
+        "city": "프라하",
+        "owned": 31
+      },
+      {
+        "t": 27,
+        "era": 1,
+        "city": "부다",
+        "owned": 32
+      },
+      {
+        "t": 28,
+        "era": 1,
+        "city": "아헨",
+        "owned": 33
+      },
+      {
+        "t": 29,
+        "era": 1,
+        "city": "밀라노",
+        "owned": 34
+      },
+      {
+        "t": 30,
+        "era": 1,
+        "city": "마르세유",
+        "owned": 35
+      },
+      {
+        "t": 31,
+        "era": 1,
+        "city": "파리",
+        "owned": 36
+      },
+      {
+        "t": 32,
+        "era": 1,
+        "city": "오논",
+        "owned": 37
+      },
+      {
+        "t": 33,
+        "era": 1,
+        "city": "케룰렌",
+        "owned": 38
+      },
+      {
+        "t": 34,
+        "era": 1,
+        "city": "셀렝게",
+        "owned": 39
+      },
+      {
+        "t": 35,
+        "era": 1,
+        "city": "카라코룸",
+        "owned": 40
+      },
+      {
+        "t": 36,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 37,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 38,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 39,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 40,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 41,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 42,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 43,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 44,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 45,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 46,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 47,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 48,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 49,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 50,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 51,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 52,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 53,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 54,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 55,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 56,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 57,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 58,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 59,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 60,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 61,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 62,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 63,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 64,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 65,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 66,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 67,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 68,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 69,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 70,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 71,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 72,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 73,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 74,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 75,
+        "era": 1,
+        "owned": 40
+      },
+      {
+        "t": 76,
+        "era": 2,
+        "night": "talk0",
+        "owned": 40
+      },
+      {
+        "t": 77,
+        "era": 2,
+        "night": "talk0",
+        "owned": 40
+      },
+      {
+        "t": 78,
+        "era": 2,
+        "night": "marry",
+        "owned": 40
+      },
+      {
+        "t": 79,
+        "era": 2,
+        "night": "birth",
+        "owned": 40
+      },
+      {
+        "t": 80,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 81,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 82,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 83,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 84,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 85,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 86,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 87,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 88,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 89,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 90,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 91,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 92,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 93,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 94,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 95,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 96,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 97,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 98,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 99,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 100,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 101,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 102,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 103,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 104,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 105,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 106,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 107,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 108,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 109,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 110,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 111,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 112,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 113,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 114,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 115,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 116,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 117,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 118,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 119,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 120,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 121,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 122,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 123,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 124,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 125,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 126,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 127,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 128,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 129,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 130,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 131,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 132,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 133,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 134,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 135,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 136,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 137,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 138,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 139,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 140,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 141,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 142,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 143,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 144,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 145,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 146,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 147,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 148,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 149,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 150,
+        "era": 2,
+        "owned": 40
+      },
+      {
+        "t": 151,
+        "era": 2,
+        "owned": 40
+      }
+    ]
+  },
+  {
+    "i": 1,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 2,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 3,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 4,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 5,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 6,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 7,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 8,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 13,
+      "award4": 16,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 36,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 9,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 10,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 11,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 12,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 13,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 14,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 15,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 16,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 17,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 18,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  },
+  {
+    "i": 19,
+    "milestones": {
+      "birth1": 3,
+      "award1": 11,
+      "award2": 14,
+      "award4": 14,
+      "award0": 18,
+      "allCities": 36,
+      "era2": 75,
+      "birth2": 79,
+      "era3": 151,
+      "award3": 152
+    },
+    "scandals": 0,
+    "talks": 10,
+    "events": 37,
+    "noCityOrNight": 112
+  }
+]

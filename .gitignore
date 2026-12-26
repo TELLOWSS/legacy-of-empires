@@ -1,0 +1,19 @@
+# Desktop packaging and developer configuration
+/v3/steam/node_modules/
+/v3/steam/dist/
+steam_appid.txt
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+
+# Local QA and build products. Keep v3/dist runtime files and release docs.
+/v3/qa_shots/
+/v3/qa_mobile/
+/v3/review/tmp/
+/제국의혈통_V3.html
+*.log
+Thumbs.db
+.DS_Store
+__pycache__/

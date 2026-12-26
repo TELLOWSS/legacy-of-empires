@@ -1,0 +1,50 @@
+{
+  "app": "LEGACY_OF_EMPIRES_V3",
+  "achievements": [
+    {
+      "id": "ACH_FIRST_CAPTURE",
+      "name": "첫 성문을 열다",
+      "desc": "최초의 적 거점 함락"
+    },
+    {
+      "id": "ACH_REACH_WEST",
+      "name": "유라시아의 지평선",
+      "desc": "러시아·비잔티움·유럽 안개 해방"
+    },
+    {
+      "id": "ACH_GREEK_FIRE",
+      "name": "초록빛 심판",
+      "desc": "그리스의 불 화통 장착 후 공성 실행"
+    },
+    {
+      "id": "ACH_FIRST_NIGHT",
+      "name": "등불이 꺼지는 밤",
+      "desc": "최초의 19+ 비밀 침전 경험"
+    },
+    {
+      "id": "ACH_ANTIDOTE_SAVE",
+      "name": "독잔의 역전",
+      "desc": "해독 영약으로 암살 위기 역전 생존"
+    },
+    {
+      "id": "ACH_FIVE_LOVERS",
+      "name": "만국의 연인",
+      "desc": "5명 이상의 연인·정실 성사"
+    },
+    {
+      "id": "ACH_RELIC_MASTER",
+      "name": "전리품 수집가",
+      "desc": "보물·가보 10종 이상 수집"
+    },
+    {
+      "id": "ACH_GEN3",
+      "name": "영원한 혈통",
+      "desc": "제3대 군주 즉위"
+    },
+    {
+      "id": "ACH_CONQUEROR",
+      "name": "유라시아 패왕",
+      "desc": "거점 22곳 이상 정복"
+    }
+  ]
+}

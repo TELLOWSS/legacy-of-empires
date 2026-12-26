@@ -1,0 +1,17 @@
+{
+  "name": "제국의 혈통 — LEGACY OF EMPIRES",
+  "short_name": "제국의 혈통",
+  "description": "19+ 성인 정복·치정·왕조 전략 시뮬레이션 (동방~유럽 10대 제국 · 40거점 · 반자동 칙령)",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0b0f",
+  "theme_color": "#0a0b0f",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

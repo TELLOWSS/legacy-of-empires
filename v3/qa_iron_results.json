@@ -1,0 +1,77 @@
+{
+  "seasons": 120,
+  "results": [
+    {
+      "difficulty": 0,
+      "runs": 100,
+      "completed": 100,
+      "ended": 0,
+      "stalled": 0,
+      "wins": 0,
+      "losses": 0,
+      "sieges": 0,
+      "rereads": 0,
+      "empty": 0,
+      "longest": 0,
+      "reasons": {},
+      "defWR": null
+    },
+    {
+      "difficulty": 1,
+      "runs": 100,
+      "completed": 100,
+      "ended": 0,
+      "stalled": 0,
+      "wins": 376,
+      "losses": 104,
+      "sieges": 480,
+      "rereads": 0,
+      "empty": 0,
+      "longest": 0,
+      "reasons": {},
+      "defWR": 78.33
+    },
+    {
+      "difficulty": 2,
+      "runs": 100,
+      "completed": 100,
+      "ended": 0,
+      "stalled": 0,
+      "wins": 311,
+      "losses": 547,
+      "sieges": 858,
+      "rereads": 0,
+      "empty": 0,
+      "longest": 0,
+      "reasons": {},
+      "defWR": 36.25
+    },
+    {
+      "difficulty": 3,
+      "runs": 100,
+      "completed": 100,
+      "ended": 0,
+      "stalled": 0,
+      "wins": 350,
+      "losses": 1384,
+      "sieges": 1734,
+      "rereads": 0,
+      "empty": 0,
+      "longest": 0,
+      "reasons": {},
+      "defWR": 20.18
+    }
+  ],
+  "total": {
+    "runs": 400,
+    "completed": 400,
+    "ended": 0,
+    "stalled": 0,
+    "wins": 1037,
+    "losses": 2035,
+    "sieges": 3072,
+    "rereads": 0,
+    "empty": 0,
+    "defWR": 33.76
+  }
+}

@@ -1,0 +1,190 @@
+// 제국의 혈통 V3.0 — 실제 Chrome E2E 검증기 (1920 / 1366 / Steam Deck 1280×800 / 모바일 390×844)
+import { CDP, sleep, waitForJson } from './qa_cdp.mjs';
+import { verifyOffline } from './qa_offline.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(import.meta.dirname);
+const HTML_PATH = path.resolve(ROOT, '..', '제국의혈통_V3.html');
+const OUT_DIR = path.join(ROOT, 'qa_shots');
+fs.mkdirSync(OUT_DIR, { recursive: true });
+
+const CHROME_CANDIDATES = [
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Users\\user\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe',
+  'C:\\Users\\user\\AppData\\Local\\ms-playwright\\chromium-1223\\chrome-win64\\chrome.exe',
+];
+const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
+if (!chromeBin) throw new Error('Chrome binary not found');
+
+const port = 9600 + Math.floor(Math.random() * 350);
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "bloodline_v3_qa_"));
+
+
+const proc = spawn(chromeBin, [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  `--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`, '--window-size=1366,768', 'about:blank',
+], { stdio: 'ignore', windowsHide: true });
+
+try {
+  await waitForJson(`http://127.0.0.1:${port}/json/version`);
+  const list = await waitForJson(`http://127.0.0.1:${port}/json/list`);
+  const cdp = new CDP((list.find((t) => t.type === 'page') || list[0]).webSocketDebuggerUrl, OUT_DIR);
+  await cdp.ready;
+  await cdp.send('Page.enable'); await cdp.send('Runtime.enable'); await cdp.send('Console.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+  await cdp.send('Page.navigate', { url: pathToFileURL(HTML_PATH).href });
+  await sleep(650);
+  if (cdp.errors.length) throw new Error(cdp.errors.join('\n'));
+
+  // 0. 19+ 성인 확인 게이트 검증
+  await cdp.shot('00_age_gate_19plus', 250);
+  await cdp.click('[data-act="confirm-age"]');
+
+  // 1. Title East & West
+  await cdp.shot('01_title_east');
+  await cdp.click('[data-act="title-region"][data-region="west"]');
+  await cdp.click('[data-act="pick-nation"][data-id="7"]'); // 비잔티움
+  await cdp.shot('02_title_west');
+
+  // Switch back to East (고려) to verify Fog-of-War first
+  await cdp.click('[data-act="title-region"][data-region="east"]');
+  await cdp.click('[data-act="pick-nation"][data-id="0"]');
+  await cdp.click('[data-act="start-game"]');
+  await cdp.shot('03_map_fog');
+
+  // 2. Reveal West Frontier (40 cities!) & inspect Diplomacy Council
+  await cdp.click('[data-act="reveal-west"]');
+  await cdp.shot('04_map_eurasia_revealed');
+  await cdp.click('[data-act="open-diplo"]');
+  await cdp.shot('04b_diplomacy_council', 260);
+  await cdp.click('[data-act="close-modal"]');
+  await cdp.click('[data-act="open-help"]');
+  await cdp.shot('04c_help_shortcuts', 240);
+  await cdp.click('[data-act="close-modal"]');
+
+  // 3. Battle with live formation Canvas + Arrow Volley + Greek Fire + Commander Ultimate!
+  await cdp.eval('window.__V3_DEBUG__.forceEquipGreekFire()');
+  await cdp.click('[data-act="select-city"][data-id="10"]'); // 요양 (adjacent to 의주)
+  await cdp.click('[data-act="start-battle"]');
+  await cdp.click('[data-act="tactic"][data-cmd="화살"]', 80);
+  await cdp.shot('05_battle_canvas_volley', 100);
+  await cdp.eval('window.__V3_DEBUG__.getState().battle && (window.__V3_DEBUG__.getState().battle.spirit = 100)');
+  await cdp.click('[data-act="tactic"][data-cmd="공성"]', 80);
+  await cdp.shot('05b_battle_greekfire_fx', 100);
+  await cdp.eval('window.__V3_DEBUG__.getState().battle && (window.__V3_DEBUG__.getState().battle.spirit = 100)');
+  await cdp.click('[data-act="tactic"][data-cmd="필살기"]', 80);
+  await cdp.shot('05c_battle_ult_cutin', 110);
+
+  // Retreat to show other tabs cleanly
+  await cdp.click('[data-act="retreat"]');
+
+  // 3.5 Named General Fate capture modal
+  await cdp.eval("window.__V3_DEBUG__.forceGeneralFate('완안진', 2)");
+  await cdp.shot('05d_general_fate_modal', 300);
+  await cdp.click('[data-act="general-fate"][data-choice="recruit"]');
+
+  // 3.6 V3.6 Capital Fall Cutscene, Incoming Siege, Heir Youth, Royal Decree Autopilot
+  await cdp.eval('window.__V3_DEBUG__.forceCapitalFall(8)');
+  await cdp.shot('05e_capital_fall_cutscene', 320);
+  await cdp.click('[data-act="capital-fall-next"]');
+  await cdp.eval('window.__V3_DEBUG__.forceIncomingSiege(0, 2)');
+  await cdp.shot('05f_incoming_siege', 260);
+  await cdp.eval('window.__V3_DEBUG__.forceHeirYouth()');
+  await cdp.shot('05g_heir_youth', 260);
+  await cdp.eval('window.__V3_DEBUG__.forceDecreeModal()');
+  await cdp.shot('05h_royal_decree_autopilot', 260);
+  await cdp.click('[data-act="close-modal"]');
+
+  // 4. Court 4-axis SVG diamond + Gift drawer
+  await cdp.eval('window.__V3_DEBUG__.forceUnlockHeroineNight(0)');
+  await cdp.shot('06_court_diamond', 350);
+
+  // 5. Loot Unboxing cinematic
+  await cdp.eval("window.__V3_DEBUG__.forceLootUnbox('wp_greekfire', 0)");
+  await cdp.shot('07_unbox_loot', 450);
+  await cdp.click('[data-act="close-unbox"]');
+
+  // 6. Night 19+ blackout CG
+  await cdp.eval('window.__V3_DEBUG__.forceUnlockHeroineNight(0)');
+  await cdp.click('[data-act="night"]');
+  await cdp.shot('08_night_cg', 750);
+  await cdp.click('[data-act="night-pick"][data-style="tender"]', 650);
+  await cdp.click('[data-act="close-modal"]');
+
+  // 7. Dynasty Bloodline SVG Tree + Relic Vault
+  await cdp.click('[data-act="go-tab"][data-tab="dynasty"]');
+  await cdp.shot('09_dynasty_tree_vault', 350);
+
+  // 8. Archive 3-channel audio mixer & rollback
+  await cdp.click('[data-act="go-tab"][data-tab="archive"]');
+  await cdp.click('[data-act="archive-sub"][data-sub="system"]');
+  await cdp.shot('10_archive_audio_mixer', 300);
+
+  // 9. Overflow checks across 4 viewports!
+  await cdp.click('[data-act="go-tab"][data-tab="map"]');
+  const over1366 = await cdp.overflow();
+
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await sleep(250);
+  const over1920 = await cdp.overflow();
+
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(250);
+  const over1280 = await cdp.overflow();
+  await cdp.shot('11_steamdeck_map', 250);
+
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await sleep(260);
+  const over390 = await cdp.overflow();
+  // Test mobile region jump button too!
+  await cdp.click('[data-act="jump-region"][data-region="east"]');
+  await cdp.shot('12_mobile_map_compact', 260);
+  await cdp.click('[data-act="toggle-ins"]');
+  await cdp.shot('13_mobile_map_expanded', 240);
+  await cdp.click('[data-act="toggle-ins"]');
+
+  // Mobile Court & Royal Decree modal
+  await cdp.click('[data-act="go-tab"][data-tab="court"]');
+  const over390Court = await cdp.overflow();
+  await cdp.shot('14_mobile_court', 280);
+  await cdp.click('[data-act="open-decree"]');
+  const over390Decree = await cdp.overflow();
+  await cdp.shot('14b_mobile_decree', 260);
+  await cdp.click('[data-act="close-modal"]');
+
+  // Mobile Battle
+  await cdp.eval('window.__V3_DEBUG__.getState().dayAP = 2; window.__V3_DEBUG__.getState().food = 9000; window.__V3_DEBUG__.getState().nations[0].troops = 4500;');
+  await cdp.click('[data-act="go-tab"][data-tab="map"]');
+  await cdp.click('[data-act="select-city"][data-id="10"]');
+  await cdp.click('[data-act="start-battle"]');
+  await cdp.click('[data-act="tactic"][data-cmd="화살"]', 80);
+  const over390Battle = await cdp.overflow();
+  await cdp.shot('15_mobile_battle', 120);
+
+  // Return to title & test Persistent Meta-Gallery across sessions!
+  await cdp.click('[data-act="retreat"]');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+  await cdp.click('[data-act="go-tab"][data-tab="archive"]');
+  await cdp.click('[data-act="archive-sub"][data-sub="system"]');
+  await cdp.click('[data-act="to-title"]');
+  await cdp.click('[data-act="open-meta-gallery"]');
+  await cdp.shot('16_title_meta_gallery', 300);
+
+  await verifyOffline(cdp);
+  console.log('OVERFLOW:', JSON.stringify({ over1920, over1366, over1280, over390, over390Court, over390Decree, over390Battle }));
+  console.log('ERRORS_COUNT:', cdp.errors.length);
+  if (cdp.errors.length || over1920 || over1366 || over1280 || over390 || over390Court || over390Decree || over390Battle) {
+    if (cdp.errors.length) console.error(cdp.errors.join('\n'));
+    process.exitCode = 1;
+  }
+  cdp.close();
+} finally {
+  proc.kill();
+  await sleep(300);
+  try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch {}
+}
+

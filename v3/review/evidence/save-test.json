@@ -1,0 +1,32 @@
+{
+  "autoAfterRecruit": 3800,
+  "actual": 4749,
+  "list": [
+    {
+      "key": "bloodline_v3_autosave",
+      "label": "자동 저장",
+      "empty": true
+    },
+    {
+      "key": "bloodline_v3_slot_0",
+      "label": "슬롯 1",
+      "empty": true
+    },
+    {
+      "key": "bloodline_v3_slot_1",
+      "label": "슬롯 2",
+      "empty": true
+    },
+    {
+      "key": "bloodline_v3_slot_2",
+      "label": "슬롯 3",
+      "empty": true
+    }
+  ],
+  "direct": [
+    4749,
+    4749,
+    4749,
+    4749
+  ]
+}

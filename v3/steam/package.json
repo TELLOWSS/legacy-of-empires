@@ -1,0 +1,42 @@
+{
+  "name": "legacy-of-empires-v3",
+  "productName": "Legacy of Empires : Throne & Desire",
+  "version": "3.6.0",
+  "author": "Legacy of Empires Studio",
+  "description": "제국의 혈통 V3.6 — Steam PC / Steam Deck Adult-Only 19+ Edition",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.legacyofempires.steam",
+    "productName": "Legacy of Empires",
+    "files": [
+      "main.cjs",
+      "saveMirror.cjs",
+      "preload.cjs"
+    ],
+    "extraResources": [
+      { "from": "../dist", "to": "game" },
+      { "from": "../assets_src/icons/icon-256.png", "to": "icon-256.png" }
+    ],
+    "win": {
+      "icon": "../assets_src/icons/icon-256.png",
+      "signAndEditExecutable": false,
+      "target": ["portable"]
+    },
+    "linux": {
+      "icon": "../assets_src/icons/icon-512.png",
+      "target": ["AppImage"]
+    }
+  }
+}

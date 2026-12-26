@@ -1,0 +1,52 @@
+{
+  "born": 3,
+  "at12": 51,
+  "at18": 75,
+  "era": 2,
+  "newHeroine": {
+    "id": 0,
+    "uid": "g2_h0",
+    "era": 2,
+    "name": "왕도",
+    "title": "제2대 · 봉인된 실록의 왕비",
+    "age": 24,
+    "origin": 0,
+    "open": true,
+    "capturedFrom": false,
+    "pactCity": null,
+    "pactStep": 0,
+    "desire": 36,
+    "trust": 42,
+    "guard": 28,
+    "jealousy": 0,
+    "married": false,
+    "lover": false,
+    "estranged": false,
+    "hasChildWithEra": false,
+    "intimacyCount": 0,
+    "lastNightSeason": -1,
+    "sceneNote": "",
+    "act": 1,
+    "arcDone": false,
+    "pickedBanter": [],
+    "memories": [
+      "제2대 왕린 즉위와 함께 새 인연이 열렸다."
+    ]
+  },
+  "newRuler": {
+    "name": "왕린",
+    "age": 20,
+    "trait": "지략",
+    "scarred": false,
+    "generation": 2
+  },
+  "arc": {
+    "ok": false,
+    "msg": "제2막 해금 조건: 욕망 48 · 신뢰 42+"
+  },
+  "uniqueArcIds": [
+    "0",
+    "1"
+  ],
+  "talk": "개경 왕궁 · 등불 켜진 실록각"
+}

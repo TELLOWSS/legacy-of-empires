@@ -1,0 +1,143 @@
+// 제국의 혈통 V3.0 — 서고 · 갤러리 · 19+ CG 리플레이 · 3채널 오디오 믹서 · 5턴 되감기 · 저장/복원
+import { HEROINES } from '../data/heroines.js';
+import { RELICS, RARITY_META } from '../data/relics.js';
+import { NATIONS } from '../data/world.js';
+import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { sound } from '../engine/audio.js';
+import { ico } from './icons.js';
+
+export function renderArchiveView(s) {
+  const saves = listSaves();
+  const meta = loadMeta();
+  const metSet = new Set([...(s.gallery.heroinesMet || []), ...meta.heroinesMet]);
+  const cgSet = new Set([...(s.gallery.nightCgs || []), ...meta.nightCgs]);
+  const relicSet = new Set([...(s.collectedRelics || []), ...meta.collectedRelics]);
+  const sub = s.archiveSub || 'gallery';
+  const hasDedCg = (id) => Boolean(window.ASSETS?.cgs?.[id]);
+
+  return `
+  <section class="archive-view">
+    <div class="subtab-bar glass-2">
+      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} 영구 인물·침전 갤러리 (${cgSet.size}/10)</button>
+      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} 영구 유물 도감 (${relicSet.size}/${RELICS.length})</button>
+      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} 사운드 · 저장 · 되감기</button>
+    </div>
+
+    ${sub === 'gallery' ? `
+      <div class="archive-grid">
+        <div class="panel-card glass-2">
+          <h3>${ico('star', 16)} 10대 제국 여인 초상화 (${metSet.size}/10 · 세이브 공유 영구 해금)</h3>
+          <div class="gallery-portraits">
+            ${HEROINES.map((h) => {
+              const met = metSet.has(h.id);
+              return `
+                <div class="gp-card ${met ? '' : 'locked'}">
+                  <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
+                  <div class="gp-meta">
+                    <strong>${met ? esc(h.name) : '미조우'}</strong>
+                    <span>${esc(NATIONS[h.nation].name)} · ${h.age}세</span>
+                  </div>
+                  ${!met ? `<div class="lock-veil">${ico('lock', 20)}</div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="panel-card glass-2">
+          <h3>${ico('night', 16)} 비밀 침전 19+ 회상 CG (다시 보기 지원!)</h3>
+          <div class="gallery-cgs">
+            ${HEROINES.map((h) => {
+              const open = cgSet.has(h.id);
+              const src = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || '';
+              return `
+                <div class="gcg-card ${open ? '' : 'locked'}">
+                  <img src="${src}" alt="${esc(h.nightScene.title)}" />
+                  <div class="gcg-info">
+                    <strong>${open ? esc(h.name) + ' · ' + esc(h.nightScene.title) : esc(h.name) + ' · 봉인된 밤'}</strong>
+                    <span>${hasDedCg(h.id) ? '전용 원화 탑재' : '공용 밤무대 · 슬롯 대기'}</span>
+                  </div>
+                  ${open ? `<div class="gcg-actions">
+                    <button class="btn gold sm" data-act="replay-cg" data-id="${h.id}">다시 보기</button>
+                    <button class="btn ghost sm" data-act="set-title-cg" data-id="${h.id}">타이틀 배경</button>
+                  </div>` : `<div class="lock-veil">${ico('lock', 20)}</div>`}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    ` : ''}
+
+    ${sub === 'museum' ? `
+      <div class="panel-card glass-2">
+        <h3>${ico('chest', 16)} 유라시아 24대 보물 · 병기 · 가보 도감</h3>
+        <div class="museum-grid">
+          ${RELICS.map((r) => {
+            const got = relicSet.has(r.id);
+            const meta = RARITY_META[r.rarity];
+            return `
+              <div class="museum-card ${got ? '' : 'locked'}" style="--rc:${meta.color}">
+                <div class="mc-head">
+                  <span class="rarity-dot" style="background:${meta.color}"></span>
+                  <strong>${got ? esc(r.name) : '미발견 유물'}</strong>
+                  <span class="rarity-tag">${meta.label}</span>
+                </div>
+                <p class="muted sm">${got ? esc(r.desc) : `${esc(NATIONS[r.origin].name)} 권역 함락 시 출현`}</p>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${sub === 'system' ? `
+      <div class="sys-grid">
+        <div class="panel-card glass-2">
+          <h3>${ico('volume', 16)} 3채널 오디오 믹서 (BGM · SFX · 성우 보이스)</h3>
+          <div class="mixer-row">
+            <label>음소거 상태</label>
+            <button class="btn ${sound.enabled ? 'gold' : 'ghost'} sm" data-act="toggle-audio">${sound.enabled ? ico('volume', 14) + ' 소리 켜짐' : ico('mute', 14) + ' 음소거'}</button>
+          </div>
+          <div class="mixer-row">
+            <label>배경음악 (BGM) <span>${Math.round(sound.bgmVol * 100)}%</span></label>
+            <input type="range" min="0" max="100" value="${Math.round(sound.bgmVol * 100)}" data-vol="bgm" />
+          </div>
+          <div class="mixer-row">
+            <label>효과음 (SFX) <span>${Math.round(sound.sfxVol * 100)}%</span></label>
+            <input type="range" min="0" max="100" value="${Math.round(sound.sfxVol * 100)}" data-vol="sfx" />
+          </div>
+          <div class="mixer-row">
+            <label>성우 보이스 훅 <span>${Math.round(sound.voiceVol * 100)}%</span></label>
+            <input type="range" min="0" max="100" value="${Math.round(sound.voiceVol * 100)}" data-vol="voice" />
+          </div>
+          <p class="muted sm">※ 외부 성우 파일(<code>dist/audio/voice/h{id}_{cue}.ogg</code>) 배치 시 자동 재생됩니다. 현재는 10대 문명권 Web Audio 선율 + 효과음이 기본 작동합니다.</p>
+        </div>
+
+        <div class="panel-card glass-2">
+          <h3>${ico('undo', 16)} 5계절 되감기 (Rollback)</h3>
+          <p class="muted sm">실수한 출정이나 밀회의 대가를 즉시 되돌립니다. 현재 보유 스냅샷: <strong>${s.rollbackStack?.length || 0} / 5</strong></p>
+          <button class="btn gold" data-act="rollback-turn" ${(s.rollbackStack?.length || 0) === 0 ? 'disabled' : ''}>${ico('undo', 15)} 직전 계절로 되감기</button>
+          <hr class="hairline" />
+          <h3>${ico('save', 16)} 저장 슬롯 & JSON 백업</h3>
+          <div class="slot-list">
+            ${saves.map((sv, i) => `
+              <div class="slot-row">
+                <div>
+                  <strong>${esc(sv.label)} ${sv.inBattle ? '<span class="badge-war">전투 중</span>' : ''}</strong>
+                  <span class="${sv.corrupt ? 'warn-xs' : 'muted sm'}">${sv.corrupt ? `손상된 기록 (${esc(sv.error)})` : sv.empty ? '비어 있음' : `${esc(sv.nation)} · ${esc(sv.ruler)} (${esc(sv.when)}, 거점 ${sv.cities})`}</span>
+                </div>
+                <div class="slot-btns">
+                  ${sv.corrupt ? `<button class="btn danger sm" data-act="delete-slot" data-key="${sv.key}">삭제</button>` : ''}
+                  ${i > 0 ? `<button class="btn ghost sm" data-act="save-slot" data-slot="${i - 1}">저장</button>` : ''}
+                  <button class="btn ghost sm" data-act="load-key" data-key="${sv.key}" ${sv.empty || sv.corrupt ? 'disabled' : ''}>불러오기</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="io-btns">
+            <button class="btn ghost sm" data-act="export-json">JSON 내보내기</button>
+            <label class="btn ghost sm file-btn">JSON 불러오기<input type="file" id="inp-import-json" accept=".json" hidden /></label>
+            <button class="btn danger sm" data-act="to-title">타이틀로</button>
+          </div>
+        </div>
+      </div>
+    ` : ''}
+  </section>`;
+}

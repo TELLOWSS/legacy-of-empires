@@ -1,0 +1,9722 @@
+[
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 93
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 21
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 3
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 30
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 94
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 16
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 79
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 98
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 0,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 12
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 32
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 43
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 98
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 12
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 99
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 2
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 98
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 8
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 24
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 91
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 1,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 63
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 99
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 18
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 11
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 99
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 97
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 89
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 86
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 40
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 46
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 62
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 38
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 2
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 26
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 88
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 97
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 2,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 40
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "요양",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 97
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 30
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 97
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 98
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 87
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 65
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 0,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 2
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "중도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "상경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 1,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "카라코룸",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "의주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "케룰렌",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "오논",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "건강",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 2,
+    "city": "사마르칸트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "하카타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 1
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 39
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 81
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 53
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 3,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "남경",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 73
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 1
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "임안",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 4,
+    "city": "복주",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 39
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "사라이",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 40
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "개봉",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "트라페준타",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "성도",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 96
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 5,
+    "city": "니케아",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "크라쿠프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 23
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "셀렝게",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 6,
+    "city": "우르겐치",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 87
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 6
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "헤라트",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 48
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 2
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 7,
+    "city": "부하라",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "키예프",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "밀라노",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "아헨",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "콘스탄티노플",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 8,
+    "city": "테살로니카",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "프라하",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 74
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 51
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "부다",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 0,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 1,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 0,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 0,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 1,
+    "trials": 100,
+    "wins": 100
+  },
+  {
+    "d": 3,
+    "n": 9,
+    "city": "두브로브니크",
+    "prep": 1,
+    "policy": 2,
+    "trials": 100,
+    "wins": 0
+  }
+]

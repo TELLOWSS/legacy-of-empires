@@ -1,0 +1,83 @@
+/* RC3 */
+:root{--night3:url('@NIGHT@');--war3:url('@WAR@')}
+.start3{color:#deceaf;border-left:2px solid #c59458;padding:6px 14px;margin-bottom:24px;font-size:15px}
+.start3 strong{color:#ffdfa1}.start3 small{display:block;margin-top:3px}
+.rail .brand{padding-block:14px 20px}
+.rail nav .core155 button{font:600 16px/1.4 var(--serif);padding:14px 8px 14px 18px;margin:3px 0;border-bottom:1px solid #2c3b42}
+.rail nav .core155 button:before{content:'◆';font-size:9px;vertical-align:middle;margin-right:12px;color:#a08b63}
+.rail nav .core155 button.active:before{color:#ffdca5}.rail nav .more155{text-align:center}
+.rail nav .more155,.rail .settings summary{background:#101e28;color:#c6ced1}
+#panel155{background:linear-gradient(145deg,#142630,#0c151d);border-color:#33434b}
+.eyeline,.stages3 em{font:600 12px/1.5 'Malgun Gothic',sans-serif;color:#ffd993;letter-spacing:.12em}
+.missions3{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.missions3 article,.letter3,.heir3{border:1px solid #987747;border-radius:7px;position:relative;margin:0;overflow:hidden}
+.missions3 article{padding:clamp(18px,2vw,38px);min-height:310px;display:flex;flex-direction:column;justify-content:end;background-size:cover;background-position:68% 50%;isolation:isolate}
+.missions3 article:before,.letter3:before,.heir3:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#07111af2,#07111ab5 39%,transparent 80%),linear-gradient(0deg,#080e16f7,transparent 70%)}
+.missions3 .war3{background-image:var(--war3)}.missions3 .love3{background-image:var(--night3);border-color:#935950}
+.missions3 .love3:before{background:linear-gradient(90deg,#210e15ed,#210e15a6 40%,transparent 80%),linear-gradient(0deg,#17090efc,transparent 70%)}
+.missions3 .love3 .eyeline{color:#ffa698}
+.missions3 h2,.heir3 h2,.letter3 h2{font-size:clamp(24px,2vw,36px);color:#fff0cf;letter-spacing:-.05em;margin:22px 0 8px;text-shadow:0 2px 6px #0e0909}
+.missions3 p{margin:0;color:#efdcba;font-size:14px}
+.missions3 .eyeline{margin-bottom:auto}
+.missions3 button,.letter3 button,.heir3 button{background:#0b1821ad;border-color:#b9976d;color:#ffebc1;font-size:14px;margin:0 8px 0 0}
+.missions3 button:first-of-type,.pact3 button:first-of-type,.heir3 button:first-of-type{background:linear-gradient(#fbe3b6,#daa95c);color:#281700;border-color:#ffe2a8}
+.missions3 .love3 button:first-child{background:linear-gradient(#aa4334,#7d251e);border-color:#df9770;color:#fff2d2}
+.missions3 button:first-child:hover,.heir3 button:first-of-type:hover,.pact3 button:first-of-type:hover:not(:disabled){background:#ffdf97;color:#311a10}
+.force3{width:min(220px,80%);height:4px;background:#ae4934;margin-top:10px}.force3 i{height:100%;display:block;background:#d6bf82}
+.advice3{font-size:15px;color:#fff2d7;line-height:1.65;text-shadow:0 2px 3px #000;margin:16px 0 20px;max-width:84%;min-height:48px}
+.stages3,.recap3,.alert3,.offer3,.tip3{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stages3{flex-wrap:nowrap;margin-bottom:16px;gap:0}
+.stages3 button{flex:1;margin:0;border-width:0 0 2px;border-radius:0;min-width:0;background:#0d1a23;color:#b3bcc3;padding:8px 0;font-size:14px}
+.stages3 button.here{border-color:#f6c97b;background:linear-gradient(#282521,#3f3021);color:#ffe8b6}
+.stages3 em{margin-right:9px;font-family:Georgia}
+.recap3,.alert3,.tip3,.offer3,.pact3{border-left:3px solid #d0974e;background:#091720;margin:14px 0;padding:12px 16px;font-size:14px}
+.recap3 b,.pact3 b{color:#ffdc9e}.recap3>*:last-child,.offer3 button,.alert3 button{margin-left:auto}
+.alert3,.pact3{background:#2a2023;color:#f4ddc3;border-color:#df815e}
+.walk3 p{color:#ccdadc;margin:10px 10px}.walk3 b,.tip3,.offer3{color:#ffdea8}
+#panel155 h3 small{font:12px system-ui}
+.tail3>summary{background:none;font-weight:400;border:0;text-align:center;color:#a7b9bc}
+.dirs3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dirs3 article{padding:16px;margin:0}
+.dirs3 h3{color:#ffd18a;margin:0}.dirs3 p{color:#afbbc2;font-size:13px}
+.dirs3 button,.links3 button{font-size:14px;margin:3px;padding:7px 11px}
+.links3{margin:12px 0}
+.faces3,.meters3,.meet3{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr));margin:10px 0}
+.faces3 button,.meet3 button{padding:8px;margin:0}
+.faces3 button small,.meet3 button small{display:block;font-weight:400;font-size:12px}
+.faces3 button[aria-pressed=true]{background:#63291f;border-color:#efae79;color:#ffdfad}
+.letter3,.heir3{padding:24px 30px;background-position:center 36%;background-size:cover;min-height:208px;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.letter3:before{background:linear-gradient(90deg,#100e1cf7,#20101bbe 66%,#21090938)}
+.letter3>div{width:72%}
+.letter3 p{color:#fff3dc;font:600 clamp(16px,1.27vw,22px)/1.75 var(--serif);text-shadow:0 2px 5px #130709}
+.letter3 img{position:absolute;right:5%;height:100%;width:23%;object-fit:cover;object-position:center 12%;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.letter3 h2,.heir3 h2{margin-top:8px}
+.letter3.night3{min-height:clamp(260px,27vw,495px);background-image:var(--night3);background-position:70% 40%}
+.letter3.night3>div{width:52%}.letter3.night3:before{background:linear-gradient(90deg,#1e0a12ea,#210d14a1 45%,transparent 75%)}
+.meters3{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));padding:4px 0}.meters3 div{font-size:13px;color:#d8dbdd}.meters3 b{color:#ffcc92;margin-left:8px}.meters3 progress{display:block;width:100%;height:9px;margin:4px 0;accent-color:#e3bd80}.meters3 div:first-child progress{accent-color:#df716a}
+.meet3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.meet3 button{min-height:66px;color:#ffe7bc;background:#25333b}
+.meet3 button[aria-label="등불을 끈다"],.meet3 button[aria-label="혼인을 제안한다"]{background:linear-gradient(130deg,#833425,#511927);border-color:#c7785a}
+.meet3 button:disabled{opacity:.57}
+.hint3{display:block;color:#b6c4cb;font-size:13px;line-height:1.65;margin:9px 0}
+.heir3{display:block;background-image:var(--epic);background-position:55% 26%;min-height:230px}.heir3 p{max-width:60%;margin-bottom:22px}
+@media(max-width:1100px){.missions3 article{padding:18px}.advice3{max-width:97%;font-size:14px}}
+@media(max-width:920px){
+ .rail nav{display:grid!important;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible}
+ .rail nav .core155 button,.rail nav .more155{min-width:0;min-height:42px;padding:7px 1px;text-align:center;white-space:normal;margin:0;font:600 13px system-ui;order:0}
+ .rail nav .more155{font-size:0}.rail nav .more155:after{font-size:13px;content:'전체'}.rail nav .core155 button:before{display:none}
+ .missions3 article{min-height:280px}.letter3.night3>div{width:57%}.rail .settings summary{margin:0}
+}
+@media(max-width:700px){
+ .rail nav{grid-template-columns:1.65fr 1fr 1fr 1fr 1fr 1fr 1fr;gap:2px}
+ .rail nav .core155 button,.rail nav .more155:after{font-size:12px;letter-spacing:-.06em}
+ .missions3,.dirs3{grid-template-columns:1fr;gap:10px}
+ .missions3 article{min-height:225px;padding:16px}.missions3 h2{margin:10px 0 4px}.missions3 .advice3{margin:9px 0;min-height:0;font-size:13px}
+ .stages3 button{font-size:12px}.stages3 em{display:block;font-size:10px;margin:0}.stages3{margin-bottom:10px}
+ .faces3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.faces3 button{padding:5px}.faces3 button small{font-size:11px}
+ .letter3,.heir3{padding:14px;min-height:184px}.letter3 img{right:0;width:30%}.letter3 p,.letter3 h2{margin:6px 0}.letter3 p{font-size:14px}.letter3>div{width:68%}
+ .letter3.night3{padding-top:154px;background-position:74% center;min-height:340px}.letter3.night3>div{width:100%}.letter3.night3:before{background:linear-gradient(0deg,#1a0810 0%,#210d14cf 46%,transparent 70%)}
+ .meet3,.meters3{grid-template-columns:1fr 1fr}.meters3{gap:3px 10px}.meet3 button{font-size:14px;padding:7px 3px}.meet3 button small{font-size:11px}
+ .pact3,.offer3,.recap3,.alert3,.tip3{padding:10px}.pact3 button,.heir3 button{padding:9px 7px;font-size:13px}
+ .heir3 p{max-width:90%}.heir3{background-position:65%}.walk3 p{font-size:14px}
+ .eyeline{font-size:11px}.rail{top:0}.links3 button{font-size:13px;padding:6px 8px}
+}
+@media(max-width:360px){.rail nav .core155 button,.rail nav .more155:after{font-size:11px}.rail nav .core155 button{padding-inline:0}.missions3 article{padding:13px}}
+

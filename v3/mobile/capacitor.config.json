@@ -1,0 +1,17 @@
+{
+  "appId": "com.legacyofempires.bloodline",
+  "appName": "제국의 혈통",
+  "webDir": "../dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0a0b0f",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#0a0b0f",
+    "contentInset": "always"
+  }
+}
