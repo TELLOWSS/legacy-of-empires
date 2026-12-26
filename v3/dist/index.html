@@ -45,6 +45,10 @@
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -142,9 +146,14 @@ kbd {
 
 /* ================= 100vh 제로 스크롤 타이틀 ================= */
 .title-hero {
-  position: relative; width: 100%; height: 100vh; min-height: 620px; overflow: hidden;
+  position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: auto;
+  overflow-x: clip; overflow-y: auto;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 20px 28px 14px; background: var(--bg-void);
+  padding: max(18px, var(--sat)) max(24px, var(--sar)) max(14px, var(--sab)) max(24px, var(--sal));
+  background: var(--bg-void);
+}
+@media (min-width: 1120px) and (min-height: 700px) {
+  .title-hero { height: 100dvh; overflow: hidden; }
 }
 .title-bg {
   position: absolute; inset: 0; background-size: cover; background-position: center;
@@ -222,10 +231,10 @@ kbd {
 
 /* ================= 인게임 앱 쉘 & Sky-Shift ================= */
 .app-shell {
-  min-height: 100vh; display: flex; flex-direction: column; position: relative;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; position: relative;
   background: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--faction-accent) 10%, #101219), #090a0e 65%);
 }
-.app-shell.tab-map, .app-shell.tab-battle { height: 100vh; overflow: hidden; }
+.app-shell.tab-map, .app-shell.tab-battle { height: 100vh; height: 100dvh; overflow: hidden; }
 .app-shell.mode-night {
   background: radial-gradient(circle at 50% 0%, rgba(120,42,60,0.18), #09090f 65%);
 }
@@ -233,7 +242,8 @@ kbd {
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 16px; border-bottom: 1px solid var(--border);
+  padding: max(8px, var(--sat)) max(16px, var(--sar)) 8px max(16px, var(--sal));
+  border-bottom: 1px solid var(--border);
   background: rgba(11,13,19,0.9); backdrop-filter: blur(18px);
 }
 .tb-brand { display: flex; align-items: center; gap: 10px; }
@@ -529,7 +539,7 @@ kbd {
 
 /* ================= 3. 풀블리드 VN 궁정 ================= */
 .court-view {
-  position: relative; flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 54px); overflow: hidden;
+  position: relative; flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 54px); min-height: calc(100dvh - 54px); overflow: hidden;
 }
 .court-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(0.32) blur(2px); }
 .court-ambient {
@@ -538,7 +548,7 @@ kbd {
 }
 .court-view.aura-jealous .court-ambient { background: radial-gradient(circle at 50% 40%, rgba(201,42,56,0.34), transparent 62%); }
 
-.court-roster { position: relative; z-index: 4; margin: 10px 0 10px 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 74px); overflow-y: auto; }
+.court-roster { position: relative; z-index: 4; margin: 10px 0 10px 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 74px); max-height: calc(100dvh - 74px); overflow-y: auto; }
 .roster-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--gold-soft); padding: 0 2px; }
 .roster-strip { display: flex; flex-direction: column; gap: 4px; }
 .roster-card {
@@ -677,8 +687,10 @@ kbd {
 
 /* ================= 6. 시네마틱 모달 · 언박싱 · 19+ 암전 ================= */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 90; padding: 20px;
-  display: flex; align-items: center; justify-content: center;
+  position: fixed; inset: 0; z-index: 90;
+  padding: max(14px, var(--sat)) max(14px, var(--sar)) max(14px, var(--sab)) max(14px, var(--sal));
+  display: flex; align-items: safe center; justify-content: center; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: rgba(6,7,11,0.78); backdrop-filter: blur(8px);
   animation: fadeIn 0.16s ease-out;
 }
@@ -690,7 +702,7 @@ kbd {
 .skip-hint { font-size: 10.5px; color: rgba(240,215,154,0.55); align-self: flex-end; margin-top: -6px; }
 .modal-backdrop.blackout { background: rgba(2,2,4,0.96); backdrop-filter: blur(12px); }
 
-.cine-modal { position: relative; width: min(860px, 100%); max-height: 92vh; overflow-y: auto; }
+.cine-modal { position: relative; width: min(860px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px); overflow-y: auto; }
 .cm-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0.24; border-radius: var(--radius); }
 .cm-body { position: relative; z-index: 2; display: grid; grid-template-columns: 240px 1fr; gap: 20px; padding: 22px; }
 .cm-portrait { border-radius: 12px; overflow: hidden; border: 1px solid var(--h-accent); aspect-ratio: 3/4; background: #0d0f14; }
@@ -727,8 +739,9 @@ kbd {
 
 /* 언박싱 모달 */
 .unbox-modal {
-  position: relative; width: min(460px, 100%); padding: 32px 26px; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 18px; overflow: hidden;
+  position: relative; width: min(460px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px); overflow-y: auto;
+  padding: 28px 22px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
   border-color: var(--rc); box-shadow: 0 0 60px var(--rg);
 }
 .unbox-rays {
@@ -751,11 +764,12 @@ kbd {
 
 /* 19+ 암전 침전 CG */
 .night-modal {
-  width: min(880px, 100%); max-height: 94vh; overflow: hidden; display: flex; flex-direction: column; border-radius: 16px;
+  width: min(880px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--h-accent) 60%, var(--gold)); background: #0a090d;
   box-shadow: 0 0 80px rgba(0,0,0,0.9);
 }
-.night-cg-wrap { position: relative; width: 100%; height: min(52vh, 420px); overflow: hidden; background: #000; flex-shrink: 0; }
+.night-cg-wrap { position: relative; width: 100%; height: min(46dvh, 420px); overflow: hidden; background: #000; flex-shrink: 0; }
 .night-cg-img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: transform 0.8s ease; }
 .night-cg-img.ken-burns { animation: kenBurns 14s ease-in-out infinite alternate; }
 @keyframes kenBurns { from { transform: scale(1.0); } to { transform: scale(1.09); } }
@@ -764,9 +778,9 @@ kbd {
   position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 999px;
   background: rgba(10,8,14,0.8); border: 1px solid rgba(201,92,99,0.6); font-size: 11px; color: #ffcad0;
 }
-.night-caption { padding: 14px 22px 18px; display: flex; flex-direction: column; gap: 10px; border: 0; border-radius: 0; overflow-y: auto; }
+.night-caption { padding: 14px 22px 18px; display: flex; flex-direction: column; gap: 10px; border: 0; border-radius: 0; }
 
-.std-modal { width: min(560px, 100%); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.std-modal { width: min(560px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px); overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 
 .map-view.season-0 .map-bg-img { filter: saturate(1.06) brightness(1.02); }
 .map-view.season-1 .map-bg-img { filter: saturate(1.12) brightness(1.04); }
@@ -883,7 +897,7 @@ kbd {
   .dyn-two-col, .sys-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 820px) and (min-height: 521px) {
   html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
   button, .map-stage, .mobile-nav, .topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   button:active:not(:disabled), .mnav-btn:active { transform: scale(0.97); }
@@ -904,7 +918,7 @@ kbd {
   .royal-chest-art::before { filter: none !important; opacity: 0.3; }
   .mob-zoom-extra { display: none !important; }
   .mob-only-inline { display: inline; }
-  .title-hero { height: auto; min-height: 100dvh; padding: 12px 12px 20px; gap: 8px; }
+  .title-hero { height: auto; min-height: 100dvh; padding: max(12px, var(--sat)) max(12px, var(--sar)) max(20px, var(--sab)) max(12px, var(--sal)); gap: 8px; }
   .title-logo { font-size: 32px; }
   .title-sub { font-size: 12px; }
   .title-top-actions .btn.sm, .title-hero .icon-btn, .rtab { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
@@ -920,11 +934,11 @@ kbd {
   .title-deck { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .deck-card { padding: 9px 10px; min-height: 44px; }
 
-  .topbar { flex-wrap: wrap; padding: 4px 8px; gap: 3px; background: rgba(10,12,18,0.97); }
+  .topbar { flex-wrap: wrap; padding: max(4px, var(--sat)) max(8px, var(--sar)) 4px max(8px, var(--sal)); gap: 3px; background: rgba(10,12,18,0.97); }
   .top-nav { display: none; }
   .topbar .icon-btn { min-width: 32px; min-height: 32px; padding: 0; }
   .hud-stats { flex: 1 0 100%; justify-content: space-between; font-size: 11px; gap: 4px; overflow-x: auto; align-items: center; }
-  .coach-bar { padding: 3px 8px; font-size: 10.5px; gap: 6px; white-space: nowrap; }
+  .coach-bar { padding: 3px max(8px, var(--sar)) 3px max(8px, var(--sal)); font-size: 10.5px; gap: 6px; white-space: nowrap; }
   .coach-bar > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
   .coach-bar .mini-pill { min-height: 26px; padding: 2px 9px; flex-shrink: 0; }
   .mg-head { flex-wrap: nowrap; align-items: center; }
@@ -934,13 +948,13 @@ kbd {
   .mob-toggle-btn { display: inline-flex; min-height: 32px; padding: 4px 9px; align-items: center; }
   .mob-only-meta { display: inline; font-family: var(--font-sans); font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 6px; }
 
-  .app-shell.tab-map, .app-shell.tab-battle { height: 100dvh; overflow: hidden; }
-  .app-shell.tab-map { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .app-shell.tab-map, .app-shell.tab-battle { height: 100vh; height: 100dvh; overflow: hidden; }
+  .app-shell.tab-map { padding-bottom: calc(54px + var(--sab)); }
   .app-shell.tab-battle .coach-bar { display: none; }
   .map-stage { flex: 1; height: auto; min-height: 0; touch-action: none; }
-  .battle-stage { flex: 1; height: auto; min-height: 0; padding: 5px 8px calc(58px + env(safe-area-inset-bottom)); gap: 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .battle-stage { flex: 1; height: auto; min-height: 0; padding: 5px max(8px, var(--sar)) calc(58px + var(--sab)) max(8px, var(--sal)); gap: 4px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .map-canvas-box { width: auto; height: 100%; max-width: none; }
-  .map-top-stack { top: 4px; left: 6px; right: 6px; max-width: none; gap: 3px; align-items: stretch; }
+  .map-top-stack { top: 4px; left: max(6px, var(--sal)); right: max(6px, var(--sar)); max-width: none; gap: 3px; align-items: stretch; }
   .map-top-left { font-size: 11px; padding: 3px 7px; gap: 5px; justify-content: space-between; background: rgba(11,13,19,0.92); }
   .map-top-left .btn.sm { min-height: 30px; padding: 3px 8px; font-size: 10.5px; }
   .mob-ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
@@ -961,7 +975,7 @@ kbd {
 
   /* 모바일 접이식 바텀시트 인스펙터 (컴팩트 액션 그리드 → 지도 시야 극대화!) */
   .map-inspector {
-    top: auto; left: 6px; right: 6px; bottom: 92px; width: auto;
+    top: auto; left: max(6px, var(--sal)); right: max(6px, var(--sar)); bottom: 92px; width: auto;
     padding: 6px 8px; gap: 4px; max-height: min(44dvh, calc(100% - 178px));
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: rgba(12,14,20,0.95);
@@ -982,7 +996,7 @@ kbd {
 
   /* 모바일 하단 명령 독 (2행 균등 배치 — 가로 스크롤 제로!) */
   .map-bottom-dock {
-    bottom: 4px; left: 6px; right: 6px; transform: none; max-width: none;
+    bottom: 4px; left: max(6px, var(--sal)); right: max(6px, var(--sar)); transform: none; max-width: none;
     display: flex; flex-direction: column; gap: 3px; padding: 4px; overflow: visible;
   }
   .dock-row-eco { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 3px; width: 100%; }
@@ -1016,12 +1030,12 @@ kbd {
   .tb-top kbd { display: none; }
   .bonus-tag { font-size: 10px; padding: 0 3px; }
   .battle-feed { display: none; }
-  .court-stage { grid-template-columns: 1fr; padding: 8px 10px calc(76px + env(safe-area-inset-bottom)); gap: 10px; }
+  .court-stage { grid-template-columns: 1fr; padding: 8px max(10px, var(--sar)) calc(76px + var(--sab)) max(10px, var(--sal)); gap: 10px; }
   .court-stage .btn.sm, .dynasty-view .btn.sm, .archive-view .btn.sm, .archive-view .subtab { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
   .dynasty-view .btn.sm, .modal-card .btn.sm, .dr-btns .mini-pill, .decree-pills .mini-pill { min-height: 36px; }
   .voice-preview-grid .btn { min-height: 38px; font-size: 11.5px; }
   .portrait-wrap { max-width: 196px; margin: 0 auto; touch-action: pan-y; }
-  .night-cg-wrap { height: min(40vh, 320px); }
+  .night-cg-wrap { height: min(38dvh, 300px); }
   .night-caption { padding: 12px 14px 14px; gap: 8px; }
   .cp-top-grid { grid-template-columns: 1fr; }
   .court-actions { grid-template-columns: repeat(2, 1fr); }
@@ -1038,23 +1052,23 @@ kbd {
   .match-tag.warn { background: #2e2512; }
   .map-legend { display: none; }
 
-  .dynasty-view, .archive-view { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); }
+  .dynasty-view, .archive-view { padding: 12px max(12px, var(--sar)) calc(86px + var(--sab)) max(12px, var(--sal)); }
   .archive-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
   .mobile-nav {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
     background: rgba(10,12,17,0.985); border-top: 1px solid var(--border);
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    padding: 4px max(4px, var(--sar)) max(4px, var(--sab)) max(4px, var(--sal));
   }
   .mnav-btn {
     display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; justify-content: center;
     background: transparent; border: 0; color: var(--muted); font-size: 10.5px; padding: 3px 2px;
   }
   .mnav-btn.on { color: var(--gold-soft); }
-  .toast { top: calc(4px + env(safe-area-inset-top)); z-index: 140; max-width: 92vw; text-align: center; font-size: 11px; padding: 5px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast { top: calc(var(--sat) + 68px); z-index: 140; max-width: calc(100% - var(--sal) - var(--sar) - 16px); text-align: center; font-size: 11px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
-@media (max-width: 820px) and (max-height: 770px) {
-  .battle-stage { gap: 3px; padding: 4px 6px calc(56px + env(safe-area-inset-bottom)); }
+@media (max-width: 820px) and (min-height: 521px) and (max-height: 770px) {
+  .battle-stage { gap: 3px; padding: 4px max(6px, var(--sar)) calc(56px + var(--sab)) max(6px, var(--sal)); }
   .battle-topbar { padding: 3px 6px; font-size: 10.5px; }
   .battle-topbar .btn.sm { min-height: 32px; font-size: 10.5px; padding: 3px 7px; }
   .tug-wrap { padding: 3px 7px; }
@@ -1070,7 +1084,7 @@ kbd {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* 스마트폰 가로모드(예: 844×390) 전용 컴팩트 레이아웃 */
+/* 스마트폰 가로모드(예: 667×375, 844×320, 844×390, 915×412) 전용 — 세로 규칙과 완전 분리 */
 @media (max-width: 960px) and (max-height: 520px) {
   .glass-1, .glass-2, .glass-3, .glass-4, .topbar, .map-top-left, .map-inspector, .modal-backdrop, .fullbleed-cine .cm-content {
     backdrop-filter: none !important;
@@ -1079,7 +1093,9 @@ kbd {
   .march-ribbon, .march-ribbon.active, .sel-ring-solid, .fortress-art-img { filter: none !important; }
   .court-bg.ken-burns-slow, .fullbleed-cine .cm-bg.ken-burns { animation: none !important; filter: brightness(0.62) !important; }
   button, .map-stage, .topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .title-hero { height: auto; min-height: 100dvh; padding: 8px 14px 14px; gap: 6px; }
+  .mobile-nav, .mob-ctrl-row, .mob-toggle-btn, .mob-only-meta { display: none !important; }
+  .app-shell.tab-map { padding-bottom: 0; }
+  .title-hero { height: auto; min-height: 100dvh; padding: max(8px, var(--sat)) max(14px, var(--sar)) max(14px, var(--sab)) max(14px, var(--sal)); gap: 6px; overflow-y: auto; }
   .title-head { gap: 8px; }
   .title-logo { font-size: 26px; }
   .title-sub { font-size: 11px; }
@@ -1088,30 +1104,47 @@ kbd {
   .hero-faction-info { padding: 10px 14px; gap: 5px; }
   .hero-crest-row h2 { font-size: 20px; }
   .hero-fantasy { font-size: 12px; line-height: 1.35; }
-  .topbar { padding: 4px 10px; gap: 6px; }
-  .tb-brand strong { font-size: 13px; white-space: nowrap; }
-  .tb-brand span { font-size: 10px; white-space: nowrap; }
-  .nav-btn { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+  .topbar { flex-wrap: nowrap; padding: max(3px, var(--sat)) max(8px, var(--sar)) 3px max(8px, var(--sal)); gap: 4px; overflow: hidden; }
+  .top-nav { display: flex; gap: 2px; flex-shrink: 0; }
+  .tb-brand { flex-shrink: 0; gap: 6px; }
+  .tb-brand strong { font-size: 12.5px; white-space: nowrap; }
+  .tb-brand span { display: none; }
+  .nav-btn { padding: 4px 6px; font-size: 10.5px; white-space: nowrap; gap: 3px; }
+  .nav-btn .ico { width: 13px; height: 13px; }
   .nav-btn kbd { display: none; }
-  .hud-stats { gap: 6px; font-size: 10.5px; }
+  .hud-stats { gap: 5px; font-size: 10.5px; min-width: 0; flex: 1 1 auto; justify-content: flex-end; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .hud-stats::-webkit-scrollbar { display: none; }
+  .topbar .ap-pill, .topbar .icon-btn { flex-shrink: 0; }
+  .topbar .ap-pill { padding: 3px 7px; font-size: 10.5px; }
+  .topbar .icon-btn { width: 28px; height: 28px; }
   .coach-bar { display: none; }
-  .map-pan-layer { right: 222px; }
+  .map-pan-layer { left: var(--sal); right: calc(214px + var(--sar)); }
   .map-canvas-box { width: 100%; height: auto; max-height: 100%; max-width: 100%; margin: 0 auto; }
-  .map-top-stack { top: 6px; left: 8px; max-width: calc(100% - 240px); gap: 4px; }
-  .map-top-left { padding: 4px 8px; font-size: 11px; gap: 6px; background: rgba(11,13,19,0.88); }
+  .map-top-stack { top: 6px; left: max(8px, var(--sal)); right: auto; max-width: calc(100% - 232px - var(--sal) - var(--sar)); gap: 4px; }
+  .map-top-left { padding: 4px 8px; font-size: 11px; gap: 6px; background: rgba(11,13,19,0.92); }
   .map-zoom-controls, .map-legend { display: none !important; }
-  .map-inspector { top: 6px; right: 8px; width: 210px; padding: 8px; gap: 5px; max-height: calc(100% - 56px); overflow-y: auto; }
-  .ins-head h3 { font-size: 16px; }
-  .map-bottom-dock { bottom: 5px; padding: 4px 7px; }
+  .map-inspector {
+    top: 6px; right: max(8px, var(--sar)); left: auto; bottom: auto; width: 204px;
+    padding: 7px; gap: 5px; max-height: calc(100% - 54px - var(--sab)); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .map-inspector.mob-compact .ins-detail-body { display: flex; }
+  .ins-head h3 { font-size: 15px; }
+  .ins-stats strong { white-space: nowrap; font-size: 11.5px; }
+  .map-bottom-dock {
+    bottom: max(5px, var(--sab)); left: 50%; right: auto; transform: translateX(-50%);
+    flex-direction: row; width: auto; max-width: calc(100% - var(--sal) - var(--sar) - 16px);
+    padding: 4px 7px; overflow-x: auto;
+  }
+  .dock-row-eco, .dock-row-turn { display: flex; width: auto; }
   .dock-btn { padding: 5px 8px; font-size: 11px; }
   .raid-alert-bar { font-size: 10.5px; padding: 4px 8px; }
-  .battle-stage { padding: 4px 10px 6px; gap: 3px; overflow: hidden; }
+  .battle-stage { padding: 4px max(10px, var(--sar)) max(6px, var(--sab)) max(10px, var(--sal)); gap: 3px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .battle-topbar { padding: 3px 8px; font-size: 11px; }
   .tug-wrap { padding: 3px 8px; }
   .tug-labels { font-size: 10.5px; margin-bottom: 2px; }
   .intent-banner { padding: 2px 8px; font-size: 10.5px; }
   .battle-arena { grid-template-columns: 1fr 158px 1fr; gap: 8px; align-items: end; padding: 10px 0 2px; min-height: 0; }
-  .army-col { gap: 3px; background: rgba(9,11,17,0.68); padding: 4px 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); }
+  .army-col { gap: 3px; background: rgba(9,11,17,0.72); padding: 4px 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); }
   .army-name { font-size: 11.5px; }
   .unit-grid { gap: 3px; }
   .unit-chip { padding: 2px 5px; font-size: 10px; }
@@ -1129,10 +1162,57 @@ kbd {
   .match-tag.lose { background: #2e1518; }
   .match-tag.warn { background: #2e2512; }
   .bonus-tag { font-size: 10px; }
-  .court-stage { padding: 6px 10px 10px; gap: 8px; }
-  .court-roster { margin: 6px 10px 0; padding: 6px 8px; }
+  .court-stage { padding: 6px max(10px, var(--sar)) max(12px, var(--sab)) max(10px, var(--sal)); gap: 8px; }
+  .court-roster { margin: 6px max(10px, var(--sar)) 0 max(10px, var(--sal)); padding: 6px 8px; }
+  .dynasty-view, .archive-view { padding: 10px max(12px, var(--sar)) max(16px, var(--sab)) max(12px, var(--sal)); }
   .roster-card { min-width: 112px; padding: 5px 6px; }
   .portrait-wrap { max-width: 168px; }
+  .night-cg-wrap { height: min(44dvh, 210px); }
+  .toast { top: calc(var(--sat) + 40px); z-index: 140; font-size: 11px; padding: 4px 10px; max-width: calc(100% - var(--sal) - var(--sar) - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 720px) and (max-height: 520px) {
+  .tb-brand .faction-dot { width: 7px; height: 7px; }
+  .tb-brand strong { font-size: 11.5px; }
+  .nav-btn { padding: 4px 5px; font-size: 10px; }
+  .nav-btn .ico { display: none; }
+  .topbar { gap: 3px; padding: max(3px, var(--sat)) max(6px, var(--sar)) 3px max(6px, var(--sal)); }
+  .hud-stats { font-size: 10px; gap: 4px; }
+  .hstat.ap { padding: 2px 4px; }
+  .topbar .ap-pill { padding: 2px 6px; font-size: 10px; }
+  .topbar .icon-btn { width: 26px; height: 26px; }
+  .map-pan-layer { right: calc(184px + var(--sar)); }
+  .map-inspector { width: 176px; }
+  .map-top-stack { max-width: calc(100% - 196px - var(--sal) - var(--sar)); }
+}
+
+@media (max-width: 960px) and (max-height: 350px) {
+  .battle-stage { gap: 2px; padding: 3px max(10px, var(--sar)) max(4px, var(--sab)) max(10px, var(--sal)); }
+  .battle-topbar { padding: 2px 7px; font-size: 10.5px; }
+  .battle-topbar .btn.sm { padding: 2px 7px; min-height: 26px; font-size: 10.5px; }
+  .tug-wrap { padding: 2px 7px; }
+  .tug-bar { height: 8px; }
+  .intent-banner { padding: 1px 7px; font-size: 10px; }
+  .battle-arena { padding: 2px 0 0; }
+  .fortress-art-wrap { width: 92px; }
+  .wall-label { font-size: 10px; line-height: 1.1; }
+  .tactics-bar { padding: 8px 3px 2px; }
+  .tactic-btn { min-height: 34px; }
+}
+
+/* 태블릿/소형 노트북 가로(예: 1024×600) 전술바·유닛 카드 겹침 및 잘림 방지 */
+@media (min-width: 821px) and (min-height: 521px) and (max-height: 700px) {
+  .app-shell.tab-battle .coach-bar { display: none; }
+  .battle-stage { padding: 6px max(14px, var(--sar)) max(8px, var(--sab)) max(14px, var(--sal)); gap: 5px; overflow-y: auto; }
+  .battle-topbar { padding: 5px 10px; font-size: 12px; }
+  .tug-wrap { padding: 5px 10px; }
+  .intent-banner { padding: 4px 10px; font-size: 11.5px; }
+  .battle-arena { gap: 10px; align-items: start; padding-top: 6px; }
+  .army-col { gap: 4px; }
+  .unit-chip { padding: 5px 8px; font-size: 11px; }
+  .fortress-art-wrap { width: min(176px, 82%); }
+  .tactic-btn { min-height: 46px; padding: 6px 8px; }
+  .battle-feed { display: none; }
 }
 
 /* ================= V3.8 전장 성곽 SVG · 리얼 리본 화살표 · 풀블리드 후궁 시네마틱 ================= */
@@ -1168,7 +1248,7 @@ kbd {
 .cine-letterbox.bottom { bottom: 0; border-top: 1px solid rgba(226,189,109,0.28); }
 
 .cine-modal.fullbleed-cine {
-  position: relative; z-index: 2; width: min(980px, 96vw); max-height: 88vh; overflow-y: auto;
+  position: relative; z-index: 2; width: min(980px, 96vw); max-height: calc(100dvh - var(--sat) - var(--sab) - 24px); overflow-y: auto;
   border: 1.5px solid color-mix(in srgb, var(--h-accent) 70%, var(--gold));
   box-shadow: 0 0 90px rgba(0,0,0,0.92), 0 0 42px color-mix(in srgb, var(--h-accent) 30%, transparent);
 }
@@ -1187,7 +1267,7 @@ kbd {
 }
 .court-bg.ken-burns-slow { animation: kenBurns 28s ease-in-out infinite alternate; opacity: 0.42; filter: blur(2px) brightness(0.76); }
 
-@media (max-width: 820px) {
+@media (max-width: 820px) and (min-height: 521px) {
   .fortress-art-wrap { width: min(158px, 60%); }
   .wall-center { min-height: 0; gap: 4px; }
   .cine-letterbox { height: 10px; }
@@ -1210,7 +1290,8 @@ kbd {
 }
 
 .capital-fall-modal {
-  position: relative; width: min(740px, 100%); overflow: hidden; padding: 34px 28px; text-align: center;
+  position: relative; width: min(740px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 28px 24px; text-align: center;
   border: 2px solid color-mix(in srgb, var(--h-accent) 70%, var(--gold));
   box-shadow: 0 0 90px rgba(0,0,0,0.92), 0 0 40px color-mix(in srgb, var(--h-accent) 32%, transparent);
 }
@@ -1224,7 +1305,7 @@ kbd {
 .cf-heroine-strip img { width: 68px; height: 90px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--h-accent); flex-shrink: 0; }
 .siege-modal { border-color: rgba(255,112,120,0.72); box-shadow: 0 0 48px rgba(180,30,42,0.38); }
 
-.decree-modal { width: min(780px, 100%); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.decree-modal { width: min(780px, 100%); max-height: calc(100dvh - var(--sat) - var(--sab) - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .decree-mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .decree-mode-card {
   padding: 11px 12px; border-radius: 10px; text-align: left;
@@ -1349,17 +1430,17 @@ kbd {
 .fall-victory strong {font-size:clamp(40px,7vw,102px); font-weight:700; letter-spacing:.075em}
 .fall-victory span,.fall-eyebrow {color:#efcd89; font-size:14px; letter-spacing:.18em}
 .fall-victory small {font-size:18px; color:#f8dca3; border-top:1px solid #e8b96580; padding:14px 52px}
-.fall-tools {position:absolute; top:max(14px,env(safe-area-inset-top)); right:18px; display:flex; gap:8px; font-family:var(--font-sans)}
+.fall-tools {position:absolute; top:max(12px,var(--sat,env(safe-area-inset-top,0px))); right:max(14px,var(--sar,env(safe-area-inset-right,0px))); display:flex; gap:8px; font-family:var(--font-sans); z-index:4}
 .fall-tools .btn {background:#120f0cdf; color:#f9dfb2}
 .fall-tools [hidden] {display:none}
 .fall-breach,.fall-victory,.fall-meeting,.fall-decisions {transition:opacity .5s}
 .conquest[data-phase=impact] .fall-meeting,.fall-decisions[inert] {opacity:0; visibility:hidden}
 .conquest:not([data-phase=impact]) .fall-breach,.conquest:not([data-phase=impact]) .fall-victory {display:none}
 .conquest:not([data-phase=impact]) .fall-land {opacity:.33}
-.fall-meeting {display:grid; grid-template-columns:46% 54%; overflow-y:auto; background:linear-gradient(95deg,#100d08a6,transparent 31%,#120f0aec 56%,#090808db)}
-.fall-portrait {position:sticky; top:0; height:100dvh; mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.fall-meeting {display:grid; grid-template-columns:46% 54%; overflow-y:auto; -webkit-overflow-scrolling:touch; background:linear-gradient(95deg,#100d08a6,transparent 31%,#120f0aec 56%,#090808db)}
+.fall-portrait {position:sticky; top:0; height:100vh; height:100dvh; mask-image:linear-gradient(90deg,#000 70%,transparent)}
 .fall-portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 15%}
-.fall-meeting article {align-self:center; padding:65px 8vw 44px 1vw; max-width:780px; text-shadow:0 2px 6px #080709}
+.fall-meeting article {align-self:center; padding:max(60px,calc(var(--sat,env(safe-area-inset-top,0px)) + 44px)) max(6vw,var(--sar,env(safe-area-inset-right,0px))) max(28px,var(--sab,env(safe-area-inset-bottom,0px))) max(1vw,var(--sal,env(safe-area-inset-left,0px))); max-width:780px; text-shadow:0 2px 6px #080709}
 .fall-eyebrow {display:flex;align-items:center;gap:10px; padding-bottom:14px;border-bottom:1px solid #d3a35370}
 .fall-meeting h2 {display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; font-size:clamp(35px,4vw,64px); margin:18px 0 14px}
 .fall-meeting h2 small {font-size:16px; color:#c8ae83; font-weight:400}
@@ -1378,9 +1459,9 @@ kbd {
 .conquest.instant * {animation:none!important; transition:none!important}
 @media(max-width:760px) and (orientation:portrait) {
   .fall-meeting {display:block;background:#0e0c09da}
-  .fall-portrait {position:relative;height:clamp(210px,35dvh,390px); mask-image:linear-gradient(#000 70%,transparent)}
+  .fall-portrait {position:relative;height:clamp(190px,33dvh,360px); mask-image:linear-gradient(#000 70%,transparent)}
   .fall-portrait img {object-position:center 18%}
-  .fall-meeting article {position:relative; margin-top:-28px; padding:0 6vw 28px}
+  .fall-meeting article {position:relative; margin-top:-28px; padding:0 max(6vw,var(--sar,env(safe-area-inset-right,0px))) max(28px,var(--sab,env(safe-area-inset-bottom,0px))) max(6vw,var(--sal,env(safe-area-inset-left,0px)))}
   .fall-eyebrow {font-size:12px;padding-bottom:8px}
   .fall-meeting h2 {margin:8px 0; font-size:31px}
   .fall-meeting h2 small,.fall-warning,.fall-setting {font-size:13px}
@@ -1390,9 +1471,24 @@ kbd {
   .fall-breach canvas {width:185vw}
 }
 @media(max-height:650px) and (orientation:landscape) {
-  .fall-meeting article {padding:54px 4vw 20px 0}
-  .fall-meeting h2 {font-size:32px; margin:6px 0}
-  .fall-meeting blockquote {font-size:17px}
+  .fall-meeting {align-items:start}
+  .fall-meeting article {align-self:start; padding:max(50px,calc(var(--sat,env(safe-area-inset-top,0px)) + 38px)) max(4vw,var(--sar,env(safe-area-inset-right,0px))) max(24px,var(--sab,env(safe-area-inset-bottom,0px))) max(12px,var(--sal,env(safe-area-inset-left,0px)))}
+  .fall-meeting h2 {font-size:28px; margin:6px 0}
+  .fall-meeting blockquote {font-size:16px; line-height:1.45; margin:8px 0 12px}
+  .fall-options .choice-btn {padding:9px 12px}
+}
+@media(max-height:420px) and (orientation:landscape) {
+  .fall-tools { top: max(8px, var(--sat, env(safe-area-inset-top, 0px))); right: max(10px, var(--sar, env(safe-area-inset-right, 0px))); }
+  .fall-meeting article { padding: max(16px, var(--sat, env(safe-area-inset-top, 0px))) max(3.5vw, var(--sar, env(safe-area-inset-right, 0px))) max(14px, var(--sab, env(safe-area-inset-bottom, 0px))) max(10px, var(--sal, env(safe-area-inset-left, 0px))); }
+  .fall-eyebrow { font-size: 11px; padding-bottom: 6px; padding-right: 68px; }
+  .fall-meeting h2 { font-size: 24px; margin: 4px 0 6px; gap: 8px; }
+  .fall-meeting h2 small { font-size: 13px; }
+  .fall-setting, .fall-warning { font-size: 12.5px; line-height: 1.4; }
+  .fall-warning { margin-bottom: 10px; }
+  .fall-meeting blockquote { font-size: 14.5px; line-height: 1.38; margin: 6px 0 10px; }
+  .fall-options .choice-btn { padding: 7px 12px; }
+  .fall-options strong { font-size: 13.5px; }
+  .fall-options span { font-size: 11.5px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .conquest * {animation:none!important; transition:none!important}
@@ -6470,7 +6566,7 @@ function drawFrame(c, dt) {
   const allyState = fxAction.timer > 0 ? fxAction.state : 'idle';
   const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
-  if (h >= 400 && w >= 640) {
+  if (h >= 580 && w >= 900) {
     const baseY = h * 0.70;
     const sc = 1.18;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
@@ -6483,9 +6579,9 @@ function drawFrame(c, dt) {
     drawUnitRegiment(ctx, w * 0.82 + foeRecoil * 0.6, baseY - 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적 기병', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.5);
     drawUnitRegiment(ctx, w * 0.92 + foeRecoil * 0.4, baseY - 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적 궁병', fxAction.time + 1.7, sc, 'idle', fxAction.foeHitFlash * 0.4);
   } else if (w >= 640 && h >= 220) {
-    // Phone landscape (e.g. 844x390): draw compact skirmish cleanly above the bottom commander cards.
-    const baseY = h * 0.42;
-    const sc = 0.62;
+    // Compact tablet/laptop (h>=440) places skirmish in open flanks below army cards; phone landscape keeps upper horizon.
+    const baseY = h >= 440 ? h * 0.65 : h < 300 ? h * 0.48 : h * 0.42;
+    const sc = h >= 440 ? 0.78 : h < 300 ? 0.50 : 0.58;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.19 + flankShiftX * 0.45 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.30 + chargeShift * 0.45 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);
@@ -8708,8 +8804,22 @@ function renderApp() {
 }
 
 function clampPan() {
+  const stage = document.getElementById('map-stage');
+  const box = stage?.querySelector('.map-canvas-box');
+  if (stage && box) {
+    const sr = stage.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    if (sr.width > 0 && br.width > 0) {
+      const sidePad = window.innerWidth > 820 && window.innerHeight <= 520 ? 110 : 18;
+      const maxPanX = Math.max(0, (br.width - sr.width) / 2 + sidePad);
+      const maxPanY = Math.max(0, (br.height - sr.height) / 2 + 18);
+      UI.mapVT.panX = Math.max(-maxPanX, Math.min(maxPanX, UI.mapVT.panX));
+      UI.mapVT.panY = Math.max(-maxPanY, Math.min(maxPanY, UI.mapVT.panY));
+      return;
+    }
+  }
   const isMob = window.innerWidth <= 820;
-  const maxPanX = isMob ? Math.max(460, UI.mapVT.zoom * 420) : Math.max(0, (UI.mapVT.zoom - 1) * 520);
+  const maxPanX = isMob ? Math.max(680, UI.mapVT.zoom * 520) : Math.max(0, (UI.mapVT.zoom - 1) * 520);
   const maxPanY = isMob ? Math.max(120, (UI.mapVT.zoom - 1) * 280) : Math.max(0, (UI.mapVT.zoom - 1) * 240);
   UI.mapVT.panX = Math.max(-maxPanX, Math.min(maxPanX, UI.mapVT.panX));
   UI.mapVT.panY = Math.max(-maxPanY, Math.min(maxPanY, UI.mapVT.panY));

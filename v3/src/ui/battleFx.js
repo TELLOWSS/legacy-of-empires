@@ -535,7 +535,7 @@ function drawFrame(c, dt) {
   const allyState = fxAction.timer > 0 ? fxAction.state : 'idle';
   const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
-  if (h >= 400 && w >= 640) {
+  if (h >= 580 && w >= 900) {
     const baseY = h * 0.70;
     const sc = 1.18;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
@@ -548,9 +548,9 @@ function drawFrame(c, dt) {
     drawUnitRegiment(ctx, w * 0.82 + foeRecoil * 0.6, baseY - 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적 기병', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.5);
     drawUnitRegiment(ctx, w * 0.92 + foeRecoil * 0.4, baseY - 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적 궁병', fxAction.time + 1.7, sc, 'idle', fxAction.foeHitFlash * 0.4);
   } else if (w >= 640 && h >= 220) {
-    // Phone landscape (e.g. 844x390): draw compact skirmish cleanly above the bottom commander cards.
-    const baseY = h * 0.42;
-    const sc = 0.62;
+    // Compact tablet/laptop (h>=440) places skirmish in open flanks below army cards; phone landscape keeps upper horizon.
+    const baseY = h >= 440 ? h * 0.65 : h < 300 ? h * 0.48 : h * 0.42;
+    const sc = h >= 440 ? 0.78 : h < 300 ? 0.50 : 0.58;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.19 + flankShiftX * 0.45 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.30 + chargeShift * 0.45 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);

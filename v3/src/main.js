@@ -303,8 +303,22 @@ function renderApp() {
 }
 
 function clampPan() {
+  const stage = document.getElementById('map-stage');
+  const box = stage?.querySelector('.map-canvas-box');
+  if (stage && box) {
+    const sr = stage.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    if (sr.width > 0 && br.width > 0) {
+      const sidePad = window.innerWidth > 820 && window.innerHeight <= 520 ? 110 : 18;
+      const maxPanX = Math.max(0, (br.width - sr.width) / 2 + sidePad);
+      const maxPanY = Math.max(0, (br.height - sr.height) / 2 + 18);
+      UI.mapVT.panX = Math.max(-maxPanX, Math.min(maxPanX, UI.mapVT.panX));
+      UI.mapVT.panY = Math.max(-maxPanY, Math.min(maxPanY, UI.mapVT.panY));
+      return;
+    }
+  }
   const isMob = window.innerWidth <= 820;
-  const maxPanX = isMob ? Math.max(460, UI.mapVT.zoom * 420) : Math.max(0, (UI.mapVT.zoom - 1) * 520);
+  const maxPanX = isMob ? Math.max(680, UI.mapVT.zoom * 520) : Math.max(0, (UI.mapVT.zoom - 1) * 520);
   const maxPanY = isMob ? Math.max(120, (UI.mapVT.zoom - 1) * 280) : Math.max(0, (UI.mapVT.zoom - 1) * 240);
   UI.mapVT.panX = Math.max(-maxPanX, Math.min(maxPanX, UI.mapVT.panX));
   UI.mapVT.panY = Math.max(-maxPanY, Math.min(maxPanY, UI.mapVT.panY));

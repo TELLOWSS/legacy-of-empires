@@ -15,17 +15,17 @@
 .fall-victory strong {font-size:clamp(40px,7vw,102px); font-weight:700; letter-spacing:.075em}
 .fall-victory span,.fall-eyebrow {color:#efcd89; font-size:14px; letter-spacing:.18em}
 .fall-victory small {font-size:18px; color:#f8dca3; border-top:1px solid #e8b96580; padding:14px 52px}
-.fall-tools {position:absolute; top:max(14px,env(safe-area-inset-top)); right:18px; display:flex; gap:8px; font-family:var(--font-sans)}
+.fall-tools {position:absolute; top:max(12px,var(--sat,env(safe-area-inset-top,0px))); right:max(14px,var(--sar,env(safe-area-inset-right,0px))); display:flex; gap:8px; font-family:var(--font-sans); z-index:4}
 .fall-tools .btn {background:#120f0cdf; color:#f9dfb2}
 .fall-tools [hidden] {display:none}
 .fall-breach,.fall-victory,.fall-meeting,.fall-decisions {transition:opacity .5s}
 .conquest[data-phase=impact] .fall-meeting,.fall-decisions[inert] {opacity:0; visibility:hidden}
 .conquest:not([data-phase=impact]) .fall-breach,.conquest:not([data-phase=impact]) .fall-victory {display:none}
 .conquest:not([data-phase=impact]) .fall-land {opacity:.33}
-.fall-meeting {display:grid; grid-template-columns:46% 54%; overflow-y:auto; background:linear-gradient(95deg,#100d08a6,transparent 31%,#120f0aec 56%,#090808db)}
-.fall-portrait {position:sticky; top:0; height:100dvh; mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.fall-meeting {display:grid; grid-template-columns:46% 54%; overflow-y:auto; -webkit-overflow-scrolling:touch; background:linear-gradient(95deg,#100d08a6,transparent 31%,#120f0aec 56%,#090808db)}
+.fall-portrait {position:sticky; top:0; height:100vh; height:100dvh; mask-image:linear-gradient(90deg,#000 70%,transparent)}
 .fall-portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 15%}
-.fall-meeting article {align-self:center; padding:65px 8vw 44px 1vw; max-width:780px; text-shadow:0 2px 6px #080709}
+.fall-meeting article {align-self:center; padding:max(60px,calc(var(--sat,env(safe-area-inset-top,0px)) + 44px)) max(6vw,var(--sar,env(safe-area-inset-right,0px))) max(28px,var(--sab,env(safe-area-inset-bottom,0px))) max(1vw,var(--sal,env(safe-area-inset-left,0px))); max-width:780px; text-shadow:0 2px 6px #080709}
 .fall-eyebrow {display:flex;align-items:center;gap:10px; padding-bottom:14px;border-bottom:1px solid #d3a35370}
 .fall-meeting h2 {display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; font-size:clamp(35px,4vw,64px); margin:18px 0 14px}
 .fall-meeting h2 small {font-size:16px; color:#c8ae83; font-weight:400}
@@ -44,9 +44,9 @@
 .conquest.instant * {animation:none!important; transition:none!important}
 @media(max-width:760px) and (orientation:portrait) {
   .fall-meeting {display:block;background:#0e0c09da}
-  .fall-portrait {position:relative;height:clamp(210px,35dvh,390px); mask-image:linear-gradient(#000 70%,transparent)}
+  .fall-portrait {position:relative;height:clamp(190px,33dvh,360px); mask-image:linear-gradient(#000 70%,transparent)}
   .fall-portrait img {object-position:center 18%}
-  .fall-meeting article {position:relative; margin-top:-28px; padding:0 6vw 28px}
+  .fall-meeting article {position:relative; margin-top:-28px; padding:0 max(6vw,var(--sar,env(safe-area-inset-right,0px))) max(28px,var(--sab,env(safe-area-inset-bottom,0px))) max(6vw,var(--sal,env(safe-area-inset-left,0px)))}
   .fall-eyebrow {font-size:12px;padding-bottom:8px}
   .fall-meeting h2 {margin:8px 0; font-size:31px}
   .fall-meeting h2 small,.fall-warning,.fall-setting {font-size:13px}
@@ -56,9 +56,24 @@
   .fall-breach canvas {width:185vw}
 }
 @media(max-height:650px) and (orientation:landscape) {
-  .fall-meeting article {padding:54px 4vw 20px 0}
-  .fall-meeting h2 {font-size:32px; margin:6px 0}
-  .fall-meeting blockquote {font-size:17px}
+  .fall-meeting {align-items:start}
+  .fall-meeting article {align-self:start; padding:max(50px,calc(var(--sat,env(safe-area-inset-top,0px)) + 38px)) max(4vw,var(--sar,env(safe-area-inset-right,0px))) max(24px,var(--sab,env(safe-area-inset-bottom,0px))) max(12px,var(--sal,env(safe-area-inset-left,0px)))}
+  .fall-meeting h2 {font-size:28px; margin:6px 0}
+  .fall-meeting blockquote {font-size:16px; line-height:1.45; margin:8px 0 12px}
+  .fall-options .choice-btn {padding:9px 12px}
+}
+@media(max-height:420px) and (orientation:landscape) {
+  .fall-tools { top: max(8px, var(--sat, env(safe-area-inset-top, 0px))); right: max(10px, var(--sar, env(safe-area-inset-right, 0px))); }
+  .fall-meeting article { padding: max(16px, var(--sat, env(safe-area-inset-top, 0px))) max(3.5vw, var(--sar, env(safe-area-inset-right, 0px))) max(14px, var(--sab, env(safe-area-inset-bottom, 0px))) max(10px, var(--sal, env(safe-area-inset-left, 0px))); }
+  .fall-eyebrow { font-size: 11px; padding-bottom: 6px; padding-right: 68px; }
+  .fall-meeting h2 { font-size: 24px; margin: 4px 0 6px; gap: 8px; }
+  .fall-meeting h2 small { font-size: 13px; }
+  .fall-setting, .fall-warning { font-size: 12.5px; line-height: 1.4; }
+  .fall-warning { margin-bottom: 10px; }
+  .fall-meeting blockquote { font-size: 14.5px; line-height: 1.38; margin: 6px 0 10px; }
+  .fall-options .choice-btn { padding: 7px 12px; }
+  .fall-options strong { font-size: 13.5px; }
+  .fall-options span { font-size: 11.5px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .conquest * {animation:none!important; transition:none!important}
