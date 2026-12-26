@@ -482,6 +482,9 @@ function handleAction(el) {
   if (act === 'battle-speed') { S.battleSpeed = S.battleSpeed === 2 ? 1 : 2; renderApp(); return; }
   if (act === 'tactic') {
     const cmd = el.dataset.cmd;
+    if (window.innerWidth <= 820 && typeof navigator !== 'undefined' && navigator.vibrate) {
+      try { navigator.vibrate(cmd === '필살기' ? [25, 20, 40] : 10); } catch {}
+    }
     const r = executeTactic(S, cmd);
     if (!r.ok && r.msg) toast(r.msg);
     const fxInfo = S.battle?.last ? {
@@ -741,17 +744,27 @@ document.addEventListener('mouseup', () => {
   document.getElementById('map-stage')?.classList.remove('dragging');
 });
 
-// 화면 회전(세로 ↔ 가로) 시 지도 좌표 자동 보정
-window.addEventListener('orientationchange', () => {
+// 화면 회전(세로 ↔ 가로) 및 리사이즈 시 지도 좌표 자동 보정
+let lastMobPort = typeof window !== 'undefined' ? window.innerWidth <= 820 : false;
+function syncMapViewportForResize() {
   if (!S) return;
-  const reg = NATIONS[S.playerNation].region;
-  setTimeout(() => {
-    const isMobPort = window.innerWidth <= 820;
+  const isMobPort = window.innerWidth <= 820;
+  if (isMobPort !== lastMobPort) {
+    lastMobPort = isMobPort;
+    const reg = NATIONS[S.playerNation].region;
     UI.mapVT = isMobPort
       ? { zoom: 1.0, panX: reg === 'east' ? -460 : reg === 'west' ? 460 : 0, panY: 0 }
       : { zoom: 1, panX: 0, panY: 0 };
-    updateMapTransformDom();
-  }, 160);
+  } else {
+    clampPan();
+  }
+  updateMapTransformDom();
+}
+window.addEventListener('orientationchange', () => setTimeout(syncMapViewportForResize, 160));
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(syncMapViewportForResize, 80);
 });
 
 // 모바일 터치 제스처 (지도 1손가락 팬 + 2손가락 핀치 줌, 궁정 초상화 좌/우 스와이프!)

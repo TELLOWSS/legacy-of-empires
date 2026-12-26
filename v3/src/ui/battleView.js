@@ -18,11 +18,21 @@ function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
         ${damaged || breached || isCrumbled ? `
           <svg class="fortress-fx-overlay" viewBox="0 0 260 150" aria-hidden="true">
             <defs>
-              <linearGradient id="fortFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff4d14" stop-opacity="0.92"/><stop offset="55%" stop-color="#ffa93d" stop-opacity="0.65"/><stop offset="100%" stop-color="#ffe89e" stop-opacity="0"/></linearGradient>
-              <radialGradient id="fortSmoke" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#141112" stop-opacity="0.72"/><stop offset="100%" stop-color="#141112" stop-opacity="0"/></radialGradient>
+              <radialGradient id="fortAura" cx="50%" cy="65%" r="55%"><stop offset="0%" stop-color="#ff6b1a" stop-opacity="0.58"/><stop offset="48%" stop-color="#d93814" stop-opacity="0.24"/><stop offset="100%" stop-color="#140906" stop-opacity="0"/></radialGradient>
+              <linearGradient id="fortFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#e63910" stop-opacity="0.88"/><stop offset="42%" stop-color="#ff8c24" stop-opacity="0.72"/><stop offset="82%" stop-color="#ffe07d" stop-opacity="0.38"/><stop offset="100%" stop-color="#fff4c4" stop-opacity="0"/></linearGradient>
+              <radialGradient id="fortSmoke" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#120f10" stop-opacity="0.78"/><stop offset="100%" stop-color="#120f10" stop-opacity="0"/></radialGradient>
             </defs>
-            ${damaged ? `<path d="M84,56 L96,76 L80,94 L98,118" fill="none" stroke="rgba(12,8,6,0.85)" stroke-width="3"/><path d="M174,58 L160,82 L180,104" fill="none" stroke="rgba(12,8,6,0.82)" stroke-width="2.8"/>` : ''}
-            ${breached || isCrumbled ? `<ellipse cx="78" cy="40" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="182" cy="36" rx="34" ry="26" fill="url(#fortSmoke)"/><ellipse cx="130" cy="112" rx="30" ry="26" fill="url(#fortFire)"/><ellipse cx="82" cy="72" rx="18" ry="24" fill="url(#fortFire)"/><ellipse cx="176" cy="70" rx="18" ry="24" fill="url(#fortFire)"/>` : ''}
+            ${damaged ? `<path d="M84,56 L94,74 L81,93 L97,118 M174,58 L161,81 L178,104" fill="none" stroke="rgba(10,6,4,0.88)" stroke-width="2.6" stroke-linecap="round"/><path d="M85,57 L93,74 L82,92" fill="none" stroke="rgba(255,130,45,0.38)" stroke-width="1.2"/>` : ''}
+            ${breached || isCrumbled ? `
+              <ellipse cx="76" cy="36" rx="40" ry="26" fill="url(#fortSmoke)"/>
+              <ellipse cx="182" cy="32" rx="42" ry="26" fill="url(#fortSmoke)"/>
+              <ellipse cx="130" cy="112" rx="52" ry="30" fill="url(#fortAura)"/>
+              <path d="M108,130 Q106,102 120,90 Q122,106 130,78 Q138,104 143,88 Q154,104 152,130 Z" fill="url(#fortFire)"/>
+              <path d="M118,128 Q121,109 130,96 Q137,110 141,128 Z" fill="#ffe082" fill-opacity="0.42"/>
+              <path d="M70,92 Q69,74 79,60 Q82,73 86,52 Q95,70 93,92 Z" fill="url(#fortFire)"/>
+              <path d="M167,90 Q168,71 177,55 Q182,69 186,56 Q192,73 190,90 Z" fill="url(#fortFire)"/>
+              <circle cx="122" cy="64" r="1.8" fill="#ffd27d" opacity="0.85"/><circle cx="141" cy="54" r="1.4" fill="#ffa94d" opacity="0.8"/><circle cx="88" cy="40" r="1.5" fill="#ffc966" opacity="0.72"/><circle cx="174" cy="38" r="1.6" fill="#ffd27d" opacity="0.78"/>
+            ` : ''}
           </svg>` : ''}
         <div class="fortress-hp-bar"><div style="width:${Math.round(ratio * 100)}%;background:${breached ? '#ff6b6b' : damaged ? '#f2b84b' : '#e2bd6d'}"></div></div>
       </div>`;
