@@ -257,9 +257,11 @@ function buildHtml(assetsObj, isDist = false) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="제국의 혈통" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0b0f" />${pwaHead}
-<title>제국의 혈통 V3.7 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V3.9 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 ${fontFaceCss}${css}
 </style>
@@ -281,6 +283,7 @@ ${wrappedJs}
 // 6. Emit Steam PC dist/index.html + standalone 제국의혈통_V3.html + metadata READMEs
 const distHtml = buildHtml({ bg: distBgMap, heroines: distHeroines, cgs: distCgs }, true);
 fs.writeFileSync(path.join(DIST, 'index.html'), distHtml, 'utf8');
+fs.writeFileSync(path.join(DIST, '.nojekyll'), '', 'utf8');
 
 const standaloneHtml = buildHtml({ bg: inlineBgMap, heroines: inlineHeroines, cgs: inlineCgs }, false);
 fs.writeFileSync(OUT_STANDALONE, standaloneHtml, 'utf8');
