@@ -6,6 +6,94 @@ import { esc } from '../engine/state.js';
 import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
 
+function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
+  const ratio = Math.max(0, Math.min(1, wall / Math.max(1, maxWall)));
+  const damaged = ratio < 0.72;
+  const breached = ratio < 0.38;
+  return `
+    <svg class="fortress-svg ${breached ? 'breached' : damaged ? 'damaged' : ''}" viewBox="0 0 260 116" aria-label="성벽 ${wall}/${maxWall}">
+      <defs>
+        <linearGradient id="stoneWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8a8074"/><stop offset="30%" stop-color="#5d544b"/><stop offset="75%" stop-color="#38322c"/><stop offset="100%" stop-color="#1e1a17"/>
+        </linearGradient>
+        <linearGradient id="stoneTower" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#352f29"/><stop offset="38%" stop-color="#766c61"/><stop offset="78%" stop-color="#4e463e"/><stop offset="100%" stop-color="#221e1a"/>
+        </linearGradient>
+        <linearGradient id="stoneRim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c2b399"/><stop offset="100%" stop-color="#6e6357"/>
+        </linearGradient>
+        <linearGradient id="fireGlow" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#ff511a" stop-opacity="0.98"/><stop offset="52%" stop-color="#ffa63b" stop-opacity="0.72"/><stop offset="100%" stop-color="#ffe89c" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="brazierGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffcf6b" stop-opacity="0.95"/><stop offset="45%" stop-color="#ff7e29" stop-opacity="0.5"/><stop offset="100%" stop-color="#ff511a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="smokePlume" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#191616" stop-opacity="0.75"/><stop offset="100%" stop-color="#191616" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- 성곽 지면 그림자 -->
+      <ellipse cx="130" cy="105" rx="118" ry="8" fill="rgba(0,0,0,0.58)"/>
+      <!-- 좌·우 원통형 망루 + 상부 흉벽 -->
+      <rect x="14" y="22" width="44" height="82" rx="3" fill="url(#stoneTower)" stroke="#181411" stroke-width="1.4"/>
+      <rect x="202" y="22" width="44" height="82" rx="3" fill="url(#stoneTower)" stroke="#181411" stroke-width="1.4"/>
+      <!-- 망루 목조 지붕/기단 -->
+      <polygon points="8,24 36,10 64,24" fill="#2f241f" stroke="#14100d" stroke-width="1.2"/>
+      <polygon points="196,24 224,10 252,24" fill="#2f241f" stroke="#14100d" stroke-width="1.2"/>
+      <path d="M10,24 L22,24 L22,18 L30,18 L30,24 L42,24 L42,18 L50,18 L50,24 L62,24 L62,31 L10,31 Z" fill="url(#stoneRim)" stroke="#1b1612" stroke-width="0.9"/>
+      <path d="M198,24 L210,24 L210,18 L218,18 L218,24 L230,24 L230,18 L238,18 L238,24 L250,24 L250,31 L198,31 Z" fill="url(#stoneRim)" stroke="#1b1612" stroke-width="0.9"/>
+      <!-- 망루 총안(화살구멍) -->
+      <rect x="33" y="42" width="5" height="16" rx="2" fill="#120d0a"/><rect x="33" y="68" width="5" height="14" rx="2" fill="#120d0a"/>
+      <rect x="222" y="42" width="5" height="16" rx="2" fill="#120d0a"/><rect x="222" y="68" width="5" height="14" rx="2" fill="#120d0a"/>
+      <!-- 중앙 성벽 본체 + 내벽 성루 -->
+      <rect x="54" y="38" width="152" height="66" fill="url(#stoneWall)" stroke="#171310" stroke-width="1.5"/>
+      <rect x="92" y="24" width="76" height="18" fill="#463f39" stroke="#181411" stroke-width="1"/>
+      <path d="M54,38 L66,38 L66,30 L78,30 L78,38 L92,38 L92,30 L104,30 L104,38 L118,38 L118,30 L130,30 L130,38 L142,38 L142,30 L156,30 L156,38 L168,38 L168,30 L182,30 L182,38 L194,38 L194,30 L206,30 L206,45 L54,45 Z" fill="url(#stoneRim)" stroke="#1a1511" stroke-width="0.9"/>
+      <!-- 성벽 석재 블록 & 줄눈 -->
+      <g stroke="rgba(16,12,9,0.52)" stroke-width="0.9">
+        <line x1="54" y1="58" x2="206" y2="58"/><line x1="54" y1="73" x2="206" y2="73"/><line x1="54" y1="88" x2="206" y2="88"/>
+        <line x1="76" y1="45" x2="76" y2="58"/><line x1="184" y1="45" x2="184" y2="58"/>
+        <line x1="68" y1="58" x2="68" y2="73"/><line x1="192" y1="58" x2="192" y2="73"/>
+        <line x1="82" y1="73" x2="82" y2="88"/><line x1="178" y1="73" x2="178" y2="88"/>
+        <line x1="64" y1="88" x2="64" y2="104"/><line x1="196" y1="88" x2="196" y2="104"/>
+      </g>
+      <!-- 성벽 상단 양옆 배너 깃발 -->
+      <rect x="64" y="47" width="12" height="24" fill="${enemyColor}" stroke="#d9b56c" stroke-width="0.8"/>
+      <polygon points="64,71 70,77 76,71" fill="${enemyColor}"/>
+      <rect x="184" y="47" width="12" height="24" fill="${enemyColor}" stroke="#d9b56c" stroke-width="0.8"/>
+      <polygon points="184,71 190,77 196,71" fill="${enemyColor}"/>
+      <!-- 아치형 성문 & 철제 낙하문(포트컬리스) -->
+      <path d="M100,104 L100,66 Q130,44 160,66 L160,104 Z" fill="#2c241e" stroke="#181310" stroke-width="1.6"/>
+      <path d="M106,104 L106,70 Q130,52 154,70 L154,104 Z" fill="${breached ? '#080504' : '#241811'}" stroke="#d9b56c" stroke-width="1.5"/>
+      ${!breached ? `
+        <g stroke="#6e6053" stroke-width="1.5">
+          <line x1="118" y1="62" x2="118" y2="104"/><line x1="130" y1="57" x2="130" y2="104"/><line x1="142" y1="62" x2="142" y2="104"/>
+          <line x1="106" y1="78" x2="154" y2="78"/><line x1="106" y1="91" x2="154" y2="91"/>
+        </g>
+        <g fill="#d9b56c"><circle cx="118" cy="78" r="1.4"/><circle cx="130" cy="78" r="1.4"/><circle cx="142" cy="78" r="1.4"/></g>
+      ` : `<ellipse cx="130" cy="88" rx="24" ry="18" fill="url(#fireGlow)"/>`}
+      <!-- 횃불 화로 및 난반사 빛 -->
+      <circle cx="36" cy="36" r="13" fill="url(#brazierGlow)"/><circle cx="36" cy="36" r="3.4" fill="#ffe18c"/>
+      <circle cx="224" cy="36" r="13" fill="url(#brazierGlow)"/><circle cx="224" cy="36" r="3.4" fill="#ffe18c"/>
+      <!-- 망루 군기 -->
+      <line x1="36" y1="11" x2="36" y2="1" stroke="#f0d79a" stroke-width="1.6"/>
+      <polygon points="36,1 55,4.5 36,9" fill="${enemyColor}" stroke="#f5dfa2" stroke-width="0.6"/>
+      <line x1="224" y1="11" x2="224" y2="1" stroke="#f0d79a" stroke-width="1.6"/>
+      <polygon points="224,1 243,4.5 224,9" fill="${enemyColor}" stroke="#f5dfa2" stroke-width="0.6"/>
+      <!-- 파손 균열·연기·화염 돌파 -->
+      ${damaged ? `<path d="M84,38 L94,54 L82,67 L95,86" fill="none" stroke="#120d0a" stroke-width="2.5"/><path d="M174,40 L164,61 L179,78 L168,94" fill="none" stroke="#120d0a" stroke-width="2.3"/>` : ''}
+      ${breached || isCrumbled ? `
+        <ellipse cx="86" cy="34" rx="22" ry="18" fill="url(#smokePlume)"/>
+        <ellipse cx="172" cy="30" rx="24" ry="18" fill="url(#smokePlume)"/>
+        <ellipse cx="88" cy="54" rx="16" ry="22" fill="url(#fireGlow)"/>
+        <ellipse cx="174" cy="52" rx="14" ry="20" fill="url(#fireGlow)"/>
+      ` : ''}
+      <!-- 하단 성벽 체력 게이지 -->
+      <rect x="26" y="108" width="208" height="5" rx="2.5" fill="rgba(0,0,0,0.72)"/>
+      <rect x="26" y="108" width="${Math.round(ratio * 208)}" height="5" rx="2.5" fill="${breached ? '#ff6b6b' : damaged ? '#f2b84b' : '#e2bd6d'}"/>
+    </svg>`;
+}
+
 export function renderBattleView(s) {
   const b = s.battle;
   if (!b) {
@@ -93,9 +181,7 @@ export function renderBattleView(s) {
 
         <div class="wall-center">
           <div class="wall-label">성벽 ${b.wall} / ${b.maxWall}</div>
-          <div class="wall-blocks ${b.wall <= 35 ? 'crumbled' : ''}">
-            ${Array.from({ length: 12 }, (_, i) => `<span class="wb ${i < intactBlocks ? 'intact' : 'broken'}"></span>`).join('')}
-          </div>
+          ${renderCastleFortressSvg(b.wall, b.maxWall, en.color, b.wall <= 35)}
           ${last && !isDuel ? `
             <div class="dmg-pop-wrap">
               ${last.d > 0 ? `<div class="dmg-pop foe">적 −${last.d.toLocaleString()}</div>` : ''}

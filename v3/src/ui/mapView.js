@@ -26,12 +26,33 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const promSum = getActivePromiseSummary(s);
   const activeYeonProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'));
 
+  // 매끈한 앤틱 골드 교역로(점선 완전 폐기!) + 인접 출정 대상은 곡선 리본 화살표로 시각화!
   const roadSvg = ROADS.map(([a, b, kind]) => {
     const ca = CITIES[a], cb = CITIES[b];
     const hidden = !westOpen && (ca.region === 'west' && cb.region === 'west');
     if (hidden) return '';
-    const isFrontline = (targetMap.has(a) && s.cities[b].owner === s.playerNation) || (targetMap.has(b) && s.cities[a].owner === s.playerNation);
-    return `<line x1="${ca.x}" y1="${ca.y}" x2="${cb.x}" y2="${cb.y}" class="map-road ${kind} ${isFrontline ? 'frontline' : ''}" />`;
+    const isSea = kind === 'sea';
+    return `<line x1="${ca.x}" y1="${ca.y}" x2="${cb.x}" y2="${cb.y}" class="map-road-shadow" />
+      <line x1="${ca.x}" y1="${ca.y}" x2="${cb.x}" y2="${cb.y}" class="map-road ${isSea ? 'sea-route' : 'land-route'}" />`;
+  }).join('');
+
+  // 출정 가능 곡선 진군 화살표 (실선 리본 + 빛나는 화살촉 + 흐르는 전진 글로우!)
+  const marchArrowSvg = targets.map(({ city, fromId }) => {
+    if (!westOpen && city.region === 'west') return '';
+    const fa = CITIES[fromId], tb = CITIES[city.id];
+    const mx = (fa.x + tb.x) / 2, my = (fa.y + tb.y) / 2;
+    const dx = tb.x - fa.x, dy = tb.y - fa.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    // 살짝 휘어진 우아한 곡선 (목표 원 바깥에서 화살촉 정지!)
+    const pad = city.capital ? 19 : 15;
+    const endX = tb.x - (dx / len) * pad, endY = tb.y - (dy / len) * pad;
+    const startX = fa.x + (dx / len) * 14, startY = fa.y + (dy / len) * 14;
+    const nx = -dy / len, ny = dx / len;
+    const curve = Math.min(20, len * 0.14);
+    const cx = mx + nx * curve, cy = my + ny * curve;
+    const isSelTgt = city.id === sel.id;
+    return `<path d="M${startX.toFixed(1)},${startY.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}"
+      class="march-ribbon ${isSelTgt ? 'active' : ''}" marker-end="url(#${isSelTgt ? 'marchHeadGold' : 'marchHeadRed'})" />`;
   }).join('');
 
   const haloSvg = s.cities.map((c) => {
@@ -53,11 +74,12 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
       <g class="map-node ${isSel ? 'sel' : ''} ${isAtk ? 'atk' : ''} ${c.owner === s.playerNation ? 'mine' : ''}"
          transform="translate(${pos.x},${pos.y})" data-act="select-city" data-id="${c.id}"
          data-tip="${esc(c.name)}|${esc(owner.name)}|${esc(c.terrain)}|성벽 ${c.wall}/${c.maxWall}|인구 ${(c.pop / 1000).toFixed(0)}k">
-        ${isAtk ? `<circle r="${r + 7}" class="atk-ring" stroke="${pn.color}" />` : ''}
-        ${isSel ? `<circle r="${r + 10}" class="sel-ring" />` : ''}
-        ${WONDER_BY_CITY[c.id] ? `<polygon points="0,${-r - 9} 4,${-r - 3} 0,${-r - 1} -4,${-r - 3}" fill="#f0d79a" stroke="#18120a" stroke-width="0.6" />` : ''}
-        <circle r="${r}" fill="#12141a" stroke="${owner.color}" stroke-width="${c.capital ? 3 : 2.2}" />
-        ${c.capital ? `<circle r="4.5" fill="${owner.color}" />` : `<circle r="2.8" fill="${owner.color}" fill-opacity="0.9" />`}
+        ${isAtk ? `<circle r="${r + 7}" class="atk-halo-solid" stroke="${isSel ? '#f0d79a' : '#ff6b72'}" />` : ''}
+        ${isSel ? `<circle r="${r + 11}" class="sel-ring-solid" />` : ''}
+        ${WONDER_BY_CITY[c.id] ? `<polygon points="0,${-r - 10} 5,${-r - 4} 0,${-r - 1} -5,${-r - 4}" fill="#f5de9e" stroke="#18120a" stroke-width="0.9" />` : ''}
+        <circle r="${r + 1.5}" fill="rgba(0,0,0,0.55)" />
+        <circle r="${r}" fill="#14161f" stroke="${owner.color}" stroke-width="${c.capital ? 3.2 : 2.3}" />
+        ${c.capital ? `<circle r="4.8" fill="${owner.color}" stroke="#f5de9e" stroke-width="0.8" />` : `<circle r="3" fill="${owner.color}" fill-opacity="0.92" />`}
         <rect x="${-lblW / 2}" y="${r + 3}" width="${lblW}" height="16" rx="4" fill="rgba(10,12,18,0.88)" stroke="${isSel ? '#f0d79a' : owner.color}" stroke-opacity="${isSel ? 0.9 : 0.45}" stroke-width="0.9" />
         <text y="${r + 14.5}" text-anchor="middle" class="node-lbl">${esc(c.name)}</text>
       </g>`;
@@ -90,7 +112,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
       <polygon points="0,17 4,3 0,0 -4,3" fill="#9a8b6e"/>
       <text y="-24" text-anchor="middle" font-size="8" fill="#e2bd6d">N</text>
     </g>
-    <g opacity="0.09" stroke="#e2bd6d" stroke-width="0.6" stroke-dasharray="4 8" pointer-events="none">
+    <g opacity="0.06" stroke="#e2bd6d" stroke-width="0.6" pointer-events="none">
       <line x1="0" y1="190" x2="${MAP_W}" y2="190"/>
       <line x1="0" y1="380" x2="${MAP_W}" y2="380"/>
       <line x1="466" y1="0" x2="466" y2="${MAP_H}"/>
@@ -105,9 +127,18 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
         <div class="map-canvas-box">
           <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" />
           <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <marker id="marchHeadRed" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#ff7070" stroke="#24090b" stroke-width="0.7" />
+              </marker>
+              <marker id="marchHeadGold" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M1,1 L11,6 L1,11 L3.5,6 Z" fill="#f7dd97" stroke="#2c1d0a" stroke-width="0.7" />
+              </marker>
+            </defs>
             ${regionBadges}
             ${haloSvg}
             ${roadSvg}
+            ${marchArrowSvg}
             ${fogSvg}
             ${nodeSvg}
           </svg>
@@ -174,7 +205,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
       <div class="map-legend glass-2 desk-only" aria-label="지도 범례">
         <span><i class="lg-dot"></i> 거점</span>
         <span><i class="lg-dia"></i> 불가사의</span>
-        <span><i class="lg-dash"></i> 출정 가능</span>
+        <span><i class="lg-arrow"></i> 진군 화살표</span>
       </div>
 
       <aside class="map-inspector glass-3 ${mobileInsOpen ? 'mob-open' : 'mob-compact'}" id="map-inspector">

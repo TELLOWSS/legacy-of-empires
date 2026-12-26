@@ -142,6 +142,7 @@ const moduleOrder = [
   'ui/titleView.js',
   'ui/mapView.js',
   'ui/battleFx.js',
+  'ui/cineFx.js',
   'ui/battleView.js',
   'ui/courtView.js',
   'ui/dynastyView.js',

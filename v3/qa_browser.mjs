@@ -99,9 +99,14 @@ try {
   await cdp.shot('05h_royal_decree_autopilot', 260);
   await cdp.click('[data-act="close-modal"]');
 
-  // 4. Court 4-axis SVG diamond + Gift drawer
+  // 4. Court 4-axis SVG diamond + Full-bleed Arrival Cinematic!
   await cdp.eval('window.__V3_DEBUG__.forceUnlockHeroineNight(0)');
   await cdp.shot('06_court_diamond', 350);
+  await cdp.click('[data-act="talk"]', 450);
+  await cdp.shot('06b_court_banter_cinematic', 380);
+  await cdp.click('[data-act="banter-pick"][data-pick="a"]', 420);
+  await cdp.shot('06c_court_banter_reaction', 320);
+  await cdp.click('[data-act="close-modal"]');
 
   // 5. Loot Unboxing cinematic
   await cdp.eval("window.__V3_DEBUG__.forceLootUnbox('wp_greekfire', 0)");

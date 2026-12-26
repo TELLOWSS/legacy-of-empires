@@ -20,6 +20,7 @@ import { renderTitleView } from './ui/titleView.js';
 import { renderMapView } from './ui/mapView.js';
 import { renderBattleView } from './ui/battleView.js';
 import { triggerBattleFx, stopBattleFx, syncBattlefieldState } from './ui/battleFx.js';
+import { syncCineFx, stopCineFx } from './ui/cineFx.js';
 import { renderCourtView } from './ui/courtView.js';
 import { renderDynastyView } from './ui/dynastyView.js';
 import { renderArchiveView } from './ui/archiveView.js';
@@ -125,7 +126,7 @@ function coachText() {
   const prom = getActivePromiseSummary(S);
   if (S.activeTab === 'court' && prom) return prom;
   if (S.coachStep >= 3) return '';
-  if (S.coachStep === 0) return '가이드 1/3 · 지도 상단 [출정 후보] 또는 붉은 점선 거점을 선택해 [출정]해 보십시오!';
+  if (S.coachStep === 0) return '가이드 1/3 · 지도 상단 [출정 후보] 또는 붉은 진군 화살표 거점을 선택해 [출정]해 보십시오!';
   if (S.coachStep === 1) return '가이드 2/3 · [요양 · 연화] 또는 [임안 · 대서고]를 공략해 첫 보상을 얻어 보십시오!';
   if (S.activeTab !== 'court') return '가이드 3/3 · 하단 [밤의 궁정으로 →] 이동해 여인과 접견·약속을 확인하십시오!';
   return '가이드 3/3 · 인연을 눌러 접견·야연·선물을 진행하고, 행동이 끝나면 [다음 계절]을 누르십시오!';
@@ -237,6 +238,9 @@ function renderApp() {
       wallRatio: b.wall / Math.max(1, b.maxWall),
     });
   }
+  const cineHost = document.querySelector('[data-cine-fx]');
+  if (cineHost) syncCineFx(cineHost.getAttribute('data-cine-fx') || 'embers');
+  else stopCineFx();
 }
 
 function clampPan() {
@@ -706,6 +710,7 @@ window.__V3_DEBUG__ = {
   forceUnlockHeroineNight: (id = 0) => {
     if (!S) return;
     const h = S.heroines[id]; h.open = true; h.desire = 82; h.trust = 76; h.guard = 18; S.selectedHeroine = id;
+    S.nightAP = Math.max(1, S.nightAP || 0);
     if (!S.relics.includes('gift_jade')) S.relics.push('gift_jade');
     S.activeTab = 'court'; renderApp();
   },

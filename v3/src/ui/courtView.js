@@ -68,7 +68,7 @@ export function renderCourtView(s) {
 
   return `
   <section class="court-view ${auraClass}" style="--h-accent:${tpl.accent}">
-    <div class="court-bg" style="background-image:url('${window.ASSETS?.bg?.night || ''}')"></div>
+    <div class="court-bg ken-burns-slow" style="background-image:url('${window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || ''}')"></div>
     <div class="court-ambient"></div>
 
     <aside class="court-roster glass-3">

@@ -14,6 +14,45 @@ const COURT_MOTIF_FX = {
   0: 'fx-candles', 1: 'fx-embers', 2: 'fx-sparks', 3: 'fx-rain', 4: 'fx-steam',
   5: 'fx-incense', 6: 'fx-snow', 7: 'fx-petals', 8: 'fx-storm', 9: 'fx-moonlight',
 };
+const COURT_PARTICLE_KIND = {
+  0: 'embers', 1: 'embers', 2: 'embers', 3: 'rain', 4: 'petals',
+  5: 'gold', 6: 'snow', 7: 'gold', 8: 'rain', 9: 'petals',
+};
+
+function renderRoyalChestSvg(color) {
+  return `
+    <svg class="royal-chest-svg" viewBox="0 0 156 124" width="142" height="114" aria-hidden="true">
+      <defs>
+        <linearGradient id="chestWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b4229"/><stop offset="48%" stop-color="#522114"/><stop offset="100%" stop-color="#240c07"/></linearGradient>
+        <linearGradient id="chestGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4ca"/><stop offset="35%" stop-color="#ebcb78"/><stop offset="70%" stop-color="#b98934"/><stop offset="100%" stop-color="#765219"/></linearGradient>
+        <radialGradient id="chestGlow" cx="50%" cy="42%" r="54%"><stop offset="0%" stop-color="#fff2ba" stop-opacity="0.92"/><stop offset="38%" stop-color="${color}" stop-opacity="0.68"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="rayGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ffeaa1" stop-opacity="0.58"/><stop offset="100%" stop-color="#ffeaa1" stop-opacity="0"/></linearGradient>
+      </defs>
+      <!-- 후광 빛줄기 -->
+      <polygon points="48,58 14,6 42,2 66,54" fill="url(#rayGrad)"/>
+      <polygon points="78,56 64,0 92,0 88,56" fill="url(#rayGrad)"/>
+      <polygon points="94,58 118,4 146,12 108,58" fill="url(#rayGrad)"/>
+      <ellipse cx="78" cy="54" rx="68" ry="42" fill="url(#chestGlow)"/>
+      <!-- 열린 뚜껑(아치 + 리벳) -->
+      <path d="M22,52 Q78,8 134,52 L126,60 L30,60 Z" fill="url(#chestWood)" stroke="url(#chestGold)" stroke-width="3.2"/>
+      <path d="M48,30 L52,58 M104,30 L100,58" stroke="url(#chestGold)" stroke-width="6" stroke-linecap="round"/>
+      <!-- 붉은 벨벳 내피 & 넘치는 황금 보석 -->
+      <ellipse cx="78" cy="59" rx="46" ry="11" fill="#5b121c"/>
+      <ellipse cx="78" cy="59" rx="41" ry="8" fill="#ffe694"/>
+      <circle cx="56" cy="57" r="6" fill="#ffd966"/><circle cx="67" cy="54" r="5" fill="#fff2c2"/>
+      <polygon points="78,43 87,54 78,63 69,54" fill="${color}" stroke="#fff6de" stroke-width="1.4"/>
+      <circle cx="91" cy="55" r="5.5" fill="#ffe38a"/><circle cx="101" cy="58" r="5" fill="#f5c64b"/>
+      <!-- 본체 함체 + 금속 띠 + 자물쇠 -->
+      <rect x="26" y="60" width="104" height="50" rx="5" fill="url(#chestWood)" stroke="url(#chestGold)" stroke-width="3.2"/>
+      <rect x="28" y="80" width="100" height="4" fill="#3b160d" opacity="0.65"/>
+      <rect x="44" y="60" width="9" height="50" fill="url(#chestGold)" stroke="#5c3e12" stroke-width="0.9"/>
+      <rect x="103" y="60" width="9" height="50" fill="url(#chestGold)" stroke="#5c3e12" stroke-width="0.9"/>
+      <rect x="66" y="68" width="24" height="24" rx="4" fill="url(#chestGold)" stroke="#3e2409" stroke-width="1.4"/>
+      <polygon points="78,74 83,80 78,86 73,80" fill="${color}" stroke="#2b1709" stroke-width="1"/>
+      <g fill="#fff0bc"><circle cx="48.5" cy="68" r="1.4"/><circle cx="48.5" cy="100" r="1.4"/><circle cx="107.5" cy="68" r="1.4"/><circle cx="107.5" cy="100" r="1.4"/></g>
+      <ellipse cx="78" cy="113" rx="56" ry="5" fill="rgba(0,0,0,0.48)"/>
+    </svg>`;
+}
 
 function deltaPills(deltas = {}) {
   const lbl = { desire: '욕망', trust: '신뢰', guard: '경계', jealousy: '질투', prestige: '명성', scandal: '소문' };
@@ -109,17 +148,22 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 1. 거점 함락 후 최초 대면
+  // 1. 거점 함락 후 최초 대면 (풀블리드 시네마틱 무대!)
   if (m.type === 'capture') {
     const city = s.cities[m.cityId];
     const h = s.heroines[m.heroineId];
     const tpl = HEROINES[m.heroineId];
+    const bgCg = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.war || '';
     return `
-    <div class="modal-backdrop">
-      <div class="cine-modal glass-4" style="--h-accent:${tpl.accent}">
-        <div class="cm-bg" style="background-image:url('${window.ASSETS?.bg?.war || ''}')"></div>
+    <div class="modal-backdrop blackout cine-stage-backdrop" data-cine-fx="${COURT_PARTICLE_KIND[h.id] || 'embers'}">
+      <div class="cine-stage-aura" style="background-image:url('${bgCg}')"></div>
+      <canvas id="cine-fx-canvas" class="cine-fx-canvas" aria-hidden="true"></canvas>
+      <div class="cine-letterbox top"></div><div class="cine-letterbox bottom"></div>
+      <div class="cine-modal fullbleed-cine glass-4" style="--h-accent:${tpl.accent}">
+        <div class="cm-bg ken-burns" style="background-image:url('${bgCg}')"></div>
+        <div class="cm-vignette"></div>
         <div class="cm-body">
-          <div class="cm-portrait"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /></div>
+          <div class="cm-portrait cine-enter"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /><span class="cm-nameplate">${esc(tpl.motif)}</span></div>
           <div class="cm-content">
             <span class="cm-kicker">${ico('battle', 13)} ${esc(city.name)} 함락 · 전리품 금 +${m.lootGold.toLocaleString()}${m.foeDestroyed ? ' · 적국 멸망!' : ''}</span>
             <h2>${esc(h.name)} — 전후의 대면</h2>
@@ -208,7 +252,7 @@ export function renderModalOverlay(s) {
         <div class="unbox-rays"></div>
         <div class="unbox-card-wrap">
           <div class="unbox-badge">${esc(rm.label)}</div>
-          <div class="unbox-icon">${ico(r?.cat === 'weapon' ? 'battle' : r?.cat === 'gift' ? 'gift' : r?.cat === 'heirloom' ? 'dynasty' : 'chest', 52)}</div>
+          <div class="unbox-icon">${renderRoyalChestSvg(rm.color)}</div>
           <h2>${esc(r?.name || '유물')}</h2>
           <p class="unbox-desc">${esc(r?.desc || '')}</p>
           <span class="muted xs">${esc(NATIONS[r?.origin || 0].name)} 전리품</span>
@@ -221,20 +265,25 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 3. 심야 접견 / 야연 2분기 시네마틱
+  // 3. 심야 접견 / 야연 2분기 풀블리드 시네마틱!
   if (m.type === 'cine_banter') {
     const h = s.heroines[m.heroineId];
     const tpl = HEROINES[m.heroineId];
     const sc = getBanterScene(m.heroineId)[m.kind];
+    const bgCg = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || '';
     return `
-    <div class="modal-backdrop">
-      <div class="cine-modal glass-4 ${COURT_MOTIF_FX[h.id] || ''}" style="--h-accent:${tpl.accent}">
-        <div class="cm-bg" style="background-image:url('${window.ASSETS?.bg?.night || ''}')"></div>
+    <div class="modal-backdrop blackout cine-stage-backdrop" data-cine-fx="${COURT_PARTICLE_KIND[h.id] || 'embers'}">
+      <div class="cine-stage-aura" style="background-image:url('${bgCg}')"></div>
+      <canvas id="cine-fx-canvas" class="cine-fx-canvas" aria-hidden="true"></canvas>
+      <div class="cine-letterbox top"></div><div class="cine-letterbox bottom"></div>
+      <div class="cine-modal fullbleed-cine heartbeat-pulse glass-4 ${COURT_MOTIF_FX[h.id] || ''}" style="--h-accent:${tpl.accent}">
+        <div class="cm-bg ken-burns" style="background-image:url('${bgCg}')"></div>
+        <div class="cm-vignette"></div>
         <div class="cm-body">
-          <div class="cm-portrait"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /></div>
+          <div class="cm-portrait cine-enter ${m.step === 1 ? 'reacted' : ''}"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /><span class="cm-nameplate">${esc(tpl.motif)}</span></div>
           <div class="cm-content">
-            <span class="cm-kicker">${esc(sc.setting)}</span>
-            <h2>${esc(h.name)}</h2>
+            <span class="cm-kicker">${ico('court', 13)} ${esc(sc.setting)} · ${m.kind === 'feast' ? '밀실 야연' : '심야 접견'}</span>
+            <h2>${esc(h.name)} <small class="muted">${Math.floor(h.age)}세</small></h2>
             ${m.step === 0 ? `
               <p class="cm-text" data-typewriter="${esc(sc.prompt)}"></p>
               <div class="cm-choices">
@@ -246,6 +295,7 @@ export function renderModalOverlay(s) {
               <div class="dpill-row">${deltaPills(m.deltas)}</div>
               ${m.loverUp ? `<div class="lover-up-banner">${ico('court', 15)} 금지된 연인 관계 성사!</div>` : ''}
               ${m.jealousNames?.length ? `<p class="warn-xs">질투 감지: ${m.jealousNames.map(esc).join(', ')}</p>` : ''}
+              <div class="stamp-seal">${esc(m.mood || '심장 고동')}</div>
               <button class="btn gold" data-act="close-modal">돌아가기</button>
             `}
           </div>
@@ -254,18 +304,23 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 4. 밀약 / 책봉 / 잉태 / 선물 / 해독 영약 역전 도장 시네마틱
+  // 4. 밀약 / 책봉 / 잉태 / 선물 / 해독 영약 역전 풀블리드 시네마틱!
   if (m.type === 'cine_moment') {
     const h = s.heroines[m.heroineId];
     const tpl = HEROINES[m.heroineId];
+    const bgCg = window.ASSETS?.cgs?.[h.id] || window.ASSETS?.bg?.night || '';
     return `
-    <div class="modal-backdrop">
-      <div class="cine-modal glass-4" style="--h-accent:${tpl.accent}">
-        <div class="cm-bg" style="background-image:url('${window.ASSETS?.bg?.night || ''}')"></div>
+    <div class="modal-backdrop blackout cine-stage-backdrop" data-cine-fx="${COURT_PARTICLE_KIND[h.id] || 'gold'}">
+      <div class="cine-stage-aura" style="background-image:url('${bgCg}')"></div>
+      <canvas id="cine-fx-canvas" class="cine-fx-canvas" aria-hidden="true"></canvas>
+      <div class="cine-letterbox top"></div><div class="cine-letterbox bottom"></div>
+      <div class="cine-modal fullbleed-cine heartbeat-pulse glass-4" style="--h-accent:${tpl.accent}">
+        <div class="cm-bg ken-burns" style="background-image:url('${bgCg}')"></div>
+        <div class="cm-vignette"></div>
         <div class="cm-body">
-          <div class="cm-portrait"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /></div>
+          <div class="cm-portrait cine-enter reacted"><img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" /><span class="cm-nameplate">${esc(tpl.motif)}</span></div>
           <div class="cm-content">
-            <span class="cm-kicker">${esc(m.setting)}</span>
+            <span class="cm-kicker">${ico('court', 13)} ${esc(m.setting)}</span>
             <h2>${esc(m.title)}</h2>
             <p class="cm-text" data-typewriter="${esc(m.text)}"></p>
             <div class="dpill-row">${deltaPills(m.deltas)}</div>
@@ -554,7 +609,7 @@ export function renderModalOverlay(s) {
         <div class="mg-head">
           <div>
             <span class="cm-kicker">${ico('compass', 13)} 빠른 참조 · 단축키 &amp; 핵심 가이드</span>
-            <h2>제국의 혈통 V3.6 조작 안내</h2>
+            <h2>제국의 혈통 V3.8 조작 안내</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
         </div>
@@ -574,7 +629,7 @@ export function renderModalOverlay(s) {
           <div class="help-card">
             <h4>핵심 재미 루프</h4>
             <ol class="loop-steps">
-              <li><b>지도 출정</b>: 붉은 점선 인접 거점 클릭 → <code>출정</code> (불가사의 수도는 ◆ 마커!)</li>
+              <li><b>지도 출정</b>: 붉은 진군 화살표 인접 거점 클릭 → <code>출정</code> (불가사의 수도는 ◆ 마커!)</li>
               <li><b>상성 전투</b>: 적 예고 진형 확인 → <code>유리 ▲</code> 전술과 <code>R 공성</code>, 투지 100% <code>V 필살기</code>!</li>
               <li><b>함락 보상</b>: 전후 회담 → 포로 적장 등용(공격+4%) → 보물 상자 언박싱</li>
               <li><b>궁정·서사</b>: 최애 선물 1.8배 → <code>제2/3막 서사</code> → <code>침전 19+</code> (해독 영약 자동 방어!)</li>
