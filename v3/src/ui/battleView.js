@@ -2,7 +2,7 @@
 import { NATIONS, TERRAIN_MOD } from '../data/world.js';
 import { RELIC_BY_ID } from '../data/relics.js';
 import { TACTICS, FACTION_ULTS, FORMATIONS } from '../engine/combat.js';
-import { getGeneralTrait, getAvailableGambits, getFactionGimmick } from '../engine/v6.js';
+import { getGeneralTrait, getGeneralVet, getAvailableGambits, getFactionGimmick } from '../engine/v6.js';
 import { esc } from '../engine/state.js';
 import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -162,6 +162,7 @@ export function renderBattleView(s) {
   const isField = b.mode === 'field';
   const lanes = Array.isArray(b.lanes) ? b.lanes : [];
   const allyTrait = getGeneralTrait(b.allyGeneral);
+  const allyVet = getGeneralVet(s, b.allyGeneral);
   const foeTrait = getGeneralTrait(b.enemyGeneral);
   const gambits = getAvailableGambits(s, b);
 
@@ -182,6 +183,7 @@ export function renderBattleView(s) {
           ${b.pincerBonusPct > 0 ? `<span class="badge-gold">협공+${b.pincerBonusPct}%</span>` : ''}
           ${b.foeSupplied === false ? `<span class="badge-ok">적 고립</span>` : ''}
           ${b.rallyBuff ? `<span class="badge-gold">독전+25%</span>` : ''}
+          ${(s.winStreak || 0) >= 2 ? `<span class="badge-gold">${s.winStreak}연승</span>` : ''}
           ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
           ${comboCnt > 0 ? `<span class="badge-gold">⚡${comboCnt}연격</span>` : ''}
           ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} 숙적${b.rivalCount}차</span>` : ''}
@@ -228,7 +230,7 @@ export function renderBattleView(s) {
         <div class="army-col ally">
           <div class="army-name-row">
             ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
-            <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span></div>
+            <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span>${allyVet.lv >= 2 ? ` <span class="vet-tag">Lv.${allyVet.lv}</span>` : ''}</div>
           </div>
           <div class="unit-grid">
             ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}

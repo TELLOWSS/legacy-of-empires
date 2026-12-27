@@ -12,7 +12,7 @@ import { tickRelationships, checkNightDramaTrigger } from './relationship.js';
 import { startDefenseBattle } from './combat.js';
 import { checkSuccessionTrigger, tickHeirs, checkHeirYouthEvent } from './dynasty.js';
 import { tickPromises } from './promises.js';
-import { getFactionGimmick, hasDoctrine, canMoveBetweenCities, isFlankGovernorNearby, applyCitySpecsOnSeason, getCityTaxBonusMult, checkMissions, recordHallOfFame, ensureV6State } from './v6.js';
+import { getFactionGimmick, hasDoctrine, canMoveBetweenCities, isFlankGovernorNearby, getRegionalBonuses, syncCompletedRegions, applyCitySpecsOnSeason, getCityTaxBonusMult, checkMissions, recordHallOfFame, ensureV6State } from './v6.js';
 import { sound } from './audio.js';
 
 export const UNIT_RECRUIT_SPECS = {
@@ -44,7 +44,8 @@ export function getExpectedRecruit(s, cityId = null) {
   const pn = NATIONS[s.playerNation];
   const c = cityId != null ? targetOwnedCity(s, cityId) : null;
   const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
-  return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4));
+  const regBonus = getRegionalBonuses(s).recruitBonus || 0;
+  return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4 + regBonus));
 }
 
 export function doRecruit(s, cityId = null) {
@@ -117,7 +118,8 @@ export function doFarm(s) {
 export function doTrade(s) {
   const res = spendDayAP(s, 0, 500); if (!res.ok) return res;
   const g = getFactionGimmick(s.playerNation);
-  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0)));
+  const reg = getRegionalBonuses(s);
+  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0) + (reg.tradeBonus || 0)));
   s.gold += gain;
   pushLog(s, `상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
@@ -465,10 +467,11 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   const loyalAvg = owned.reduce((a, c) => a + c.loyal, 0) / Math.max(1, owned.length);
   const empireMult = owned.length <= 6 ? 1.0 : Math.max(0.72, 1 - (owned.length - 6) * 0.012);
   const esp2Mult = hasDoctrine(s, 'esp_2') ? 0.22 : 0;
-  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ * getCityTaxBonusMult(s, c), 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + esp2Mult + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
+  const reg = getRegionalBonuses(s);
+  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ * getCityTaxBonusMult(s, c), 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + esp2Mult + reg.taxBonus + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
   const harvest = Math.round(owned.reduce((a, c) => a + c.farm, 0) * 2.85 * empireMult * pn.econ.harvest * diff.econ * (1 + wb.food));
   const upkeep = computeProgressiveUpkeep(s.nations[s.playerNation].troops, owned.length, pn.econ.upkeep, s.diffId);
-  let recruits = Math.round(owned.length * 46 * pn.econ.recruit * (1 + wb.recruit));
+  let recruits = Math.round(owned.length * 46 * pn.econ.recruit * (1 + wb.recruit + reg.recruitBonus));
 
   const isWinter = s.t % 4 === 3;
   const winterPenalty = (isWinter && !wb.winterSafe && !g.winterSafe) ? Math.round(owned.filter((c) => c.terrain === '설원').length * 60) : 0;
@@ -478,8 +481,10 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
     if (computeProgressiveUpkeep(projected, owned.length, pn.econ.upkeep, s.diffId) > revenue ||
         Math.round(projected * 0.11) + winterPenalty > harvest) recruits = 0;
   }
-  s.gold = Math.max(0, s.gold + revenue - upkeep);
+  s.gold = Math.max(0, s.gold + revenue - upkeep + reg.seasonGold);
   s.food = Math.max(0, s.food + harvest - Math.round(s.nations[s.playerNation].troops * 0.11) - winterPenalty);
+  if (reg.seasonTech) s.techPts = (s.techPts || 0) + reg.seasonTech;
+  if (reg.seasonPrestige) s.prestige = clamp((s.prestige || 50) + reg.seasonPrestige);
   if (recruits > 0 && owned.length) {
     const perCity = Math.floor(recruits / owned.length);
     const rem = recruits - perCity * owned.length;
@@ -489,14 +494,14 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   }
   const specFx = applyCitySpecsOnSeason(s);
   syncNationTroopsFromCities(s, s.playerNation);
-  s.lastLedger = { revenue: revenue + specFx.bonusGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain };
+  s.lastLedger = { revenue: revenue + specFx.bonusGold + reg.seasonGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain + reg.seasonTech };
 
-  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골 면역, 역참 보급망/기동장 태수 절반)
+  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골/비단길 면역, 역참 보급망/기동장 태수 절반)
   const hasMob1 = hasDoctrine(s, 'mob_1');
   for (const c of [...owned]) {
     c.wall = Math.min(c.maxWall, c.wall + 4);
     const supplied = isCitySupplied(s, c.id);
-    if (!supplied && !g.immuneSupply) {
+    if (!supplied && !g.immuneSupply && !reg.immuneSupply) {
       const reduced = hasMob1 || isFlankGovernorNearby(s, c);
       const isolKeep = reduced ? 0.95 : 0.90;
       c.army = scaleArmy(c.army, isolKeep);
@@ -525,6 +530,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   }
   syncNationTroopsFromCities(s, s.playerNation);
   const missionsDone = checkMissions(s);
+  syncCompletedRegions(s);
 
   // 반격 경보 판정
   if (s.raidAlert && s.t >= s.raidAlert.dueAt) {

@@ -8,7 +8,7 @@ import { restoreCloudSaves } from './src/engine/state.js';
 import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION, armyTotal, isCitySupplied, getCityPincerInfo } from './src/engine/state.js';
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doRecruitUnit, moveGarrison, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
 import { startBattle, startDefenseBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
-import { FACTION_GIMMICKS, CITY_SPECS, DOCTRINES, getGeneralTrait, hasDoctrine, ensureV6State, getOwnedGeneralRoster, assignCommander, assignGovernor, setCitySpec, unlockDoctrine, canMoveBetweenCities, isFlankGovernorNearby, getGovernorCityMap, getAvailableGambits, getThreatClock, refillMissions, checkMissions, computeCampaignScore, recordHallOfFame, applyCitySpecsOnSeason, getCityTaxBonusMult } from './src/engine/v6.js';
+import { FACTION_GIMMICKS, CITY_SPECS, DOCTRINES, REGIONAL_SETS, getGeneralTrait, getGeneralVet, recordGeneralWin, getRegionalProgress, getRegionalBonuses, syncCompletedRegions, getEmpireRankings, getHegemonId, rallyToFrontline, hasDoctrine, ensureV6State, getOwnedGeneralRoster, assignCommander, assignGovernor, setCitySpec, unlockDoctrine, canMoveBetweenCities, isFlankGovernorNearby, getGovernorCityMap, getAvailableGambits, getThreatClock, refillMissions, checkMissions, computeCampaignScore, recordHallOfFame, applyCitySpecsOnSeason, getCityTaxBonusMult } from './src/engine/v6.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
 import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
@@ -955,6 +955,71 @@ test('V6.1 보수보강 회귀 테스트 (상실 초기화·전리품 정합성�
   retreatBattle(sr);
   assert.equal(sr.cities[10].wall, 10);
   assert.equal(sr.lastBattleReport.wallEnd, 10);
+});
+
+test('V7.0 장수 성장·승급 · 5대 권역 제패 세트 · 대륙 패권 순위/현상금 · 0-AP 전선 집결 검증', () => {
+  // 1) General veterancy rank progression (Lv.1 -> Lv.2 -> Lv.5)
+  const s = createInitialState(0, 1);
+  ensureV6State(s);
+  assert.equal(getGeneralVet(s, '김윤').lv, 1);
+  assert.equal(recordGeneralWin(s, '김윤', 1200).leveledUp, false);
+  const p2 = recordGeneralWin(s, '김윤', 1300);
+  assert.equal(p2.leveledUp, true);
+  assert.equal(p2.lv, 2);
+  assert.ok(getGeneralVet(s, '김윤').atkMult > 1.0);
+  for (let i = 0; i < 12; i++) recordGeneralWin(s, '김윤', 1000);
+  assert.equal(getGeneralVet(s, '김윤').lv, 5);
+  assert.ok(getGeneralVet(s, '김윤').shock >= 12);
+
+  // 2) Regional hegemony sets: completion, bonuses, duplicate guard
+  assert.equal(REGIONAL_SETS.length, 5);
+  const sReg = createInitialState(0, 1);
+  ensureV6State(sReg);
+  const tech0 = sReg.techPts;
+  sReg.cities[9].owner = 0; // 상경 (gives 5/6 in 한반도·만주: 0,1,2,3,9)
+  const newRegs = syncCompletedRegions(sReg);
+  assert.equal(newRegs.length, 1);
+  assert.equal(newRegs[0].id, 'liao_korea');
+  assert.ok(sReg.techPts >= tech0 + 8);
+  assert.equal(getRegionalBonuses(sReg).defBonus, 0.12);
+  assert.equal(getRegionalBonuses(sReg).seasonTech, 3);
+  assert.equal(syncCompletedRegions(sReg).length, 0); // no duplicate payout
+
+  // Silk road immuneSupply check
+  sReg.cities[20].owner = 0; sReg.cities[21].owner = 0; sReg.cities[22].owner = 0;
+  assert.equal(getRegionalBonuses(sReg).immuneSupply, true);
+  assert.equal(getRegionalProgress(sReg).filter((x) => x.done).length, 2);
+
+  // 3) Empire rankings & rival hegemon bounty on capture
+  const ranks = getEmpireRankings(s);
+  assert.equal(ranks.length, 10);
+  assert.equal(ranks[0].rank, 1);
+  const hegId = getHegemonId(s);
+  assert.ok(hegId != null && hegId !== 0);
+  const sB = createInitialState(0, 1);
+  ensureV6State(sB); sB.food = 15000; sB.dayAP = 4;
+  // Make 금 (nation 2) undisputed #1 hegemon
+  sB.nations[2].troops = 18000;
+  assert.equal(getHegemonId(sB), 2);
+  assert.equal(startBattle(sB, 10).ok, true); // 요양 (owned by 금)
+  sB.battle.lanes.forEach((ln) => { ln.foe = { inf: 20, cav: 0, arc: 0, siege: 0 }; });
+  sB.battle.em = 0;
+  executeTactic(sB, '돌격');
+  assert.equal(sB.lastBattleReport.hegemonBounty, true);
+  assert.ok(sB.lastBattleReport.winStreak >= 1);
+  assert.ok(sB.lastBattleReport.techGain >= 16); // base 10 + hegemon 6
+
+  // 4) 0-AP rallyToFrontline pulls troops from rear/adjacent owned cities cleanly
+  const sR = createInitialState(0, 1);
+  ensureV6State(sR);
+  sR.cities[0].army = { inf: 1000, cav: 400, arc: 300, siege: 100 }; // 1800 rear city
+  sR.cities[1].army = { inf: 400, cav: 100, arc: 100, siege: 20 }; // 620 border/mid city
+  const frontBefore = armyTotal(sR.cities[1].army);
+  const rRally = rallyToFrontline(sR, 1);
+  assert.equal(rRally.ok, true);
+  assert.ok(rRally.moved > 0);
+  assert.ok(armyTotal(sR.cities[1].army) === frontBefore + rRally.moved);
+  assert.ok(armyTotal(sR.cities[0].army) >= 200);
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

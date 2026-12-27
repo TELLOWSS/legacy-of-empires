@@ -128,6 +128,9 @@ export function migrateState(v) {
   if (typeof v.battlesWon !== 'number') v.battlesWon = 0;
   if (typeof v.missionsDone !== 'number') v.missionsDone = 0;
   if (typeof v.missionSeq !== 'number') v.missionSeq = 1;
+  if (!v.generalXP || typeof v.generalXP !== 'object') v.generalXP = {};
+  if (!Array.isArray(v.completedRegions)) v.completedRegions = [];
+  if (typeof v.winStreak !== 'number') v.winStreak = 0;
   if (typeof v.activeCommander !== 'string' || !v.activeCommander) {
     v.activeCommander = NATIONS[v.playerNation || 0]?.generals?.[0] || '';
   }
@@ -335,6 +338,9 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     battlesWon: 0,
     missionsDone: 0,
     missionSeq: 1,
+    generalXP: {},
+    completedRegions: [],
+    winStreak: 0,
     activeCommander: nation.generals?.[0] || '',
     era: 1,
     ruler: {

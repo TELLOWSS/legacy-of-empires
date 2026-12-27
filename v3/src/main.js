@@ -9,7 +9,7 @@ import {
 import { sound } from './engine/audio.js';
 import { doRecruit, doRecruitUnit, moveGarrison, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
 import { startBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall, openHeroineFromReport } from './engine/combat.js';
-import { ensureV6State, setCitySpec, unlockDoctrine, assignCommander, assignGovernor, getOwnedGeneralRoster } from './engine/v6.js';
+import { ensureV6State, setCitySpec, unlockDoctrine, assignCommander, assignGovernor, getOwnedGeneralRoster, rallyToFrontline } from './engine/v6.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './engine/relationship.js';
 import { resolveYeonhwaPromise, resolveHeroinePromise, getActivePromiseSummary } from './engine/promises.js';
 import { getLang, setLang, t } from './data/i18n.js';
@@ -614,6 +614,16 @@ function handleAction(el) {
     const owned = getOwnedCities(S, S.playerNation);
     const tgt = owned.find((c) => !c.spec) || owned[0];
     if (tgt) { S.selectedCity = tgt.id; UI.mobileInsOpen = true; sound.sfx('click'); toast(`${tgt.name} 선택 — 특화 버튼을 눌러 건설하세요`); }
+    renderApp(); return;
+  }
+  if (act === 'select-city-close') {
+    S.modal = null; S.activeTab = 'map'; S.selectedCity = Number(el.dataset.id);
+    sound.sfx('click'); renderApp(); return;
+  }
+  if (act === 'rally-front') {
+    const r = rallyToFrontline(S, Number(el.dataset.id));
+    if (r.ok) { sound.sfx('horn'); toast(`전선 집결! ${r.count}거점 → +${r.moved.toLocaleString()}명`); saveWarn(autoSave(S)); }
+    else toast(r.msg);
     renderApp(); return;
   }
   if (act === 'spec-city') {

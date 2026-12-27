@@ -5,7 +5,7 @@ import { HEROINES } from '../data/heroines.js';
 import { esc, getAttackableTargets, getOwnedCities, armyTotal, isCitySupplied, getCityPincerInfo } from '../engine/state.js';
 import { canStartBattle } from '../engine/combat.js';
 import { getExpectedRecruit, UNIT_RECRUIT_SPECS } from '../engine/economy.js';
-import { CITY_SPECS, hasDoctrine, getMoveReachableCities, getThreatClock, getOwnedGeneralRoster, getFactionGimmick, getGeneralTrait } from '../engine/v6.js';
+import { CITY_SPECS, hasDoctrine, getMoveReachableCities, getThreatClock, getOwnedGeneralRoster, getFactionGimmick, getGeneralTrait, getEmpireRankings, getRegionalProgress } from '../engine/v6.js';
 import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
 import { t, nationLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -596,6 +596,10 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
           <span class="dot" style="background:${pn.color}"></span>
           <strong>${esc(nationLabel(pn.id, pn.name))}</strong>
           <span class="conq-chip" title="패업 목표 22거점">${ownedCount}/40</span>
+          ${(() => {
+            const myRank = getEmpireRankings(s).find((x) => x.isPlayer)?.rank || 1;
+            return `<button class="rank-chip" data-act="open-diplo" title="대륙 패권 순위 · 외교 회의실">#${myRank}</button>`;
+          })()}
           <div class="conq-mini-bar desk-only"><div style="width:${Math.min(100, Math.round(ownedCount / 22 * 100))}%;background:${pn.color}"></div></div>
           <div class="desk-reg-btns desk-only">
             <button class="mrj-btn" data-act="jump-region" data-region="all">전체</button>
@@ -746,8 +750,9 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
                 return `<button class="mini-pill ur-btn" data-act="recruit-unit" data-id="${sel.id}" data-unit="${k}" title="금 ${gCost} · 식 ${sp.food} → ${sp.label} +${sp.gain}" ${s.dayAP <= 0 || s.gold < gCost || s.food < sp.food ? 'disabled' : ''}>+${sp.label}</button>`;
               }).join('')}
             </div>
-            <div class="btn-row">
+            <div class="btn-row btn-row-3">
               <button class="btn ${moveFromCity === sel.id ? 'gold' : 'ghost'} sm" data-act="${moveFromCity === sel.id ? 'cancel-move' : 'start-move'}" data-id="${sel.id}" ${selGarrison < 200 ? 'disabled' : ''}>${moveFromCity === sel.id ? '이동 취소' : '군단 이동'}</button>
+              <button class="btn ghost sm" data-act="rally-front" data-id="${sel.id}" title="인접 후방 거점 예비 병력 45%를 이곳으로 0-AP 집결">전선 집결</button>
               <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>성벽 +24</button>
             </div>
             ${sel.capital && (s.wonderLevels?.[sel.id] || 1) < 3 ? `<button class="btn ghost sm" data-act="upgrade-wonder" data-id="${sel.id}" ${s.dayAP <= 0 || s.gold < 2400 * ((s.wonderLevels?.[sel.id] || 1) + 1) ? 'disabled' : ''}>${ico('trophy', 13)} 불가사의 Lv.${(s.wonderLevels?.[sel.id] || 1) + 1} (${(2400 * ((s.wonderLevels?.[sel.id] || 1) + 1)).toLocaleString()})</button>` : ''}

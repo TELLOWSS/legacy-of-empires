@@ -1992,6 +1992,74 @@ kbd {
 .dc-req { font-style: normal; color: #ffcf87; font-weight: 700; }
 .br-missions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 
+/* ================= V7.0 Veterancy, Regional Sets, Rankings & Rally ================= */
+.rank-chip {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; color: #ffe59e;
+  background: rgba(66,46,16,0.9); border: 1px solid rgba(226,189,109,0.52);
+  cursor: pointer; white-space: nowrap;
+}
+.rank-chip:hover { border-color: #fff0b8; color: #fff; }
+.vet-tag {
+  display: inline-block; vertical-align: middle; margin-left: 2px;
+  padding: 1px 5px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  color: #ffe89e; background: rgba(78,52,12,0.92); border: 1px solid rgba(242,193,93,0.62);
+}
+.gen-xp { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.gen-xp-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--gold-soft); font-weight: 700; }
+.gen-xp-bar, .reg-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.gen-xp-bar i, .reg-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e2bd6d, #ffe29a); }
+.reg-bar i.done { background: linear-gradient(90deg, #3ec496, #8ef0cf); }
+.dm-regions { display: flex; flex-direction: column; gap: 6px; }
+.dm-regions h3 { font-size: 13.5px; color: var(--gold-soft); display: inline-flex; align-items: center; gap: 5px; }
+.reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px; }
+.reg-card {
+  text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px;
+  border-radius: 9px; border: 1px solid rgba(255,255,255,0.13); background: rgba(16,20,28,0.88);
+  color: var(--text); font-size: 11px;
+}
+.reg-card.done { border-color: rgba(94,201,167,0.62); background: rgba(14,38,30,0.86); }
+.reg-card.near { border-color: rgba(242,193,93,0.66); background: rgba(42,32,14,0.88); }
+.reg-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-weight: 700; }
+.reg-top small { font-size: 10px; color: var(--gold-soft); }
+.reg-bonus { font-size: 10px; color: var(--muted); }
+.diplo-rank-strip {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 6px 9px; border-radius: 9px; margin-bottom: 6px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(226,189,109,0.22);
+}
+.drs-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(14,17,24,0.88); color: #e2d8c5;
+}
+.drs-pill.me { border-color: var(--gold); color: var(--gold-soft); }
+.drs-pill.heg { border-color: rgba(240,100,100,0.68); color: #ffb3b8; background: rgba(54,18,22,0.9); }
+.hegemon-tag {
+  display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; color: #ffafb5; background: rgba(66,18,22,0.92);
+  border: 1px solid rgba(240,100,100,0.58);
+}
+.btn-row.btn-row-3 { grid-template-columns: repeat(3, 1fr); display: grid; gap: 4px; }
+.btn-row.btn-row-3 .btn.sm { padding: 4px 5px; font-size: 11px; white-space: nowrap; }
+.br-promo {
+  padding: 5px 10px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 800;
+  color: #fff2c2; background: rgba(68,48,14,0.92); border: 1px solid rgba(242,193,93,0.68);
+}
+.br-regions {
+  padding: 5px 10px; border-radius: 8px; text-align: center; font-size: 11.5px; font-weight: 700;
+  color: #a6f5db; background: rgba(14,44,34,0.92); border: 1px solid rgba(94,201,167,0.62);
+}
+@media (max-width: 820px) {
+  .reg-grid { grid-template-columns: repeat(2, 1fr); }
+  .map-inspector.mob-compact .ins-actions .btn-row.btn-row-3 { grid-template-columns: repeat(3, 1fr); }
+  .btn-row.btn-row-3 .btn.sm { font-size: 10px; padding: 4px 3px; }
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  .reg-grid { grid-template-columns: repeat(3, 1fr); }
+  .btn-row.btn-row-3 .btn.sm { font-size: 10px; padding: 3px 3px; }
+}
+
+
 
 
 .conquest {
@@ -3777,6 +3845,9 @@ function migrateState(v) {
   if (typeof v.battlesWon !== 'number') v.battlesWon = 0;
   if (typeof v.missionsDone !== 'number') v.missionsDone = 0;
   if (typeof v.missionSeq !== 'number') v.missionSeq = 1;
+  if (!v.generalXP || typeof v.generalXP !== 'object') v.generalXP = {};
+  if (!Array.isArray(v.completedRegions)) v.completedRegions = [];
+  if (typeof v.winStreak !== 'number') v.winStreak = 0;
   if (typeof v.activeCommander !== 'string' || !v.activeCommander) {
     v.activeCommander = NATIONS[v.playerNation || 0]?.generals?.[0] || '';
   }
@@ -3975,6 +4046,9 @@ function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     battlesWon: 0,
     missionsDone: 0,
     missionSeq: 1,
+    generalXP: {},
+    completedRegions: [],
+    winStreak: 0,
     activeCommander: nation.generals?.[0] || '',
     era: 1,
     ruler: {
@@ -4292,6 +4366,20 @@ function hasDoctrine(s, id) {
 function getFactionGimmick(nationId) {
   return FACTION_GIMMICKS[nationId] || FACTION_GIMMICKS[0];
 }
+const REGIONAL_SETS = [
+  { id: 'liao_korea', name: '한반도·만주', cities: [0, 1, 2, 3, 9, 10], need: 5, bonusTxt: '방어+12% · 계절 군략+3', defBonus: 0.12, seasonTech: 3 },
+  { id: 'zhongyuan', name: '중원·강남', cities: [8, 11, 12, 13, 14, 15], need: 5, bonusTxt: '세수+20% · 징병+15%', taxBonus: 0.20, recruitBonus: 0.15 },
+  { id: 'east_sea', name: '동해·열도', cities: [16, 17, 18, 19], need: 3, bonusTxt: '사격·일기토+14% · 교역+18%', volleyBonus: 0.14, duelBonus: 0.14, tradeBonus: 0.18 },
+  { id: 'silk_road', name: '비단길 패권', cities: [20, 21, 22, 23], need: 3, bonusTxt: '계절 금+260 · 고립 면역', seasonGold: 260, immuneSupply: true },
+  { id: 'europe_crown', name: '유럽·로마 왕관', cities: [24, 28, 32, 34, 36, 38], need: 4, bonusTxt: '공격+15% · 계절 명성+4', atkBonus: 0.15, seasonPrestige: 4 },
+];
+const GEN_RANKS = [
+  { lv: 1, title: '신참', req: 0, atk: 0, def: 0, spirit: 0, gambit: 0, shock: 0 },
+  { lv: 2, title: '역전', req: 2, atk: 0.05, def: 0.05, spirit: 0, gambit: 0, shock: 0 },
+  { lv: 3, title: '명장', req: 5, atk: 0.10, def: 0.10, spirit: 0.10, gambit: 0.08, shock: 0 },
+  { lv: 4, title: '대장군', req: 9, atk: 0.16, def: 0.15, spirit: 0.16, gambit: 0.15, shock: 8 },
+  { lv: 5, title: '전설', req: 14, atk: 0.22, def: 0.20, spirit: 0.22, gambit: 0.25, shock: 12 },
+];
 function ensureV6State(s) {
   if (!s || typeof s !== 'object') return s;
   if (typeof s.techPts !== 'number') s.techPts = 6;
@@ -4300,6 +4388,9 @@ function ensureV6State(s) {
   if (typeof s.battlesWon !== 'number') s.battlesWon = 0;
   if (typeof s.missionsDone !== 'number') s.missionsDone = 0;
   if (typeof s.missionSeq !== 'number') s.missionSeq = 1;
+  if (!s.generalXP || typeof s.generalXP !== 'object') s.generalXP = {};
+  if (!Array.isArray(s.completedRegions)) s.completedRegions = [];
+  if (typeof s.winStreak !== 'number') s.winStreak = 0;
   if (typeof s.activeCommander !== 'string' || !s.activeCommander) {
     s.activeCommander = NATIONS[s.playerNation || 0]?.generals?.[0] || '';
   }
@@ -4313,6 +4404,144 @@ function ensureV6State(s) {
     refillMissions(s);
   }
   return s;
+}
+function getGeneralVet(s, name) {
+  const rec = (s?.generalXP && name) ? s.generalXP[name] : null;
+  const wins = rec?.wins || 0;
+  let cur = GEN_RANKS[0];
+  let next = GEN_RANKS[1];
+  for (let i = 0; i < GEN_RANKS.length; i++) {
+    if (wins >= GEN_RANKS[i].req) {
+      cur = GEN_RANKS[i];
+      next = GEN_RANKS[i + 1] || null;
+    }
+  }
+  const span = next ? Math.max(1, next.req - cur.req) : 1;
+  const pct = next ? Math.min(100, Math.round(((wins - cur.req) / span) * 100)) : 100;
+  return {
+    wins, kills: rec?.kills || 0, lv: cur.lv, title: cur.title,
+    nextWins: next ? next.req : cur.req, pct,
+    atkMult: 1 + cur.atk, defMult: 1 - cur.def,
+    spiritAdd: cur.spirit, gambitMult: 1 + cur.gambit, shock: cur.shock,
+  };
+}
+function recordGeneralWin(s, name, kills = 0) {
+  ensureV6State(s);
+  if (!name || name === '무명 수비대장' || name === '침공군 선봉장') return { leveledUp: false, lv: 1, title: '신참', wins: 0 };
+  const prev = getGeneralVet(s, name);
+  const rec = s.generalXP[name] || { wins: 0, kills: 0 };
+  rec.wins += 1;
+  rec.kills += Math.max(0, Math.round(kills));
+  s.generalXP[name] = rec;
+  const after = getGeneralVet(s, name);
+  if (after.lv > prev.lv) {
+    pushLog(s, `★ 명장 승급! ${name} → Lv.${after.lv} ${after.title}`);
+  }
+  return { leveledUp: after.lv > prev.lv, lv: after.lv, title: after.title, wins: after.wins };
+}
+function getRegionalProgress(s) {
+  const pid = s?.playerNation ?? 0;
+  return REGIONAL_SETS.map((rs) => {
+    const ownedIds = rs.cities.filter((id) => s?.cities?.[id]?.owner === pid);
+    const done = ownedIds.length >= rs.need;
+    const missingId = rs.cities.find((id) => s?.cities?.[id]?.owner !== pid);
+    return {
+      ...rs,
+      count: ownedIds.length,
+      done,
+      missingId: missingId ?? null,
+      missingName: missingId != null ? (s?.cities?.[missingId]?.name || '') : '',
+    };
+  });
+}
+function getRegionalBonuses(s) {
+  const b = { atkBonus: 0, defBonus: 0, taxBonus: 0, recruitBonus: 0, volleyBonus: 0, duelBonus: 0, tradeBonus: 0, seasonTech: 0, seasonGold: 0, seasonPrestige: 0, immuneSupply: false };
+  for (const r of getRegionalProgress(s)) {
+    if (!r.done) continue;
+    b.atkBonus += r.atkBonus || 0;
+    b.defBonus += r.defBonus || 0;
+    b.taxBonus += r.taxBonus || 0;
+    b.recruitBonus += r.recruitBonus || 0;
+    b.volleyBonus += r.volleyBonus || 0;
+    b.duelBonus += r.duelBonus || 0;
+    b.tradeBonus += r.tradeBonus || 0;
+    b.seasonTech += r.seasonTech || 0;
+    b.seasonGold += r.seasonGold || 0;
+    b.seasonPrestige += r.seasonPrestige || 0;
+    if (r.immuneSupply) b.immuneSupply = true;
+  }
+  return b;
+}
+function syncCompletedRegions(s) {
+  ensureV6State(s);
+  const newly = [];
+  for (const r of getRegionalProgress(s)) {
+    if (r.done && !s.completedRegions.includes(r.id)) {
+      s.completedRegions.push(r.id);
+      s.prestige = clamp((s.prestige || 50) + 6);
+      s.techPts = (s.techPts || 0) + 8;
+      pushLog(s, `★ 권역 제패: [${r.name}] (${r.bonusTxt}) · 명성+6 · 군략+8`);
+      newly.push({ id: r.id, name: r.name, bonusTxt: r.bonusTxt });
+    }
+  }
+  return newly;
+}
+function getEmpireRankings(s) {
+  const list = (s?.nations || [])
+    .filter((n) => n.alive)
+    .map((n) => {
+      const cities = (s.cities || []).filter((c) => c.owner === n.id).length;
+      const power = cities * 100 + Math.round((n.troops || 0) / 100);
+      return { id: n.id, name: NATIONS[n.id]?.name || '', color: NATIONS[n.id]?.color || '#ccc', cities, troops: n.troops || 0, power, isPlayer: n.id === s.playerNation, isHegemon: false };
+    })
+    .sort((a, b) => b.power - a.power);
+  list.forEach((item, idx) => { item.rank = idx + 1; });
+  const rival = list.find((x) => !x.isPlayer);
+  if (rival) rival.isHegemon = true;
+  return list;
+}
+function getHegemonId(s) {
+  return getEmpireRankings(s).find((x) => x.isHegemon)?.id ?? null;
+}
+function rallyToFrontline(s, targetCityId) {
+  if (!s || s.ended || s.battle) return { ok: false, msg: '전투 중 집결 불가' };
+  const tgt = s.cities?.[targetCityId];
+  if (!tgt || tgt.owner !== s.playerNation) return { ok: false, msg: '아군 거점에서만 집결 가능' };
+  const isBorder = (id) => (ADJ[id] || []).some((e) => s.cities[e.to] && s.cities[e.to].owner !== s.playerNation);
+  const adjMine = (ADJ[targetCityId] || []).map((e) => s.cities[e.to]).filter((c) => c && c.owner === s.playerNation);
+  const rearPool = adjMine.filter((c) => !isBorder(c.id));
+  const sources = rearPool.length ? rearPool : adjMine.filter((c) => armyTotal(c.army) > 520);
+  if (!sources.length) return { ok: false, msg: '인접 후방/지원 가능 아군 거점이 없습니다.' };
+
+  let movedTotal = 0;
+  let count = 0;
+  for (const src of sources) {
+    const avail = armyTotal(src.army);
+    const maxSend = Math.max(0, avail - 200);
+    if (maxSend < 60) continue;
+    const ratio = Math.min(maxSend / avail, 0.45);
+    const sent = {
+      inf: Math.round((src.army.inf || 0) * ratio),
+      cav: Math.round((src.army.cav || 0) * ratio),
+      arc: Math.round((src.army.arc || 0) * ratio),
+      siege: Math.round((src.army.siege || 0) * ratio),
+    };
+    const sum = armyTotal(sent);
+    if (sum < 50) continue;
+    src.army.inf = Math.max(0, (src.army.inf || 0) - sent.inf);
+    src.army.cav = Math.max(0, (src.army.cav || 0) - sent.cav);
+    src.army.arc = Math.max(0, (src.army.arc || 0) - sent.arc);
+    src.army.siege = Math.max(0, (src.army.siege || 0) - sent.siege);
+    tgt.army.inf = (tgt.army.inf || 0) + sent.inf;
+    tgt.army.cav = (tgt.army.cav || 0) + sent.cav;
+    tgt.army.arc = (tgt.army.arc || 0) + sent.arc;
+    tgt.army.siege = (tgt.army.siege || 0) + sent.siege;
+    movedTotal += sum;
+    count++;
+  }
+  if (!movedTotal) return { ok: false, msg: '이동 가능한 예비 병력이 부족합니다.' };
+  pushLog(s, `전선 집결: ${count}거점 → ${tgt.name} (+${movedTotal.toLocaleString()}명)`);
+  return { ok: true, moved: movedTotal, count };
 }
 function getOwnedGeneralRoster(s) {
   const pn = NATIONS[s.playerNation || 0];
@@ -5872,11 +6101,12 @@ function startBattle(s, cityId) {
   const fromCity = s.cities[chk.edge.fromId];
   const allyGenName = s.activeCommander || pn.generals[s.t % pn.generals.length];
   const allyTrait = getGeneralTrait(allyGenName);
+  const allyVet = getGeneralVet(s, allyGenName);
   const foeTrait = getGeneralTrait(enemyGen);
   s.battle = {
     mode, formation: 'balance', customLanes: false,
     gambitUsed: false, rallyBuff: false, stagingFoundry: fromCity?.spec === 'foundry',
-    allyTrait: allyTrait.id, foeTrait: foeTrait.id,
+    allyTrait: allyTrait.id, foeTrait: foeTrait.id, allyVetLv: allyVet.lv,
     cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, fromName: fromCity?.name || '', originNation: city.origin,
     pincerCount: pincer.count, pincerBonusPct: pincer.bonusPct, foeSupplied,
     enemyNationId: city.owner,
@@ -5891,11 +6121,11 @@ function startBattle(s, cityId) {
     aUnits: [aArmy.inf, aArmy.cav, aArmy.arc, aArmy.siege],
     bUnits: [bArmy.inf, bArmy.cav, bArmy.arc, bArmy.siege],
     lanes: buildLanes(aArmy, bArmy, mode, city.terrain, 'balance'),
-    m: 92, em: Math.max(52, 90 - pincer.moraleHit - (foeSupplied ? 0 : 12)),
+    m: 92, em: Math.max(46, 90 - pincer.moraleHit - (foeSupplied ? 0 : 12) - allyVet.shock),
     supply: 94, spirit: 45, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
     last: null, nextIntent: null,
     feed: [
-      `${city.name} ${mode === 'siege' ? '공성전' : '야전'} · ${city.terrain} · ${weather.name}${pincer.count >= 2 ? ` · 협공+${pincer.bonusPct}%` : ''}${hasDoctrine(s, 'esp_1') && mode === 'siege' ? ' · 수문공작−18' : ''}`,
+      `${city.name} ${mode === 'siege' ? '공성전' : '야전'} · ${city.terrain} · ${weather.name}${pincer.count >= 2 ? ` · 협공+${pincer.bonusPct}%` : ''}${hasDoctrine(s, 'esp_1') && mode === 'siege' ? ' · 수문공작−18' : ''}${allyVet.lv >= 2 ? ` · ${allyGenName} Lv.${allyVet.lv}` : ''}`,
     ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
@@ -5940,11 +6170,12 @@ function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
   }
 
   const allyGenName = city.governor || s.activeCommander || pn.generals[s.t % pn.generals.length];
-  const defShock = (g.defMoraleHit || 0) + (city.spec === 'fort' ? 10 : 0);
+  const allyVet = getGeneralVet(s, allyGenName);
+  const defShock = (g.defMoraleHit || 0) + (city.spec === 'fort' ? 10 : 0) + allyVet.shock;
   s.battle = {
     isDefense: true, mode, formation: 'turtle', customLanes: false,
     gambitUsed: false, rallyBuff: false, stagingFoundry: false, defFort: city.spec === 'fort',
-    allyTrait: getGeneralTrait(allyGenName).id, foeTrait: getGeneralTrait(enemyGen).id,
+    allyTrait: getGeneralTrait(allyGenName).id, foeTrait: getGeneralTrait(enemyGen).id, allyVetLv: allyVet.lv,
     cityId: city.id, cityName: city.name, fromId: city.id, fromName: city.name, originNation: city.origin,
     pincerCount: 1, pincerBonusPct: 0, foeSupplied: true,
     enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: allyGenName,
@@ -5956,7 +6187,7 @@ function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
     aUnits: [aArmy.inf, aArmy.cav, aArmy.arc, aArmy.siege],
     bUnits: [bArmy.inf, bArmy.cav, bArmy.arc, bArmy.siege],
     lanes: buildLanes(aArmy, bArmy, mode, city.terrain, 'turtle'),
-    m: 94, em: Math.max(52, 88 - defShock), supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
+    m: 94, em: Math.max(46, 88 - defShock), supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
     last: null, nextIntent: null,
     feed: [`[수성전] ${en.name} → ${city.name} (${mode === 'siege' ? `성벽 ${city.wall}` : '야전'}${defShock ? ` · 적사기−${defShock}` : ''})`],
   };
@@ -6005,6 +6236,8 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   const wonders = computeWonderBonuses(s);
   const gimmick = getFactionGimmick(s.playerNation);
   const allyTrait = getGeneralTrait(b.allyGeneral);
+  const allyVet = getGeneralVet(s, b.allyGeneral);
+  const reg = getRegionalBonuses(s);
   const foeTrait = getGeneralTrait(b.enemyGeneral);
   const genAtkBonus = Math.min(2, s.recruitedGenerals?.length || 0) * 0.04;
   const pincerMult = 1 + (b.pincerBonusPct || 0) / 100;
@@ -6019,8 +6252,8 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   const ai = b.nextIntent || predictIntent(b);
   const isGreekFire = cmd === '공성' && (!!wBonus.greekFire || !!gimmick.freeFire);
 
-  let globalAtk = diff.atk * pincerMult * winterMult * mtnMult * rallyMult * (1 + rBonus.atk + (wBonus.atk || 0) + wonders.atk + genAtkBonus);
-  let globalDef = diff.def * (1 - Math.min(0.22, wonders.defBonus || 0)) * (b.defFort ? 0.82 : 1.0) * (allyTrait.defMult || 1.0) * (foeTrait.id === 'charge' ? 1.1 : 1.0);
+  let globalAtk = diff.atk * pincerMult * winterMult * mtnMult * rallyMult * allyVet.atkMult * (1 + rBonus.atk + (wBonus.atk || 0) + wonders.atk + genAtkBonus + reg.atkBonus);
+  let globalDef = diff.def * (1 - Math.min(0.22, wonders.defBonus || 0)) * (1 - Math.min(0.2, reg.defBonus)) * (b.defFort ? 0.82 : 1.0) * (allyTrait.defMult || 1.0) * allyVet.defMult * (foeTrait.id === 'charge' ? 1.1 : 1.0);
   if (foeTrait.id === 'guard') globalAtk *= 0.90;
   if (cmd === pn.bonusCmd) globalAtk *= pn.bonusMult;
   if (b.isDefense && b.wall > 20) { globalAtk *= 1.12; globalDef *= 0.72; }
@@ -6074,7 +6307,7 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
       lAtk *= tm.flank * fMod.cav * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.66 : 1.0) * b.weather.flank;
       if (!b.isDefense && b.mode === 'siege' && b.wall > 50) lAtk *= 0.70;
     } else if (order === 'volley') {
-      lAtk *= tm.volley * fMod.arc * (1 + (wBonus.volley || 0)) * (allyTrait.volleyMult || 1.0) * (ai.cmd === '돌격' ? 1.26 : ai.cmd === '우회' ? 0.75 : 1.0) * b.weather.volley;
+      lAtk *= tm.volley * fMod.arc * (1 + (wBonus.volley || 0) + reg.volleyBonus) * (allyTrait.volleyMult || 1.0) * (ai.cmd === '돌격' ? 1.26 : ai.cmd === '우회' ? 0.75 : 1.0) * b.weather.volley;
       lDef *= 0.68 * (allyTrait.volleyDef || 1.0);
     } else if (order === 'siege') {
       lAtk *= isGreekFire ? 1.18 : 0.76;
@@ -6123,7 +6356,7 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   if (isCounterWin) b.combo = Math.min(3, (b.combo || 0) + 1);
   else if (ai.countered) b.combo = 0;
   const comboSpirit = isCounterWin ? b.combo * 8 : 0;
-  const spiritMult = allyTrait.spiritMult || 1.0;
+  const spiritMult = (allyTrait.spiritMult || 1.0) + allyVet.spiritAdd;
   b.spirit = Math.min(100, (b.spirit || 0) + Math.round(((ai.countered ? 18 : 28) + comboSpirit) * spiritMult));
   b.supply = Math.max(0, b.supply - Math.round(8 * b.weather.supplyCost));
   b.em = clamp(b.em - Math.round(totalFoeLoss / Math.max(400, b.startB) * 64) - (wallDmg >= 22 ? 9 : 0));
@@ -6195,7 +6428,7 @@ function executeTactic(s, cmd) {
     const rBonus = getRulerBonus(s);
     const wBonus = getEquippedWeaponBonus(s);
     const diff = DIFFICULTIES[s.diffId] || DIFFICULTIES[1];
-    const chance = clamp((0.46 + (pn.bonusCmd === '일기토' ? 0.16 : 0) + rBonus.atk * 1.4 + (wBonus.duel || 0) - diff.def * 0.08 + (b.m - b.em) * 0.004) * 100, 22, 88) / 100;
+    const chance = clamp((0.46 + (pn.bonusCmd === '일기토' ? 0.16 : 0) + rBonus.atk * 1.4 + (wBonus.duel || 0) + (getRegionalBonuses(s).duelBonus || 0) - diff.def * 0.08 + (b.m - b.em) * 0.004) * 100, 22, 92) / 100;
     const won = Math.random() < chance;
     let d = 0, l = 0, note = '';
     if (won) {
@@ -6239,7 +6472,8 @@ function executeGambit(s, gambitId) {
   b.gambitUsed = true;
   b.round++;
   const allyTrait = getGeneralTrait(b.allyGeneral);
-  const tMult = allyTrait.id === 'tactician' ? 1.2 : 1.0;
+  const allyVet = getGeneralVet(s, b.allyGeneral);
+  const tMult = (allyTrait.id === 'tactician' ? 1.2 : 1.0) * allyVet.gambitMult;
   let d = 0;
   let wDmg = 0;
   let note = '';
@@ -6404,16 +6638,22 @@ function finishBattle(s, win, retreated = false) {
   sound.setScene('map', s.playerNation);
   s.activeTab = 'map';
 
+  const fLossSumForXp = armyTotal(foeLoss);
   if (b.isDefense) {
     if (win) {
       s.battlesWon = (s.battlesWon || 0) + 1;
+      s.winStreak = (s.winStreak || 0) + 1;
       s.techPts = (s.techPts || 0) + 6;
+      const promo = recordGeneralWin(s, b.allyGeneral, fLossSumForXp);
       s.lastBattleReport.techGain = 6;
+      s.lastBattleReport.promo = promo.leveledUp ? { name: b.allyGeneral, ...promo } : null;
+      s.lastBattleReport.winStreak = s.winStreak;
       s.gold += 720; s.prestige = clamp(s.prestige + 10); city.loyal = clamp(city.loyal + 10);
       pushChronicle(s, 'war', `${city.name} 수성 승! (금 +720 · 군략 +6)`);
       pushLog(s, `${city.name} 수성 성공 +720금 · 군략+6`);
       sound.sfx('win');
     } else {
+      s.winStreak = 0;
       s.prestige = clamp(s.prestige - 10);
       if (getOwnedCities(s, s.playerNation).length > 1) {
         city.owner = b.enemyNationId; city.revolt = 15; city.loyal = 62; enemy.alive = true;
@@ -6438,6 +6678,9 @@ function finishBattle(s, win, retreated = false) {
     if (s.raidAlert && (s.raidAlert.cityId === city.id || s.raidAlert.attackerId === enemy.id)) s.raidAlert = null;
 
     const prevOwner = city.owner;
+    const isHegemonTarget = prevOwner === getHegemonId(s);
+    const hegemonGold = isHegemonTarget ? 450 : 0;
+    const hegemonTech = isHegemonTarget ? 6 : 0;
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 36; city.revolt = 38; city.revoltDue = null; city.occupied = true;
     city.spec = null; city.governor = null;
     city.army = splitArmyByMix(Math.max(300, Math.round(b.a * 0.45)), pn.mix);
@@ -6445,19 +6688,26 @@ function finishBattle(s, win, retreated = false) {
     syncNationTroopsFromCities(s, s.playerNation);
     syncNationTroopsFromCities(s, prevOwner);
     const extraGold = gimmick.lootGold || 0;
-    const totalLootGold = lootGold + extraGold;
-    const techGain = city.capital ? 16 : 10;
+    const totalLootGold = lootGold + extraGold + hegemonGold;
+    const techGain = (city.capital ? 16 : 10) + hegemonTech;
     s.battlesWon = (s.battlesWon || 0) + 1;
+    s.winStreak = (s.winStreak || 0) + 1;
+    const promo = recordGeneralWin(s, b.allyGeneral, fLossSumForXp);
     s.techPts = (s.techPts || 0) + techGain;
     s.gold += totalLootGold; s.food += 550;
     s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9) + (gimmick.capturePrestige || 0));
     s.lastBattleReport.lootGold = totalLootGold;
     s.lastBattleReport.lootCav = gimmick.lootCav || 0;
     s.lastBattleReport.techGain = techGain;
+    s.lastBattleReport.hegemonBounty = isHegemonTarget;
+    s.lastBattleReport.promo = promo.leveledUp ? { name: b.allyGeneral, ...promo } : null;
+    s.lastBattleReport.winStreak = s.winStreak;
     enemy.alive = getOwnedCities(s, enemy.id).length > 0;
     grantAchievement(s, 'ACH_FIRST_CAPTURE');
     const doneMissions = checkMissions(s);
+    const newRegions = syncCompletedRegions(s);
     s.lastBattleReport.missionsDone = doneMissions;
+    s.lastBattleReport.newRegions = newRegions;
 
     if ((city.region === 'silk' || city.region === 'west') && !s.revealedRegions.includes('west')) {
       s.revealedRegions.push('west');
@@ -6492,8 +6742,8 @@ function finishBattle(s, win, retreated = false) {
     s.lastBattleReport.general = s.pendingGeneral ? { ...s.pendingGeneral } : null;
     s.lastBattleReport.generalResolved = false;
 
-    pushChronicle(s, 'war', `${pn.name}, ${city.name} 점령 (+${totalLootGold.toLocaleString()}금)`);
-    pushLog(s, `${city.name} 함락! 금 +${totalLootGold.toLocaleString()}${gimmick.lootCav ? ` · 기병+${gimmick.lootCav}` : ''}${s.pendingLoot ? ` · ${s.pendingLoot.name}` : ''}`);
+    pushChronicle(s, 'war', `${pn.name}, ${city.name} 점령 (+${totalLootGold.toLocaleString()}금${isHegemonTarget ? ' · 패권현상금' : ''})`);
+    pushLog(s, `${city.name} 함락! 금 +${totalLootGold.toLocaleString()}${isHegemonTarget ? ' (숙적 현상금!)' : ''}${gimmick.lootCav ? ` · 기병+${gimmick.lootCav}` : ''}${s.pendingLoot ? ` · ${s.pendingLoot.name}` : ''}`);
     sound.sfx('win');
 
     if (s.warFirst) {
@@ -6508,6 +6758,7 @@ function finishBattle(s, win, retreated = false) {
       s.modal = { type: 'capture', ...s.pendingCaptureMeta };
     }
   } else {
+    s.winStreak = 0;
     if (b.mode === 'siege' && b.wall < city.wall) {
       city.wall = Math.max(10, b.wall);
       s.lastBattleReport.wallEnd = city.wall;
@@ -6646,7 +6897,8 @@ function getExpectedRecruit(s, cityId = null) {
   const pn = NATIONS[s.playerNation];
   const c = cityId != null ? targetOwnedCity(s, cityId) : null;
   const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
-  return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4));
+  const regBonus = getRegionalBonuses(s).recruitBonus || 0;
+  return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4 + regBonus));
 }
 function doRecruit(s, cityId = null) {
   const res = spendDayAP(s, 480, 380); if (!res.ok) return res;
@@ -6715,7 +6967,8 @@ function doFarm(s) {
 function doTrade(s) {
   const res = spendDayAP(s, 0, 500); if (!res.ok) return res;
   const g = getFactionGimmick(s.playerNation);
-  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0)));
+  const reg = getRegionalBonuses(s);
+  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0) + (reg.tradeBonus || 0)));
   s.gold += gain;
   pushLog(s, `상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
@@ -7054,10 +7307,11 @@ function nextSeason(s, { limitRecruits = false } = {}) {
   const loyalAvg = owned.reduce((a, c) => a + c.loyal, 0) / Math.max(1, owned.length);
   const empireMult = owned.length <= 6 ? 1.0 : Math.max(0.72, 1 - (owned.length - 6) * 0.012);
   const esp2Mult = hasDoctrine(s, 'esp_2') ? 0.22 : 0;
-  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ * getCityTaxBonusMult(s, c), 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + esp2Mult + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
+  const reg = getRegionalBonuses(s);
+  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ * getCityTaxBonusMult(s, c), 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + esp2Mult + reg.taxBonus + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
   const harvest = Math.round(owned.reduce((a, c) => a + c.farm, 0) * 2.85 * empireMult * pn.econ.harvest * diff.econ * (1 + wb.food));
   const upkeep = computeProgressiveUpkeep(s.nations[s.playerNation].troops, owned.length, pn.econ.upkeep, s.diffId);
-  let recruits = Math.round(owned.length * 46 * pn.econ.recruit * (1 + wb.recruit));
+  let recruits = Math.round(owned.length * 46 * pn.econ.recruit * (1 + wb.recruit + reg.recruitBonus));
 
   const isWinter = s.t % 4 === 3;
   const winterPenalty = (isWinter && !wb.winterSafe && !g.winterSafe) ? Math.round(owned.filter((c) => c.terrain === '설원').length * 60) : 0;
@@ -7067,8 +7321,10 @@ function nextSeason(s, { limitRecruits = false } = {}) {
     if (computeProgressiveUpkeep(projected, owned.length, pn.econ.upkeep, s.diffId) > revenue ||
         Math.round(projected * 0.11) + winterPenalty > harvest) recruits = 0;
   }
-  s.gold = Math.max(0, s.gold + revenue - upkeep);
+  s.gold = Math.max(0, s.gold + revenue - upkeep + reg.seasonGold);
   s.food = Math.max(0, s.food + harvest - Math.round(s.nations[s.playerNation].troops * 0.11) - winterPenalty);
+  if (reg.seasonTech) s.techPts = (s.techPts || 0) + reg.seasonTech;
+  if (reg.seasonPrestige) s.prestige = clamp((s.prestige || 50) + reg.seasonPrestige);
   if (recruits > 0 && owned.length) {
     const perCity = Math.floor(recruits / owned.length);
     const rem = recruits - perCity * owned.length;
@@ -7078,14 +7334,14 @@ function nextSeason(s, { limitRecruits = false } = {}) {
   }
   const specFx = applyCitySpecsOnSeason(s);
   syncNationTroopsFromCities(s, s.playerNation);
-  s.lastLedger = { revenue: revenue + specFx.bonusGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain };
+  s.lastLedger = { revenue: revenue + specFx.bonusGold + reg.seasonGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain + reg.seasonTech };
 
-  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골 면역, 역참 보급망/기동장 태수 절반)
+  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골/비단길 면역, 역참 보급망/기동장 태수 절반)
   const hasMob1 = hasDoctrine(s, 'mob_1');
   for (const c of [...owned]) {
     c.wall = Math.min(c.maxWall, c.wall + 4);
     const supplied = isCitySupplied(s, c.id);
-    if (!supplied && !g.immuneSupply) {
+    if (!supplied && !g.immuneSupply && !reg.immuneSupply) {
       const reduced = hasMob1 || isFlankGovernorNearby(s, c);
       const isolKeep = reduced ? 0.95 : 0.90;
       c.army = scaleArmy(c.army, isolKeep);
@@ -7114,6 +7370,7 @@ function nextSeason(s, { limitRecruits = false } = {}) {
   }
   syncNationTroopsFromCities(s, s.playerNation);
   const missionsDone = checkMissions(s);
+  syncCompletedRegions(s);
 
   // 반격 경보 판정
   if (s.raidAlert && s.t >= s.raidAlert.dueAt) {
@@ -8339,6 +8596,10 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
           <span class="dot" style="background:${pn.color}"></span>
           <strong>${esc(nationLabel(pn.id, pn.name))}</strong>
           <span class="conq-chip" title="패업 목표 22거점">${ownedCount}/40</span>
+          ${(() => {
+            const myRank = getEmpireRankings(s).find((x) => x.isPlayer)?.rank || 1;
+            return `<button class="rank-chip" data-act="open-diplo" title="대륙 패권 순위 · 외교 회의실">#${myRank}</button>`;
+          })()}
           <div class="conq-mini-bar desk-only"><div style="width:${Math.min(100, Math.round(ownedCount / 22 * 100))}%;background:${pn.color}"></div></div>
           <div class="desk-reg-btns desk-only">
             <button class="mrj-btn" data-act="jump-region" data-region="all">전체</button>
@@ -8489,8 +8750,9 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
                 return `<button class="mini-pill ur-btn" data-act="recruit-unit" data-id="${sel.id}" data-unit="${k}" title="금 ${gCost} · 식 ${sp.food} → ${sp.label} +${sp.gain}" ${s.dayAP <= 0 || s.gold < gCost || s.food < sp.food ? 'disabled' : ''}>+${sp.label}</button>`;
               }).join('')}
             </div>
-            <div class="btn-row">
+            <div class="btn-row btn-row-3">
               <button class="btn ${moveFromCity === sel.id ? 'gold' : 'ghost'} sm" data-act="${moveFromCity === sel.id ? 'cancel-move' : 'start-move'}" data-id="${sel.id}" ${selGarrison < 200 ? 'disabled' : ''}>${moveFromCity === sel.id ? '이동 취소' : '군단 이동'}</button>
+              <button class="btn ghost sm" data-act="rally-front" data-id="${sel.id}" title="인접 후방 거점 예비 병력 45%를 이곳으로 0-AP 집결">전선 집결</button>
               <button class="btn gold sm" data-act="fortify" data-id="${sel.id}" ${s.dayAP <= 0 ? 'disabled' : ''}>성벽 +24</button>
             </div>
             ${sel.capital && (s.wonderLevels?.[sel.id] || 1) < 3 ? `<button class="btn ghost sm" data-act="upgrade-wonder" data-id="${sel.id}" ${s.dayAP <= 0 || s.gold < 2400 * ((s.wonderLevels?.[sel.id] || 1) + 1) ? 'disabled' : ''}>${ico('trophy', 13)} 불가사의 Lv.${(s.wonderLevels?.[sel.id] || 1) + 1} (${(2400 * ((s.wonderLevels?.[sel.id] || 1) + 1)).toLocaleString()})</button>` : ''}
@@ -9773,6 +10035,7 @@ function renderBattleView(s) {
   const isField = b.mode === 'field';
   const lanes = Array.isArray(b.lanes) ? b.lanes : [];
   const allyTrait = getGeneralTrait(b.allyGeneral);
+  const allyVet = getGeneralVet(s, b.allyGeneral);
   const foeTrait = getGeneralTrait(b.enemyGeneral);
   const gambits = getAvailableGambits(s, b);
 
@@ -9793,6 +10056,7 @@ function renderBattleView(s) {
           ${b.pincerBonusPct > 0 ? `<span class="badge-gold">협공+${b.pincerBonusPct}%</span>` : ''}
           ${b.foeSupplied === false ? `<span class="badge-ok">적 고립</span>` : ''}
           ${b.rallyBuff ? `<span class="badge-gold">독전+25%</span>` : ''}
+          ${(s.winStreak || 0) >= 2 ? `<span class="badge-gold">${s.winStreak}연승</span>` : ''}
           ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
           ${comboCnt > 0 ? `<span class="badge-gold">⚡${comboCnt}연격</span>` : ''}
           ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} 숙적${b.rivalCount}차</span>` : ''}
@@ -9839,7 +10103,7 @@ function renderBattleView(s) {
         <div class="army-col ally">
           <div class="army-name-row">
             ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
-            <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span></div>
+            <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span>${allyVet.lv >= 2 ? ` <span class="vet-tag">Lv.${allyVet.lv}</span>` : ''}</div>
           </div>
           <div class="unit-grid">
             ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
@@ -10647,11 +10911,12 @@ function renderModalOverlay(s) {
   const m = s.modal;
   if (!m) return '';
 
-  // V6.0 제국 군략(교리 트리) & 사령관 임명 모달
+  // V6.0/V7.0 제국 군략(교리 트리) · 권역 제패 · 명장 지휘부 모달
   if (m.type === 'doctrine') {
     const g = getFactionGimmick(s.playerNation);
     const roster = getOwnedGeneralRoster(s);
     const govMap = getGovernorCityMap(s);
+    const regList = getRegionalProgress(s);
     const score = computeCampaignScore(s);
     return `
     <div class="modal-backdrop">
@@ -10681,15 +10946,37 @@ function renderModalOverlay(s) {
               </button>`;
           }).join('')}
         </div>
+        <div class="dm-regions">
+          <h3>${ico('map', 14)} 5대 권역 제패 현황 (${regList.filter((x) => x.done).length}/5)</h3>
+          <div class="reg-grid">
+            ${regList.map((r) => {
+              const pct = Math.min(100, Math.round((r.count / r.need) * 100));
+              const near = !r.done && r.count === r.need - 1;
+              const clk = !r.done && r.missingId != null ? `data-act="select-city-close" data-id="${r.missingId}"` : '';
+              return `
+                <button class="reg-card ${r.done ? 'done' : near ? 'near' : ''}" ${clk} title="${r.done ? '권역 제패 완료' : `${r.missingName} 방면 진출`}">
+                  <div class="reg-top"><strong>${esc(r.name)}</strong><small>${r.done ? '제패' : `${r.count}/${r.need}`}</small></div>
+                  <div class="reg-bar"><i class="${r.done ? 'done' : ''}" style="width:${pct}%"></i></div>
+                  <span class="reg-bonus">${esc(r.bonusTxt)}${near ? ` · ${esc(r.missingName)} 남음!` : ''}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
         <div class="dm-roster">
           <h3>${ico('battle', 14)} 출정 사령관 임명 (현재: <strong>${esc(s.activeCommander || '')}</strong>)</h3>
           <div class="gen-grid">
-            ${roster.map((gn) => `
+            ${roster.map((gn) => {
+              const vet = getGeneralVet(s, gn.name);
+              return `
               <button class="gen-card ${s.activeCommander === gn.name ? 'on' : ''}" data-act="set-cmdr" data-name="${esc(gn.name)}">
-                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small>${govMap[gn.name] ? ` <small class="gov-tag">${esc(govMap[gn.name])} 태수</small>` : ''}</div>
+                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small>${vet.lv >= 2 ? ` <small class="vet-tag">Lv.${vet.lv}</small>` : ''}${govMap[gn.name] ? ` <small class="gov-tag">${esc(govMap[gn.name])} 태수</small>` : ''}</div>
                 <span>${esc(gn.trait.desc)} · ${esc(gn.source)}</span>
-              </button>
-            `).join('')}
+                <div class="gen-xp">
+                  <div class="gen-xp-meta"><span>Lv.${vet.lv} ${esc(vet.title)}</span><span>${vet.wins}승${vet.lv < 5 ? `/${vet.nextWins}` : ''}</span></div>
+                  <div class="gen-xp-bar"><i style="width:${vet.pct}%"></i></div>
+                </div>
+              </button>`;
+            }).join('')}
           </div>
         </div>
         <div class="dm-foot">
@@ -10699,7 +10986,7 @@ function renderModalOverlay(s) {
     </div>`;
   }
 
-  // V5.0 1장 통합 전투 결산 카드 (5연속 모달 대신 즉시 전략 지도 복귀!)
+  // V5.0/V7.0 1장 통합 전투 결산 카드
   if (m.type === 'battle_report') {
     const r = s.lastBattleReport || {};
     const al = r.allyLoss || { inf: 0, cav: 0, arc: 0, siege: 0 };
@@ -10712,6 +10999,7 @@ function renderModalOverlay(s) {
     const genTrait = gen ? getGeneralTrait(gen.name) : null;
     const lanes = Array.isArray(r.laneSummaries) ? r.laneSummaries : [];
     const doneMs = Array.isArray(r.missionsDone) ? r.missionsDone : [];
+    const newRegs = Array.isArray(r.newRegions) ? r.newRegions : [];
     const nextTargets = (r.win && s.dayAP > 0 && s.cities?.length) ? getAttackableTargets(s, s.playerNation) : [];
     const wallTxt = r.mode === 'siege' && r.wallStart > 0 ? ` · 성벽 ${r.wallStart}→${r.wallEnd}` : '';
     const routeTxt = r.fromName && r.fromName !== r.cityName ? `${r.fromName}→${r.cityName} · ` : '';
@@ -10740,6 +11028,7 @@ function renderModalOverlay(s) {
         ${r.win ? `
           <div class="br-loot">
             <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
+            ${r.hegemonBounty ? `<span class="badge-warn">숙적 현상금 +450금</span>` : ''}
             ${r.techGain ? `<span class="badge-ok">군략 +${r.techGain}</span>` : ''}
             ${r.lootCav ? `<span class="badge-gold">기병 +${r.lootCav}</span>` : ''}
             ${!r.isDefense ? `<span class="badge-ok">식량 +550</span>` : ''}
@@ -10747,6 +11036,8 @@ function renderModalOverlay(s) {
             ${relicObj ? `<span class="br-relic">${relicImg ? `<img src="${relicImg}" alt="${esc(relicObj.name)}" />` : ''}${esc(relicObj.name)}</span>` : ''}
           </div>
         ` : ''}
+        ${r.promo ? `<div class="br-promo">★ 명장 승급! ${esc(r.promo.name)} → Lv.${r.promo.lv} ${esc(r.promo.title)}</div>` : ''}
+        ${newRegs.length ? `<div class="br-regions">${newRegs.map((rg) => `★ 권역 제패: ${esc(rg.name)} (${esc(rg.bonusTxt)})`).join(' · ')}</div>` : ''}
         ${doneMs.length ? `
           <div class="br-missions">
             ${doneMs.map((dm) => `<span class="badge-gold">★ 임무 완료: ${esc(dm.title)} (+${dm.gold}금 · 군략+${dm.tech})</span>`).join('')}
@@ -11137,10 +11428,13 @@ function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 9.5 대유라시아 10대 제국 외교 · 첩보 회의실
+  // 9.5 대유라시아 10대 제국 외교 · 첩보 회의실 & 대륙 패권 순위
   if (m.type === 'diplomacy') {
     const pnId = s.playerNation;
     const pTroops = Math.max(1, s.nations[pnId].troops);
+    const rankings = getEmpireRankings(s);
+    const hegId = rankings.find((x) => x.isHegemon)?.id ?? null;
+    const rankById = Object.fromEntries(rankings.map((x) => [x.id, x.rank]));
     return `
     <div class="modal-backdrop">
       <div class="cine-modal glass-4 diplo-modal">
@@ -11151,19 +11445,23 @@ function renderModalOverlay(s) {
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
         </div>
+        <div class="diplo-rank-strip" aria-label="대륙 패권 순위">
+          ${rankings.slice(0, 5).map((r) => `<span class="drs-pill ${r.isPlayer ? 'me' : r.isHegemon ? 'heg' : ''}">#${r.rank} ${esc(r.name)} ${r.cities}</span>`).join('')}
+        </div>
         <div class="diplo-list">
-          ${NATIONS.filter((n) => n.id !== pnId).map((n) => {
+          ${NATIONS.filter((n) => n.id !== pnId).sort((a, b) => (rankById[a.id] || 99) - (rankById[b.id] || 99)).map((n) => {
             const ns = s.nations[n.id];
             const cities = s.cities.filter((c) => c.owner === n.id).length;
             const h = s.heroines[n.id];
             const truceLeft = Math.max(0, ns.truceUntil - s.t);
             const ratio = Math.min(100, Math.round((ns.troops / (pTroops * 1.4)) * 100));
+            const isHeg = n.id === hegId;
             return `
               <div class="diplo-row ${ns.alive ? '' : 'dead'}">
                 <div class="dr-main">
                   ${window.ASSETS?.rulers?.[n.id] ? `<img class="diplo-avatar" src="${window.ASSETS.rulers[n.id]}" alt="${esc(n.defaultRuler)}" loading="lazy" decoding="async" style="border-color:${n.color}" />` : `<span class="faction-dot" style="background:${n.color};color:${n.color}"></span>`}
                   <div>
-                    <strong>${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small></strong>
+                    <strong>${rankById[n.id] ? `#${rankById[n.id]} ` : ''}${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small>${isHeg ? `<small class="hegemon-tag">최강 숙적 · 현상금+450금</small>` : ''}</strong>
                     <span class="xs muted">${esc(n.defaultRuler)} · 병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
                   </div>
                 </div>
@@ -11973,6 +12271,16 @@ function handleAction(el) {
     const owned = getOwnedCities(S, S.playerNation);
     const tgt = owned.find((c) => !c.spec) || owned[0];
     if (tgt) { S.selectedCity = tgt.id; UI.mobileInsOpen = true; sound.sfx('click'); toast(`${tgt.name} 선택 — 특화 버튼을 눌러 건설하세요`); }
+    renderApp(); return;
+  }
+  if (act === 'select-city-close') {
+    S.modal = null; S.activeTab = 'map'; S.selectedCity = Number(el.dataset.id);
+    sound.sfx('click'); renderApp(); return;
+  }
+  if (act === 'rally-front') {
+    const r = rallyToFrontline(S, Number(el.dataset.id));
+    if (r.ok) { sound.sfx('horn'); toast(`전선 집결! ${r.count}거점 → +${r.moved.toLocaleString()}명`); saveWarn(autoSave(S)); }
+    else toast(r.msg);
     renderApp(); return;
   }
   if (act === 'spec-city') {

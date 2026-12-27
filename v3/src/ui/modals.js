@@ -8,7 +8,7 @@ import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
 import { t } from '../data/i18n.js';
 import { esc, getAttackableTargets } from '../engine/state.js';
-import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, getGeneralTrait, getGovernorCityMap, computeCampaignScore } from '../engine/v6.js';
+import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, getGeneralTrait, getGeneralVet, getGovernorCityMap, getRegionalProgress, getEmpireRankings, computeCampaignScore } from '../engine/v6.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
@@ -72,11 +72,12 @@ export function renderModalOverlay(s) {
   const m = s.modal;
   if (!m) return '';
 
-  // V6.0 제국 군략(교리 트리) & 사령관 임명 모달
+  // V6.0/V7.0 제국 군략(교리 트리) · 권역 제패 · 명장 지휘부 모달
   if (m.type === 'doctrine') {
     const g = getFactionGimmick(s.playerNation);
     const roster = getOwnedGeneralRoster(s);
     const govMap = getGovernorCityMap(s);
+    const regList = getRegionalProgress(s);
     const score = computeCampaignScore(s);
     return `
     <div class="modal-backdrop">
@@ -106,15 +107,37 @@ export function renderModalOverlay(s) {
               </button>`;
           }).join('')}
         </div>
+        <div class="dm-regions">
+          <h3>${ico('map', 14)} 5대 권역 제패 현황 (${regList.filter((x) => x.done).length}/5)</h3>
+          <div class="reg-grid">
+            ${regList.map((r) => {
+              const pct = Math.min(100, Math.round((r.count / r.need) * 100));
+              const near = !r.done && r.count === r.need - 1;
+              const clk = !r.done && r.missingId != null ? `data-act="select-city-close" data-id="${r.missingId}"` : '';
+              return `
+                <button class="reg-card ${r.done ? 'done' : near ? 'near' : ''}" ${clk} title="${r.done ? '권역 제패 완료' : `${r.missingName} 방면 진출`}">
+                  <div class="reg-top"><strong>${esc(r.name)}</strong><small>${r.done ? '제패' : `${r.count}/${r.need}`}</small></div>
+                  <div class="reg-bar"><i class="${r.done ? 'done' : ''}" style="width:${pct}%"></i></div>
+                  <span class="reg-bonus">${esc(r.bonusTxt)}${near ? ` · ${esc(r.missingName)} 남음!` : ''}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
         <div class="dm-roster">
           <h3>${ico('battle', 14)} 출정 사령관 임명 (현재: <strong>${esc(s.activeCommander || '')}</strong>)</h3>
           <div class="gen-grid">
-            ${roster.map((gn) => `
+            ${roster.map((gn) => {
+              const vet = getGeneralVet(s, gn.name);
+              return `
               <button class="gen-card ${s.activeCommander === gn.name ? 'on' : ''}" data-act="set-cmdr" data-name="${esc(gn.name)}">
-                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small>${govMap[gn.name] ? ` <small class="gov-tag">${esc(govMap[gn.name])} 태수</small>` : ''}</div>
+                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small>${vet.lv >= 2 ? ` <small class="vet-tag">Lv.${vet.lv}</small>` : ''}${govMap[gn.name] ? ` <small class="gov-tag">${esc(govMap[gn.name])} 태수</small>` : ''}</div>
                 <span>${esc(gn.trait.desc)} · ${esc(gn.source)}</span>
-              </button>
-            `).join('')}
+                <div class="gen-xp">
+                  <div class="gen-xp-meta"><span>Lv.${vet.lv} ${esc(vet.title)}</span><span>${vet.wins}승${vet.lv < 5 ? `/${vet.nextWins}` : ''}</span></div>
+                  <div class="gen-xp-bar"><i style="width:${vet.pct}%"></i></div>
+                </div>
+              </button>`;
+            }).join('')}
           </div>
         </div>
         <div class="dm-foot">
@@ -124,7 +147,7 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // V5.0 1장 통합 전투 결산 카드 (5연속 모달 대신 즉시 전략 지도 복귀!)
+  // V5.0/V7.0 1장 통합 전투 결산 카드
   if (m.type === 'battle_report') {
     const r = s.lastBattleReport || {};
     const al = r.allyLoss || { inf: 0, cav: 0, arc: 0, siege: 0 };
@@ -137,6 +160,7 @@ export function renderModalOverlay(s) {
     const genTrait = gen ? getGeneralTrait(gen.name) : null;
     const lanes = Array.isArray(r.laneSummaries) ? r.laneSummaries : [];
     const doneMs = Array.isArray(r.missionsDone) ? r.missionsDone : [];
+    const newRegs = Array.isArray(r.newRegions) ? r.newRegions : [];
     const nextTargets = (r.win && s.dayAP > 0 && s.cities?.length) ? getAttackableTargets(s, s.playerNation) : [];
     const wallTxt = r.mode === 'siege' && r.wallStart > 0 ? ` · 성벽 ${r.wallStart}→${r.wallEnd}` : '';
     const routeTxt = r.fromName && r.fromName !== r.cityName ? `${r.fromName}→${r.cityName} · ` : '';
@@ -165,6 +189,7 @@ export function renderModalOverlay(s) {
         ${r.win ? `
           <div class="br-loot">
             <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
+            ${r.hegemonBounty ? `<span class="badge-warn">숙적 현상금 +450금</span>` : ''}
             ${r.techGain ? `<span class="badge-ok">군략 +${r.techGain}</span>` : ''}
             ${r.lootCav ? `<span class="badge-gold">기병 +${r.lootCav}</span>` : ''}
             ${!r.isDefense ? `<span class="badge-ok">식량 +550</span>` : ''}
@@ -172,6 +197,8 @@ export function renderModalOverlay(s) {
             ${relicObj ? `<span class="br-relic">${relicImg ? `<img src="${relicImg}" alt="${esc(relicObj.name)}" />` : ''}${esc(relicObj.name)}</span>` : ''}
           </div>
         ` : ''}
+        ${r.promo ? `<div class="br-promo">★ 명장 승급! ${esc(r.promo.name)} → Lv.${r.promo.lv} ${esc(r.promo.title)}</div>` : ''}
+        ${newRegs.length ? `<div class="br-regions">${newRegs.map((rg) => `★ 권역 제패: ${esc(rg.name)} (${esc(rg.bonusTxt)})`).join(' · ')}</div>` : ''}
         ${doneMs.length ? `
           <div class="br-missions">
             ${doneMs.map((dm) => `<span class="badge-gold">★ 임무 완료: ${esc(dm.title)} (+${dm.gold}금 · 군략+${dm.tech})</span>`).join('')}
@@ -562,10 +589,13 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
-  // 9.5 대유라시아 10대 제국 외교 · 첩보 회의실
+  // 9.5 대유라시아 10대 제국 외교 · 첩보 회의실 & 대륙 패권 순위
   if (m.type === 'diplomacy') {
     const pnId = s.playerNation;
     const pTroops = Math.max(1, s.nations[pnId].troops);
+    const rankings = getEmpireRankings(s);
+    const hegId = rankings.find((x) => x.isHegemon)?.id ?? null;
+    const rankById = Object.fromEntries(rankings.map((x) => [x.id, x.rank]));
     return `
     <div class="modal-backdrop">
       <div class="cine-modal glass-4 diplo-modal">
@@ -576,19 +606,23 @@ export function renderModalOverlay(s) {
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
         </div>
+        <div class="diplo-rank-strip" aria-label="대륙 패권 순위">
+          ${rankings.slice(0, 5).map((r) => `<span class="drs-pill ${r.isPlayer ? 'me' : r.isHegemon ? 'heg' : ''}">#${r.rank} ${esc(r.name)} ${r.cities}</span>`).join('')}
+        </div>
         <div class="diplo-list">
-          ${NATIONS.filter((n) => n.id !== pnId).map((n) => {
+          ${NATIONS.filter((n) => n.id !== pnId).sort((a, b) => (rankById[a.id] || 99) - (rankById[b.id] || 99)).map((n) => {
             const ns = s.nations[n.id];
             const cities = s.cities.filter((c) => c.owner === n.id).length;
             const h = s.heroines[n.id];
             const truceLeft = Math.max(0, ns.truceUntil - s.t);
             const ratio = Math.min(100, Math.round((ns.troops / (pTroops * 1.4)) * 100));
+            const isHeg = n.id === hegId;
             return `
               <div class="diplo-row ${ns.alive ? '' : 'dead'}">
                 <div class="dr-main">
                   ${window.ASSETS?.rulers?.[n.id] ? `<img class="diplo-avatar" src="${window.ASSETS.rulers[n.id]}" alt="${esc(n.defaultRuler)}" loading="lazy" decoding="async" style="border-color:${n.color}" />` : `<span class="faction-dot" style="background:${n.color};color:${n.color}"></span>`}
                   <div>
-                    <strong>${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small></strong>
+                    <strong>${rankById[n.id] ? `#${rankById[n.id]} ` : ''}${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small>${isHeg ? `<small class="hegemon-tag">최강 숙적 · 현상금+450금</small>` : ''}</strong>
                     <span class="xs muted">${esc(n.defaultRuler)} · 병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
                   </div>
                 </div>
