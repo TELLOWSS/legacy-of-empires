@@ -4,7 +4,7 @@ import { getBanterScene } from './data/heroines.js';
 import {
   createInitialState, yearSeason, pushLog, loadFromKey, saveToSlot, deleteSlotKey,
   autoSave, backupAutoSave, validateState, migrateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets,
-  loadMeta, syncMetaFromState, setFavoriteTitleCg, restoreCloudSaves,
+  loadMeta, syncMetaFromState, setFavoriteTitleCg, restoreCloudSaves, APP_VERSION,
 } from './engine/state.js';
 import { sound } from './engine/audio.js';
 import { doRecruit, doRecruitUnit, moveGarrison, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
@@ -52,6 +52,8 @@ let typeTimer = null;
 let apTimer = null;
 let apPaused = false;
 let lastWatchCaption = '';
+let lastRenderedTab = null;
+let lastModalSig = '';
 let activeTypeText = '';
 let activeTypeEl = null;
 
@@ -72,8 +74,8 @@ function getAutopilotDelayMs(ap) {
   }
   // Decree semi-auto pacing: brisk yet readable
   if (hasStoryModal) return ap.speed === 4 ? 650 : ap.speed === 2 ? 1200 : 2100;
-  if (inBattle) return ap.speed === 4 ? 520 : ap.speed === 2 ? 920 : 1600;
-  return ap.speed === 4 ? 340 : ap.speed === 2 ? 700 : 1250;
+  if (inBattle) return ap.speed === 4 ? 560 : ap.speed === 2 ? 940 : 1550;
+  return ap.speed === 4 ? 520 : ap.speed === 2 ? 860 : 1320;
 }
 
 function scheduleAutopilot() {
@@ -98,7 +100,6 @@ function scheduleAutopilot() {
     if (res.reason) lastWatchCaption = res.reason;
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason && !conquest && ap.mode !== 'watch') toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -256,11 +257,22 @@ function renderApp() {
     : S.activeTab === 'dynasty' ? renderDynastyView(S)
     : renderArchiveView(S);
   const courtUnread = S.courtUnread || 0;
+  const tabChanged = lastRenderedTab !== S.activeTab;
+  const curModalSig = S.modal ? `${S.modal.type}:${S.modal.heroineId ?? ''}:${S.modal.eventId ?? ''}:${S.modal.cityId ?? ''}` : '';
+  const modalChanged = curModalSig !== lastModalSig;
+  const prevScrolls = {
+    ins: document.querySelector('#map-inspector')?.scrollTop || 0,
+    diplo: document.querySelector('.diplo-list')?.scrollTop || 0,
+    doc: document.querySelector('.doctrine-modal')?.scrollTop || 0,
+    roster: document.querySelector('.court-roster')?.scrollLeft || 0,
+  };
+  let modalHtml = renderModalOverlay(S);
+  if (modalHtml && modalChanged) modalHtml = modalHtml.replace('class="modal-backdrop', 'class="modal-backdrop modal-enter');
 
   root.innerHTML = `
   <div class="app-shell tab-${S.activeTab} ${nightMode ? 'mode-night' : ''}" style="--faction-accent:${pn.color}">
     <header class="topbar">
-      <div class="tb-brand">
+      <div class="tb-brand" title="제국의 혈통 ${APP_VERSION}">
         <span class="faction-dot" style="background:${pn.color};color:${pn.color}"></span>
         <div>
           <strong>${pn.name} · ${S.ruler.name}</strong>
@@ -294,9 +306,9 @@ function renderApp() {
     ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
     ${(() => {
       const ap = ensureAutopilot(S);
-      if (ap.mode !== 'watch') return '';
-      const modeTxt = apPaused ? '일시 정지' : '감상 중';
-      return `<div class="drama-bar glass-3 ${apPaused ? 'paused' : ''}">
+      if (ap.mode !== 'watch' && ap.mode !== 'decree') return '';
+      const modeTxt = apPaused ? '일시 정지' : (ap.mode === 'watch' ? '감상 중' : '칙령 자동');
+      return `<div class="drama-bar glass-3 mode-${ap.mode} ${apPaused ? 'paused' : ''}">
         <span class="db-dot"></span>
         <span class="db-txt"><b>${modeTxt}</b>${lastWatchCaption ? ` · ${esc(lastWatchCaption)}` : ''}</span>
         <div class="db-btns">
@@ -307,7 +319,7 @@ function renderApp() {
       </div>`;
     })()}
 
-    <main class="workspace">${body}</main>
+    <main class="workspace ${tabChanged ? 'tab-enter' : ''}">${body}</main>
 
     <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
       <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>${esc(t('navMap'))}</span></button>
@@ -317,8 +329,15 @@ function renderApp() {
       <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>${esc(t('navArchive'))}</span></button>
     </nav>
 
-    ${renderModalOverlay(S)}
+    ${modalHtml}
   </div>`;
+
+  lastRenderedTab = S.activeTab;
+  lastModalSig = curModalSig;
+  if (!tabChanged && prevScrolls.ins) { const el = document.querySelector('#map-inspector'); if (el) el.scrollTop = prevScrolls.ins; }
+  if (!modalChanged && prevScrolls.diplo) { const el = document.querySelector('.diplo-list'); if (el) el.scrollTop = prevScrolls.diplo; }
+  if (!modalChanged && prevScrolls.doc) { const el = document.querySelector('.doctrine-modal'); if (el) el.scrollTop = prevScrolls.doc; }
+  if (!tabChanged && prevScrolls.roster) { const el = document.querySelector('.court-roster'); if (el) el.scrollLeft = prevScrolls.roster; }
 
   startTypewriter();
   if (S.activeTab === 'battle' && S.battle) {
@@ -517,9 +536,9 @@ function handleAction(el) {
     const ap = ensureAutopilot(S);
     ap.mode = el.dataset.v;
     apPaused = false;
-    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : '';
+    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : ap.mode === 'decree' ? '칙령 자동 가동 준비' : '';
     saveWarn(autoSave(S));
-    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 모드 가동! (상단 바에서 정지/배속 조절)');
+    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 선택됨 · 창을 닫으면 즉시 진행됩니다' : '감상 모드 선택됨 · 창을 닫으면 즉시 진행됩니다');
     renderApp(); return;
   }
   if (act === 'ap-speed') {

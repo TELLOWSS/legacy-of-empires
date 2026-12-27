@@ -255,7 +255,8 @@ kbd {
   border-bottom: 1px solid rgba(226,189,109,0.3); font-size: 12px; color: var(--gold-soft);
 }
 
-.workspace { flex: 1; display: flex; flex-direction: column; min-height: 0; animation: viewFade 0.2s cubic-bezier(.22,1,.36,1); }
+.workspace { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.workspace.tab-enter { animation: viewFade 0.2s cubic-bezier(.22,1,.36,1); }
 @keyframes viewFade { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .nav-btn { position: relative; }
 .nav-dot {
@@ -751,10 +752,12 @@ kbd {
   display: flex; align-items: safe center; justify-content: center; overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: rgba(6,7,11,0.78); backdrop-filter: blur(8px);
-  animation: fadeIn 0.16s ease-out;
 }
+.modal-backdrop.modal-enter { animation: fadeIn 0.16s ease-out; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.cine-modal, .std-modal, .unbox-modal { animation: modalPop 0.22s cubic-bezier(.22,1,.36,1); }
+.modal-backdrop.modal-enter .cine-modal,
+.modal-backdrop.modal-enter .std-modal,
+.modal-backdrop.modal-enter .unbox-modal { animation: modalPop 0.22s cubic-bezier(.22,1,.36,1); }
 @keyframes modalPop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .cm-text.typing::after { content: '▌'; color: var(--gold); margin-left: 2px; animation: blinkCaret 0.7s steps(2) infinite; }
 @keyframes blinkCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -1662,6 +1665,11 @@ kbd {
   background: linear-gradient(90deg, rgba(16,22,20,0.92), rgba(14,16,22,0.94));
   font-size: 11.5px; color: var(--gold-soft); z-index: 38;
 }
+.drama-bar.mode-decree {
+  background: linear-gradient(90deg, rgba(36,28,14,0.94), rgba(14,16,22,0.94));
+  border-bottom-color: rgba(226,189,109,0.48);
+}
+.drama-bar.mode-decree .db-dot { background: #e2bd6d; box-shadow: 0 0 8px #e2bd6d; }
 .drama-bar.paused {
   background: linear-gradient(90deg, rgba(42,16,20,0.94), rgba(18,14,18,0.94));
   border-bottom-color: rgba(224,106,114,0.5);

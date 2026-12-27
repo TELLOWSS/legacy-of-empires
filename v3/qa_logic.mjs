@@ -544,8 +544,8 @@ test('V3.7 KR/EN i18n 전환 및 폴백 검증', () => {
   delete globalThis.localStorage;
 });
 
-test('V3.9 버전 정합성 · 확장 EN i18n · 타 여인 서약 요약 검증', () => {
-  assert.equal(APP_VERSION, 'V3.9');
+test('V7.2 버전 정합성 · 확장 EN i18n · 타 여인 서약 요약 검증', () => {
+  assert.equal(APP_VERSION, 'V7.2');
   const store = new Map();
   globalThis.localStorage = {
     getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -1020,6 +1020,30 @@ test('V7.0 장수 성장·승급 · 5대 권역 제패 세트 · 대륙 패권 �
   assert.ok(rRally.moved > 0);
   assert.ok(armyTotal(sR.cities[1].army) === frontBefore + rRally.moved);
   assert.ok(armyTotal(sR.cities[0].army) >= 200);
+});
+
+test('V7.2 오토 거점 포커스 이동 · 잉여 자원 둔전↔교역 반복 방지 검증', () => {
+  const s = createInitialState(0, 1);
+  ensureV6State(s);
+  s.gold = 2600; s.food = 2600; s.dayAP = 3; s.nightAP = 0;
+  s.autopilot.mode = 'watch';
+  // Force capital already specialized so autopilot picks another owned city (서경=1)
+  s.cities[0].spec = 'market';
+  s.selectedCity = 0;
+  const rSpec = stepAutopilot(s);
+  assert.equal(rSpec.acted, true);
+  assert.ok(s.selectedCity !== 0, `expected selectedCity to jump from 0 to specialized city, got ${s.selectedCity}`);
+  // Mark all owned cities specialized, ample gold/food, eco stance & strong neighbor -> should advance season instead of farm/trade ping-pong
+  for (const c of getOwnedCities(s, 0)) { c.spec = 'market'; c.wall = c.maxWall; }
+  s.autopilot.war = 'eco';
+  s.nations[0].troops = 14000;
+  for (const c of s.cities) { if (c.owner !== 0) c.army.inf = 25000; }
+  s.gold = 2800; s.food = 2800; s.dayAP = 1; s.nightAP = 0; s.techPts = 0;
+  const prevT = s.t;
+  const rNext = stepAutopilot(s);
+  assert.equal(rNext.acted, true);
+  assert.equal(s.t, prevT + 1);
+  assert.ok(rNext.reason.includes('다음 계절'));
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

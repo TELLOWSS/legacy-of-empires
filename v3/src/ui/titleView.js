@@ -2,7 +2,7 @@
 import { NATIONS } from '../data/world.js';
 import { HEROINES } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
-import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { esc, listSaves, loadMeta, APP_VERSION } from '../engine/state.js';
 import { getFactionGimmick } from '../engine/v6.js';
 import { getLang, t, nationLabel, heroineLabel } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
@@ -31,7 +31,7 @@ export function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 12)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
+        <span class="title-eyebrow">${ico('compass', 12)} LEGACY OF EMPIRES · EURASIA ${APP_VERSION} (19+ ADULT)</span>
         <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
@@ -48,7 +48,7 @@ export function renderTitleView(ui) {
     <div class="title-center-stage">
       <div class="hero-faction-card glass-3">
         <div class="hero-portrait-frame">
-          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" decoding="async" />
+          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" />
           <div class="hero-portrait-grad"></div>
           <span class="hero-region-pill">${picked.region === 'west' ? '서방·유럽' : picked.region === 'silk' ? '비단길' : '동방'}</span>
         </div>

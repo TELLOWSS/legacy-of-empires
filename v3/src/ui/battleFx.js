@@ -95,7 +95,10 @@ export function syncBattlefieldState(opts = {}) {
   }
   Object.assign(fxAction, opts);
   const c = ensureCanvas();
-  if (c && !fxRaf) startFxLoop();
+  if (c) {
+    drawFrame(c, 0);
+    if (!fxRaf) startFxLoop();
+  }
 }
 
 export function triggerBattleFx(cmd, opts = {}) {

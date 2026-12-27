@@ -4,7 +4,7 @@ import { HEROINES, HEIR_TRAITS } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { unlockPlatformAchievement, cloudMirrorSave } from './platform.js';
 
-export const APP_VERSION = 'V3.9';
+export const APP_VERSION = 'V7.2';
 export const SAVE_VERSION = 3;
 export const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 export const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';

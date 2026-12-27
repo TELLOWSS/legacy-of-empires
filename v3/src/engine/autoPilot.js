@@ -279,6 +279,7 @@ export function stepAutopilot(s) {
     // 반격 경보 최우선 처리
     if (s.raidAlert) {
       s.activeTab = 'map';
+      if (s.raidAlert.cityId != null && s.cities[s.raidAlert.cityId]) s.selectedCity = s.raidAlert.cityId;
       if (s.food >= 320 && resolveRaidDefense(s, 'fortify').ok) return { acted: true, reason: '반격 경보 자동 수비' };
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
@@ -301,6 +302,7 @@ export function stepAutopilot(s) {
     const hotCity = owned.find((c) => c.revolt >= 62);
     if (hotCity && s.gold >= 380) {
       s.activeTab = 'map';
+      s.selectedCity = hotCity.id;
       if (s.tax !== 0) setTax(s, 0);
       pacifyCity(s, hotCity.id, 2);
       return { acted: true, reason: `${hotCity.name} 반란 방지 위무` };
@@ -320,6 +322,7 @@ export function stepAutopilot(s) {
         : (ap.war === 'defend' ? 'fort' : (owned.some((c) => c.spec === 'foundry') ? 'barracks' : 'foundry'));
       if (setCitySpec(s, unspec.id, specPick).ok) {
         s.activeTab = 'map';
+        s.selectedCity = unspec.id;
         return { acted: true, reason: `${unspec.name} 거점 특화 완공` };
       }
     }
@@ -353,20 +356,38 @@ export function stepAutopilot(s) {
     }
 
     // 성곽 방어 / 외교 / 내정
+    const frontOwned = targets.length && s.cities[targets[0].fromId]?.owner === s.playerNation
+      ? s.cities[targets[0].fromId]
+      : owned[0];
     if (ap.war === 'defend') {
       const weak = owned.find((c) => c.wall < c.maxWall - 10);
-      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
+      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; s.selectedCity = weak.id; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
     }
     if (ap.court === 'diplomacy') {
       const closed = s.nations.find((n) => n.alive && n.id !== s.playerNation && n.relation < 60 && !s.heroines[n.id].open);
       if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` }; }
     }
-    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '외인 용병단 고용' }; }
+    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) {
+      s.activeTab = 'map';
+      if (frontOwned) s.selectedCity = frontOwned.id;
+      return { acted: true, reason: '외인 용병단 고용' };
+    }
     if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '둔전 개간' }; }
     if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '상단 교역' }; }
-    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '대대적 징병' }; }
-    if (s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
-    if (s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
+    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) {
+      s.activeTab = 'map';
+      if (frontOwned) s.selectedCity = frontOwned.id;
+      return { acted: true, reason: `${frontOwned ? frontOwned.name + ' · ' : ''}대대적 징병` };
+    }
+    const weakWall = owned.find((c) => c.wall < c.maxWall - 12);
+    if (weakWall && s.gold >= 380 && doFortify(s, weakWall.id).ok) {
+      s.activeTab = 'map';
+      s.selectedCity = weakWall.id;
+      return { acted: true, reason: `${weakWall.name} 성곽 보수` };
+    }
+    // 양 자원이 모두 넉넉할 때는 무의미한 둔전↔교역 반복 대신 계절 전환으로 진행감 유지
+    if (s.food < 1600 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
+    if (s.gold < 1600 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
   }
 
   // 4. 궁정·밀회 (밤 AP)
@@ -387,5 +408,5 @@ export function stepAutopilot(s) {
   // 5. 계절 자동 전환
   s.activeTab = 'map';
   nextSeason(s, { limitRecruits: true });
-  return { acted: true, reason: '다음 계절 진행' };
+  return { acted: true, reason: `다음 계절 · ${s.t + 1}턴 진입` };
 }

@@ -2,7 +2,7 @@
 import { HEROINES } from '../data/heroines.js';
 import { RELICS, RARITY_META } from '../data/relics.js';
 import { NATIONS } from '../data/world.js';
-import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { esc, listSaves, loadMeta, APP_VERSION } from '../engine/state.js';
 import { getLang, t } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
@@ -96,7 +96,7 @@ export function renderArchiveView(s) {
     ${sub === 'system' ? `
       <div class="sys-grid">
         <div class="panel-card glass-2">
-          <h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3>
+          <div class="panel-head-row"><h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3><span class="badge-gold">${APP_VERSION}</span></div>
           <div class="mixer-row">
             <label>${esc(t('orientLabel'))} (회전 잠금)</label>
             <div class="orient-pills">

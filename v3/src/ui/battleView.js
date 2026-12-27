@@ -232,7 +232,7 @@ export function renderBattleView(s) {
       <div class="battle-arena">
         <div class="army-col ally">
           <div class="army-name-row">
-            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
+            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="eager" style="--av-c:${pn.color}" />` : ''}
             <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span>${allyVet.lv >= 2 ? ` <span class="vet-tag">Lv.${allyVet.lv}</span>` : ''}</div>
           </div>
           <div class="unit-grid">
@@ -280,7 +280,7 @@ export function renderBattleView(s) {
         <div class="army-col foe">
           <div class="army-name-row foe">
             <div class="army-name"><span class="trait-tag foe">${esc(foeTrait.label)}</span> ${esc(b.enemyGeneral)}</div>
-            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
+            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="eager" style="--av-c:${en.color}" />` : ''}
           </div>
           <div class="unit-grid">
             ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}

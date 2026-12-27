@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
-<title>제국의 혈통 V3.9 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V7.2 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 
 @font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -274,7 +274,8 @@ kbd {
   border-bottom: 1px solid rgba(226,189,109,0.3); font-size: 12px; color: var(--gold-soft);
 }
 
-.workspace { flex: 1; display: flex; flex-direction: column; min-height: 0; animation: viewFade 0.2s cubic-bezier(.22,1,.36,1); }
+.workspace { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.workspace.tab-enter { animation: viewFade 0.2s cubic-bezier(.22,1,.36,1); }
 @keyframes viewFade { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .nav-btn { position: relative; }
 .nav-dot {
@@ -770,10 +771,12 @@ kbd {
   display: flex; align-items: safe center; justify-content: center; overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: rgba(6,7,11,0.78); backdrop-filter: blur(8px);
-  animation: fadeIn 0.16s ease-out;
 }
+.modal-backdrop.modal-enter { animation: fadeIn 0.16s ease-out; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.cine-modal, .std-modal, .unbox-modal { animation: modalPop 0.22s cubic-bezier(.22,1,.36,1); }
+.modal-backdrop.modal-enter .cine-modal,
+.modal-backdrop.modal-enter .std-modal,
+.modal-backdrop.modal-enter .unbox-modal { animation: modalPop 0.22s cubic-bezier(.22,1,.36,1); }
 @keyframes modalPop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .cm-text.typing::after { content: '▌'; color: var(--gold); margin-left: 2px; animation: blinkCaret 0.7s steps(2) infinite; }
 @keyframes blinkCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -1681,6 +1684,11 @@ kbd {
   background: linear-gradient(90deg, rgba(16,22,20,0.92), rgba(14,16,22,0.94));
   font-size: 11.5px; color: var(--gold-soft); z-index: 38;
 }
+.drama-bar.mode-decree {
+  background: linear-gradient(90deg, rgba(36,28,14,0.94), rgba(14,16,22,0.94));
+  border-bottom-color: rgba(226,189,109,0.48);
+}
+.drama-bar.mode-decree .db-dot { background: #e2bd6d; box-shadow: 0 0 8px #e2bd6d; }
 .drama-bar.paused {
   background: linear-gradient(90deg, rgba(42,16,20,0.94), rgba(18,14,18,0.94));
   border-bottom-color: rgba(224,106,114,0.5);
@@ -3124,7 +3132,7 @@ const DICT = {
     decreeWatch: '감상 오토',
     closeBtn: '닫기',
     applyClose: '설정 적용하고 돌아가기',
-    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V3.9)',
+    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V7.2)',
     regionBtnEast: '동방',
     regionBtnSilk: '비단길',
     regionBtnWest: '서방',
@@ -3166,7 +3174,7 @@ const DICT = {
     noPromises: '이번 세대에 체결된 서약이 없습니다.',
     navDynastyShort: '혈통',
     skipCoach: '닫기',
-    helpTitle: '제국의 혈통 V3.9 조작 안내',
+    helpTitle: '제국의 혈통 V7.2 조작 안내',
     orientLabel: '화면 방향',
     orientAuto: '자동',
     orientPort: '세로',
@@ -3230,7 +3238,7 @@ const DICT = {
     decreeWatch: 'Watch Mode',
     closeBtn: 'Close',
     applyClose: 'Apply & Return',
-    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V3.9)',
+    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V7.2)',
     regionBtnEast: 'East',
     regionBtnSilk: 'Silk Rd',
     regionBtnWest: 'West',
@@ -3272,7 +3280,7 @@ const DICT = {
     noPromises: 'No vows made in this reign yet.',
     navDynastyShort: 'Line',
     skipCoach: 'Dismiss',
-    helpTitle: 'Legacy of Empires V3.9 Controls',
+    helpTitle: 'Legacy of Empires V7.2 Controls',
     orientLabel: 'Orientation',
     orientAuto: 'Auto',
     orientPort: 'Portrait',
@@ -3887,7 +3895,7 @@ function bindOrientAutoSync(onChange) {
 
 /* === engine/state.js === */
 // 제국의 혈통 V3.5 — 상태 스키마 · 저장/손상격리 · 마이그레이션 · 5턴 롤백 · 영구 메타 갤러리
-const APP_VERSION = 'V3.9';
+const APP_VERSION = 'V7.2';
 const SAVE_VERSION = 3;
 const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -7874,6 +7882,7 @@ function stepAutopilot(s) {
     // 반격 경보 최우선 처리
     if (s.raidAlert) {
       s.activeTab = 'map';
+      if (s.raidAlert.cityId != null && s.cities[s.raidAlert.cityId]) s.selectedCity = s.raidAlert.cityId;
       if (s.food >= 320 && resolveRaidDefense(s, 'fortify').ok) return { acted: true, reason: '반격 경보 자동 수비' };
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
@@ -7896,6 +7905,7 @@ function stepAutopilot(s) {
     const hotCity = owned.find((c) => c.revolt >= 62);
     if (hotCity && s.gold >= 380) {
       s.activeTab = 'map';
+      s.selectedCity = hotCity.id;
       if (s.tax !== 0) setTax(s, 0);
       pacifyCity(s, hotCity.id, 2);
       return { acted: true, reason: `${hotCity.name} 반란 방지 위무` };
@@ -7915,6 +7925,7 @@ function stepAutopilot(s) {
         : (ap.war === 'defend' ? 'fort' : (owned.some((c) => c.spec === 'foundry') ? 'barracks' : 'foundry'));
       if (setCitySpec(s, unspec.id, specPick).ok) {
         s.activeTab = 'map';
+        s.selectedCity = unspec.id;
         return { acted: true, reason: `${unspec.name} 거점 특화 완공` };
       }
     }
@@ -7948,20 +7959,38 @@ function stepAutopilot(s) {
     }
 
     // 성곽 방어 / 외교 / 내정
+    const frontOwned = targets.length && s.cities[targets[0].fromId]?.owner === s.playerNation
+      ? s.cities[targets[0].fromId]
+      : owned[0];
     if (ap.war === 'defend') {
       const weak = owned.find((c) => c.wall < c.maxWall - 10);
-      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
+      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; s.selectedCity = weak.id; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
     }
     if (ap.court === 'diplomacy') {
       const closed = s.nations.find((n) => n.alive && n.id !== s.playerNation && n.relation < 60 && !s.heroines[n.id].open);
       if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` }; }
     }
-    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '외인 용병단 고용' }; }
+    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) {
+      s.activeTab = 'map';
+      if (frontOwned) s.selectedCity = frontOwned.id;
+      return { acted: true, reason: '외인 용병단 고용' };
+    }
     if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '둔전 개간' }; }
     if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '상단 교역' }; }
-    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '대대적 징병' }; }
-    if (s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
-    if (s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
+    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) {
+      s.activeTab = 'map';
+      if (frontOwned) s.selectedCity = frontOwned.id;
+      return { acted: true, reason: `${frontOwned ? frontOwned.name + ' · ' : ''}대대적 징병` };
+    }
+    const weakWall = owned.find((c) => c.wall < c.maxWall - 12);
+    if (weakWall && s.gold >= 380 && doFortify(s, weakWall.id).ok) {
+      s.activeTab = 'map';
+      s.selectedCity = weakWall.id;
+      return { acted: true, reason: `${weakWall.name} 성곽 보수` };
+    }
+    // 양 자원이 모두 넉넉할 때는 무의미한 둔전↔교역 반복 대신 계절 전환으로 진행감 유지
+    if (s.food < 1600 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
+    if (s.gold < 1600 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
   }
 
   // 4. 궁정·밀회 (밤 AP)
@@ -7982,7 +8011,7 @@ function stepAutopilot(s) {
   // 5. 계절 자동 전환
   s.activeTab = 'map';
   nextSeason(s, { limitRecruits: true });
-  return { acted: true, reason: '다음 계절 진행' };
+  return { acted: true, reason: `다음 계절 · ${s.t + 1}턴 진입` };
 }
 
 
@@ -8057,7 +8086,7 @@ function renderTitleView(ui) {
 
     <div class="title-top">
       <div class="title-brand">
-        <span class="title-eyebrow">${ico('compass', 12)} LEGACY OF EMPIRES · EURASIA V3.9 (19+ ADULT)</span>
+        <span class="title-eyebrow">${ico('compass', 12)} LEGACY OF EMPIRES · EURASIA ${APP_VERSION} (19+ ADULT)</span>
         <h1 class="title-logo">${esc(t('brandTitle'))}</h1>
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
@@ -8074,7 +8103,7 @@ function renderTitleView(ui) {
     <div class="title-center-stage">
       <div class="hero-faction-card glass-3">
         <div class="hero-portrait-frame">
-          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" decoding="async" />
+          <img src="${window.ASSETS?.heroines?.[heroine.id] || ''}" alt="${esc(heroine.name)}" />
           <div class="hero-portrait-grad"></div>
           <span class="hero-region-pill">${picked.region === 'west' ? '서방·유럽' : picked.region === 'silk' ? '비단길' : '동방'}</span>
         </div>
@@ -8726,7 +8755,7 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
     <div class="map-stage" id="map-stage">
       <div class="map-pan-layer" id="map-pan-layer" style="transform:translate3d(${vt.panX}px,${vt.panY}px,0) scale(${vt.zoom})">
         <div class="map-canvas-box">
-          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" decoding="async" />
+          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" />
           <div class="map-season-veil" aria-hidden="true"></div>
           <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet">
             <defs>
@@ -8847,7 +8876,7 @@ function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = fa
           <div class="ins-banner-scrim"></div>
           <div class="ins-head">
             <div class="ins-portrait-slot desk-only" style="border-color:${selOwner.color}">
-              ${insPortrait ? `<img src="${insPortrait}" alt="${esc(selOwner.name)}" loading="lazy" decoding="async" />` : `<svg viewBox="0 0 24 24" class="ins-seal-fallback"><path d="${selOwner.sealPath}" fill="none" stroke="${selOwner.color}" stroke-width="2" /></svg>`}
+              ${insPortrait ? `<img src="${insPortrait}" alt="${esc(selOwner.name)}" />` : `<svg viewBox="0 0 24 24" class="ins-seal-fallback"><path d="${selOwner.sealPath}" fill="none" stroke="${selOwner.color}" stroke-width="2" /></svg>`}
               <span class="ins-seal-badge" style="background:${selOwner.color}"><svg viewBox="0 0 24 24"><path d="${selOwner.sealPath}" fill="none" stroke="#101218" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </div>
             <div class="ins-title-group">
@@ -9063,7 +9092,10 @@ function syncBattlefieldState(opts = {}) {
   }
   Object.assign(fxAction, opts);
   const c = ensureCanvas();
-  if (c && !fxRaf) startFxLoop();
+  if (c) {
+    drawFrame(c, 0);
+    if (!fxRaf) startFxLoop();
+  }
 }
 function triggerBattleFx(cmd, opts = {}) {
   const c = ensureCanvas();
@@ -10282,7 +10314,7 @@ function renderBattleView(s) {
       <div class="battle-arena">
         <div class="army-col ally">
           <div class="army-name-row">
-            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
+            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="eager" style="--av-c:${pn.color}" />` : ''}
             <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span>${allyVet.lv >= 2 ? ` <span class="vet-tag">Lv.${allyVet.lv}</span>` : ''}</div>
           </div>
           <div class="unit-grid">
@@ -10330,7 +10362,7 @@ function renderBattleView(s) {
         <div class="army-col foe">
           <div class="army-name-row foe">
             <div class="army-name"><span class="trait-tag foe">${esc(foeTrait.label)}</span> ${esc(b.enemyGeneral)}</div>
-            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
+            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="eager" style="--av-c:${en.color}" />` : ''}
           </div>
           <div class="unit-grid">
             ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
@@ -10490,7 +10522,7 @@ function renderCourtView(s) {
           const st = item.estranged ? '단절' : item.married ? '정실' : item.lover ? '연인' : item.open ? '교류' : '봉인';
           return `
             <button class="roster-card ${item.id === h.id ? 'on' : ''} ${item.open ? '' : 'locked'}" data-act="select-heroine" data-id="${item.id}">
-              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" decoding="async" />
+              <img src="${window.ASSETS?.heroines?.[item.id] || ''}" alt="${esc(item.name)}" />
               <div class="rc-info">
                 <strong>${esc(item.name)}</strong>
                 <span>${esc(n.name)} · ${st}</span>
@@ -10504,7 +10536,7 @@ function renderCourtView(s) {
     <div class="court-stage">
       <div class="portrait-col">
         <div class="portrait-wrap" id="court-portrait">
-          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" decoding="async" />
+          <img src="${window.ASSETS?.heroines?.[h.id] || ''}" alt="${esc(h.name)}" />
           <div class="portrait-glow"></div>
           <span class="motif-chip">${esc(tpl.motif)}</span>
           ${!h.open ? `<div class="portrait-lock glass-4">${ico('lock', 26)}<strong>아직 만나지 못한 인연</strong><span>${esc(nation.name)} 거점 정복 또는 외교 60+ 달성 시 개방</span></div>` : ''}
@@ -10917,7 +10949,7 @@ function renderArchiveView(s) {
     ${sub === 'system' ? `
       <div class="sys-grid">
         <div class="panel-card glass-2">
-          <h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3>
+          <div class="panel-head-row"><h3>${ico('volume', 16)} 3채널 오디오 믹서 &amp; ${esc(t('langLabel'))}</h3><span class="badge-gold">${APP_VERSION}</span></div>
           <div class="mixer-row">
             <label>${esc(t('orientLabel'))} (회전 잠금)</label>
             <div class="orient-pills">
@@ -11889,6 +11921,8 @@ let typeTimer = null;
 let apTimer = null;
 let apPaused = false;
 let lastWatchCaption = '';
+let lastRenderedTab = null;
+let lastModalSig = '';
 let activeTypeText = '';
 let activeTypeEl = null;
 
@@ -11909,8 +11943,8 @@ function getAutopilotDelayMs(ap) {
   }
   // Decree semi-auto pacing: brisk yet readable
   if (hasStoryModal) return ap.speed === 4 ? 650 : ap.speed === 2 ? 1200 : 2100;
-  if (inBattle) return ap.speed === 4 ? 520 : ap.speed === 2 ? 920 : 1600;
-  return ap.speed === 4 ? 340 : ap.speed === 2 ? 700 : 1250;
+  if (inBattle) return ap.speed === 4 ? 560 : ap.speed === 2 ? 940 : 1550;
+  return ap.speed === 4 ? 520 : ap.speed === 2 ? 860 : 1320;
 }
 
 function scheduleAutopilot() {
@@ -11935,7 +11969,6 @@ function scheduleAutopilot() {
     if (res.reason) lastWatchCaption = res.reason;
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason && !conquest && ap.mode !== 'watch') toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -12093,11 +12126,22 @@ function renderApp() {
     : S.activeTab === 'dynasty' ? renderDynastyView(S)
     : renderArchiveView(S);
   const courtUnread = S.courtUnread || 0;
+  const tabChanged = lastRenderedTab !== S.activeTab;
+  const curModalSig = S.modal ? `${S.modal.type}:${S.modal.heroineId ?? ''}:${S.modal.eventId ?? ''}:${S.modal.cityId ?? ''}` : '';
+  const modalChanged = curModalSig !== lastModalSig;
+  const prevScrolls = {
+    ins: document.querySelector('#map-inspector')?.scrollTop || 0,
+    diplo: document.querySelector('.diplo-list')?.scrollTop || 0,
+    doc: document.querySelector('.doctrine-modal')?.scrollTop || 0,
+    roster: document.querySelector('.court-roster')?.scrollLeft || 0,
+  };
+  let modalHtml = renderModalOverlay(S);
+  if (modalHtml && modalChanged) modalHtml = modalHtml.replace('class="modal-backdrop', 'class="modal-backdrop modal-enter');
 
   root.innerHTML = `
   <div class="app-shell tab-${S.activeTab} ${nightMode ? 'mode-night' : ''}" style="--faction-accent:${pn.color}">
     <header class="topbar">
-      <div class="tb-brand">
+      <div class="tb-brand" title="제국의 혈통 ${APP_VERSION}">
         <span class="faction-dot" style="background:${pn.color};color:${pn.color}"></span>
         <div>
           <strong>${pn.name} · ${S.ruler.name}</strong>
@@ -12131,9 +12175,9 @@ function renderApp() {
     ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
     ${(() => {
       const ap = ensureAutopilot(S);
-      if (ap.mode !== 'watch') return '';
-      const modeTxt = apPaused ? '일시 정지' : '감상 중';
-      return `<div class="drama-bar glass-3 ${apPaused ? 'paused' : ''}">
+      if (ap.mode !== 'watch' && ap.mode !== 'decree') return '';
+      const modeTxt = apPaused ? '일시 정지' : (ap.mode === 'watch' ? '감상 중' : '칙령 자동');
+      return `<div class="drama-bar glass-3 mode-${ap.mode} ${apPaused ? 'paused' : ''}">
         <span class="db-dot"></span>
         <span class="db-txt"><b>${modeTxt}</b>${lastWatchCaption ? ` · ${esc(lastWatchCaption)}` : ''}</span>
         <div class="db-btns">
@@ -12144,7 +12188,7 @@ function renderApp() {
       </div>`;
     })()}
 
-    <main class="workspace">${body}</main>
+    <main class="workspace ${tabChanged ? 'tab-enter' : ''}">${body}</main>
 
     <nav class="mobile-nav" aria-label="모바일 하단 메뉴">
       <button class="mnav-btn ${S.activeTab === 'map' ? 'on' : ''}" data-act="go-tab" data-tab="map">${ico('map', 18)}<span>${esc(t('navMap'))}</span></button>
@@ -12154,8 +12198,15 @@ function renderApp() {
       <button class="mnav-btn ${S.activeTab === 'archive' ? 'on' : ''}" data-act="go-tab" data-tab="archive">${ico('archive', 18)}<span>${esc(t('navArchive'))}</span></button>
     </nav>
 
-    ${renderModalOverlay(S)}
+    ${modalHtml}
   </div>`;
+
+  lastRenderedTab = S.activeTab;
+  lastModalSig = curModalSig;
+  if (!tabChanged && prevScrolls.ins) { const el = document.querySelector('#map-inspector'); if (el) el.scrollTop = prevScrolls.ins; }
+  if (!modalChanged && prevScrolls.diplo) { const el = document.querySelector('.diplo-list'); if (el) el.scrollTop = prevScrolls.diplo; }
+  if (!modalChanged && prevScrolls.doc) { const el = document.querySelector('.doctrine-modal'); if (el) el.scrollTop = prevScrolls.doc; }
+  if (!tabChanged && prevScrolls.roster) { const el = document.querySelector('.court-roster'); if (el) el.scrollLeft = prevScrolls.roster; }
 
   startTypewriter();
   if (S.activeTab === 'battle' && S.battle) {
@@ -12354,9 +12405,9 @@ function handleAction(el) {
     const ap = ensureAutopilot(S);
     ap.mode = el.dataset.v;
     apPaused = false;
-    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : '';
+    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : ap.mode === 'decree' ? '칙령 자동 가동 준비' : '';
     saveWarn(autoSave(S));
-    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 모드 가동! (상단 바에서 정지/배속 조절)');
+    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 선택됨 · 창을 닫으면 즉시 진행됩니다' : '감상 모드 선택됨 · 창을 닫으면 즉시 진행됩니다');
     renderApp(); return;
   }
   if (act === 'ap-speed') {

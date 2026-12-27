@@ -567,7 +567,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
     <div class="map-stage" id="map-stage">
       <div class="map-pan-layer" id="map-pan-layer" style="transform:translate3d(${vt.panX}px,${vt.panY}px,0) scale(${vt.zoom})">
         <div class="map-canvas-box">
-          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" decoding="async" />
+          <img class="map-bg-img" src="${window.ASSETS?.bg?.eurasia || window.ASSETS?.bg?.map || ''}" alt="유라시아 전략 지도" draggable="false" />
           <div class="map-season-veil" aria-hidden="true"></div>
           <svg class="map-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet">
             <defs>
@@ -688,7 +688,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
           <div class="ins-banner-scrim"></div>
           <div class="ins-head">
             <div class="ins-portrait-slot desk-only" style="border-color:${selOwner.color}">
-              ${insPortrait ? `<img src="${insPortrait}" alt="${esc(selOwner.name)}" loading="lazy" decoding="async" />` : `<svg viewBox="0 0 24 24" class="ins-seal-fallback"><path d="${selOwner.sealPath}" fill="none" stroke="${selOwner.color}" stroke-width="2" /></svg>`}
+              ${insPortrait ? `<img src="${insPortrait}" alt="${esc(selOwner.name)}" />` : `<svg viewBox="0 0 24 24" class="ins-seal-fallback"><path d="${selOwner.sealPath}" fill="none" stroke="${selOwner.color}" stroke-width="2" /></svg>`}
               <span class="ins-seal-badge" style="background:${selOwner.color}"><svg viewBox="0 0 24 24"><path d="${selOwner.sealPath}" fill="none" stroke="#101218" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </div>
             <div class="ins-title-group">
