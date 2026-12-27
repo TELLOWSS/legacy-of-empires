@@ -887,6 +887,7 @@ kbd {
 }
 .diplo-row.dead { opacity: 0.52; }
 .dr-main { display: flex; align-items: center; gap: 10px; }
+.diplo-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center 16%; border: 2px solid var(--gold); flex-shrink: 0; background: #141720; }
 .dr-main strong { display: block; font-size: 13.5px; }
 .dr-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
 .dr-bar > div { height: 100%; border-radius: 999px; }
@@ -1721,7 +1722,7 @@ kbd {
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"},"fields":{"desert":"assets/fields/field_desert.jpg","gothic":"assets/fields/field_gothic.jpg","mountain":"assets/fields/field_mountain.jpg","plain":"assets/fields/field_plain.jpg","snow":"assets/fields/field_snow.jpg"},"relics":{"wp_bow":"assets/relics/relic_wp_bow.jpg","wp_damascus":"assets/relics/relic_wp_damascus.jpg","wp_excal":"assets/relics/relic_wp_excal.jpg","wp_greekfire":"assets/relics/relic_wp_greekfire.jpg","wp_mace":"assets/relics/relic_wp_mace.jpg","wp_steed":"assets/relics/relic_wp_steed.jpg"},"units":{"east_archer":"assets/units/unit_east_archer.png","east_cavalry":"assets/units/unit_east_cavalry.png","east_infantry":"assets/units/unit_east_infantry.png","east_siege":"assets/units/unit_east_siege.png","silk_archer":"assets/units/unit_silk_archer.png","silk_cavalry":"assets/units/unit_silk_cavalry.png","silk_infantry":"assets/units/unit_silk_infantry.png","silk_siege":"assets/units/unit_silk_siege.png","west_archer":"assets/units/unit_west_archer.png","west_cavalry":"assets/units/unit_west_cavalry.png","west_infantry":"assets/units/unit_west_infantry.png","west_siege":"assets/units/unit_west_siege.png"},"rulers":{"0":"assets/rulers/ruler_0.jpg","1":"assets/rulers/ruler_1.jpg","2":"assets/rulers/ruler_2.jpg"},"generals":{},"wonders":{}};
+window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"},"fields":{"desert":"assets/fields/field_desert.jpg","gothic":"assets/fields/field_gothic.jpg","mountain":"assets/fields/field_mountain.jpg","plain":"assets/fields/field_plain.jpg","snow":"assets/fields/field_snow.jpg"},"relics":{"hl_crown":"assets/relics/relic_hl_crown.jpg","hl_orb":"assets/relics/relic_hl_orb.jpg","hl_paiza":"assets/relics/relic_hl_paiza.jpg","hl_sillok":"assets/relics/relic_hl_sillok.jpg","wp_bow":"assets/relics/relic_wp_bow.jpg","wp_damascus":"assets/relics/relic_wp_damascus.jpg","wp_excal":"assets/relics/relic_wp_excal.jpg","wp_greekfire":"assets/relics/relic_wp_greekfire.jpg","wp_mace":"assets/relics/relic_wp_mace.jpg","wp_steed":"assets/relics/relic_wp_steed.jpg"},"units":{"east_archer":"assets/units/unit_east_archer.png","east_cavalry":"assets/units/unit_east_cavalry.png","east_infantry":"assets/units/unit_east_infantry.png","east_siege":"assets/units/unit_east_siege.png","silk_archer":"assets/units/unit_silk_archer.png","silk_cavalry":"assets/units/unit_silk_cavalry.png","silk_infantry":"assets/units/unit_silk_infantry.png","silk_siege":"assets/units/unit_silk_siege.png","west_archer":"assets/units/unit_west_archer.png","west_cavalry":"assets/units/unit_west_cavalry.png","west_infantry":"assets/units/unit_west_infantry.png","west_siege":"assets/units/unit_west_siege.png"},"rulers":{"0":"assets/rulers/ruler_0.jpg","1":"assets/rulers/ruler_1.jpg","2":"assets/rulers/ruler_2.jpg","3":"assets/rulers/ruler_3.jpg","4":"assets/rulers/ruler_4.jpg","5":"assets/rulers/ruler_5.jpg","6":"assets/rulers/ruler_6.jpg","7":"assets/rulers/ruler_7.jpg","8":"assets/rulers/ruler_8.jpg","9":"assets/rulers/ruler_9.jpg"},"generals":{},"wonders":{}};
 window.BLOODLINE_AUDIO = {"title":"audio/bgm/title.ogg","map":"audio/bgm/map.ogg","battle":"audio/bgm/battle.ogg","court":"audio/bgm/court.ogg","h0_captured":"audio/voice/h0_captured.ogg","h0_talk_a":"audio/voice/h0_talk_a.ogg","h0_talk_b":"audio/voice/h0_talk_b.ogg","h1_home":"audio/voice/h1_home.ogg","h1_captured":"audio/voice/h1_captured.ogg","h1_talk":"audio/voice/h1_talk.ogg","h1_talk_a":"audio/voice/h1_talk_a.ogg","h1_talk_b":"audio/voice/h1_talk_b.ogg","h2_talk":"audio/voice/h2_talk.ogg","h2_talk_a":"audio/voice/h2_talk_a.ogg","h2_talk_b":"audio/voice/h2_talk_b.ogg"};
 </script>
 <script>
@@ -8426,16 +8427,22 @@ function renderDynastyView(s) {
         <div class="vault-section">
           <h4>왕조 가보 (세대 영구 상속)</h4>
           <div class="vault-grid">
-            ${grouped.heirloom.length ? grouped.heirloom.map(({ r }) => `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}"><div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div><span class="badge-gold">영구</span></div>`).join('') : `<p class="muted xs">가보가 없습니다.</p>`}
+            ${grouped.heirloom.length ? grouped.heirloom.map(({ r }) => {
+              const icoUrl = window.ASSETS?.relics?.[r.id];
+              return `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}"><div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : ''}<div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div></div><span class="badge-gold">영구</span></div>`;
+            }).join('') : `<p class="muted xs">가보가 없습니다.</p>`}
           </div>
         </div>
         <div class="vault-section">
           <h4>암투 비기 · 도구</h4>
           <div class="vault-grid">
-            ${grouped.tool.length ? grouped.tool.map(({ r, cnt }) => `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}">
-              <div><strong>${esc(r.name)} ×${cnt}</strong><span class="muted xs">${esc(r.desc)}</span></div>
+            ${grouped.tool.length ? grouped.tool.map(({ r, cnt }) => {
+              const icoUrl = window.ASSETS?.relics?.[r.id];
+              return `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}">
+              <div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : ''}<div><strong>${esc(r.name)} ×${cnt}</strong><span class="muted xs">${esc(r.desc)}</span></div></div>
               ${r.id === 'tl_antidote' ? `<span class="badge-ok">자동 발동</span>` : `<button class="btn ghost sm" data-act="use-tool" data-id="${r.id}">사용</button>`}
-            </div>`).join('') : `<p class="muted xs">보유한 도구가 없습니다.</p>`}
+            </div>`;
+            }).join('') : `<p class="muted xs">보유한 도구가 없습니다.</p>`}
           </div>
         </div>
       </div>
@@ -9151,10 +9158,10 @@ function renderModalOverlay(s) {
             return `
               <div class="diplo-row ${ns.alive ? '' : 'dead'}">
                 <div class="dr-main">
-                  <span class="faction-dot" style="background:${n.color};color:${n.color}"></span>
+                  ${window.ASSETS?.rulers?.[n.id] ? `<img class="diplo-avatar" src="${window.ASSETS.rulers[n.id]}" alt="${esc(n.defaultRuler)}" loading="lazy" decoding="async" style="border-color:${n.color}" />` : `<span class="faction-dot" style="background:${n.color};color:${n.color}"></span>`}
                   <div>
                     <strong>${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small></strong>
-                    <span class="xs muted">병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
+                    <span class="xs muted">${esc(n.defaultRuler)} · 병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
                   </div>
                 </div>
                 <div class="dr-bar"><div style="width:${ratio}%;background:${n.color}"></div></div>

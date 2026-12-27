@@ -461,10 +461,10 @@ export function renderModalOverlay(s) {
             return `
               <div class="diplo-row ${ns.alive ? '' : 'dead'}">
                 <div class="dr-main">
-                  <span class="faction-dot" style="background:${n.color};color:${n.color}"></span>
+                  ${window.ASSETS?.rulers?.[n.id] ? `<img class="diplo-avatar" src="${window.ASSETS.rulers[n.id]}" alt="${esc(n.defaultRuler)}" loading="lazy" decoding="async" style="border-color:${n.color}" />` : `<span class="faction-dot" style="background:${n.color};color:${n.color}"></span>`}
                   <div>
                     <strong>${esc(n.name)} <small class="muted">${ns.alive ? `거점 ${cities}` : '멸망'}</small></strong>
-                    <span class="xs muted">병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
+                    <span class="xs muted">${esc(n.defaultRuler)} · 병력 ${ns.troops.toLocaleString()} · 관계 ${ns.relation}${ns.ally ? ' (동맹)' : ''}${truceLeft ? ` · 정전 ${truceLeft}계절` : ''} · ${esc(h.name)}(${h.open ? '교류' : '봉인'})</span>
                   </div>
                 </div>
                 <div class="dr-bar"><div style="width:${ratio}%;background:${n.color}"></div></div>

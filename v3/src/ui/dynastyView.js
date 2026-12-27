@@ -118,16 +118,22 @@ export function renderDynastyView(s) {
         <div class="vault-section">
           <h4>왕조 가보 (세대 영구 상속)</h4>
           <div class="vault-grid">
-            ${grouped.heirloom.length ? grouped.heirloom.map(({ r }) => `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}"><div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div><span class="badge-gold">영구</span></div>`).join('') : `<p class="muted xs">가보가 없습니다.</p>`}
+            ${grouped.heirloom.length ? grouped.heirloom.map(({ r }) => {
+              const icoUrl = window.ASSETS?.relics?.[r.id];
+              return `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}"><div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : ''}<div><strong>${esc(r.name)}</strong><span class="muted xs">${esc(r.desc)}</span></div></div><span class="badge-gold">영구</span></div>`;
+            }).join('') : `<p class="muted xs">가보가 없습니다.</p>`}
           </div>
         </div>
         <div class="vault-section">
           <h4>암투 비기 · 도구</h4>
           <div class="vault-grid">
-            ${grouped.tool.length ? grouped.tool.map(({ r, cnt }) => `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}">
-              <div><strong>${esc(r.name)} ×${cnt}</strong><span class="muted xs">${esc(r.desc)}</span></div>
+            ${grouped.tool.length ? grouped.tool.map(({ r, cnt }) => {
+              const icoUrl = window.ASSETS?.relics?.[r.id];
+              return `<div class="vault-item" style="--rc:${RARITY_META[r.rarity].color}">
+              <div class="vault-item-main">${icoUrl ? `<img class="relic-thumb" src="${icoUrl}" alt="${esc(r.name)}" loading="lazy" decoding="async" />` : ''}<div><strong>${esc(r.name)} ×${cnt}</strong><span class="muted xs">${esc(r.desc)}</span></div></div>
               ${r.id === 'tl_antidote' ? `<span class="badge-ok">자동 발동</span>` : `<button class="btn ghost sm" data-act="use-tool" data-id="${r.id}">사용</button>`}
-            </div>`).join('') : `<p class="muted xs">보유한 도구가 없습니다.</p>`}
+            </div>`;
+            }).join('') : `<p class="muted xs">보유한 도구가 없습니다.</p>`}
           </div>
         </div>
       </div>
