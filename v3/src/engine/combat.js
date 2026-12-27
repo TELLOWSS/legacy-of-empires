@@ -8,6 +8,7 @@ import {
   isCitySupplied, getCityPincerInfo,
 } from './state.js';
 import { getEquippedWeaponBonus, rollBattleLoot } from './relics.js';
+import { getFactionGimmick, hasDoctrine, getGeneralTrait, getAvailableGambits, checkMissions, ensureV6State } from './v6.js';
 import { sound } from './audio.js';
 
 export const FACTION_ULTS = [
@@ -211,6 +212,7 @@ export function unifyLanes(s, order = null) {
 
 export function startBattle(s, cityId) {
   const chk = canStartBattle(s, cityId); if (!chk.ok) return chk;
+  ensureV6State(s);
   const city = s.cities[cityId];
   const enemy = s.nations[city.owner];
   const pn = NATIONS[s.playerNation], en = NATIONS[city.owner];
@@ -219,9 +221,9 @@ export function startBattle(s, cityId) {
   reconcileNationArmy(s, city.owner);
 
   const weather = city.terrain === '설원' ? WEATHERS[3] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  const siegeBonus = s.citySiegeBonus?.[city.id] || 0;
+  const siegeBonus = (s.citySiegeBonus?.[city.id] || 0) + (hasDoctrine(s, 'esp_1') ? 18 : 0);
   const startWall = Math.max(10, city.wall - siegeBonus);
-  if (siegeBonus) delete s.citySiegeBonus[city.id];
+  if (s.citySiegeBonus?.[city.id]) delete s.citySiegeBonus[city.id];
 
   const mode = (city.terrain === '성곽' || city.terrain === '고딕성' || (city.capital && startWall > 25)) ? 'siege' : 'field';
   const { army: aArmy, pincer } = rallyPlayerAttackArmy(s, city.id);
@@ -247,14 +249,19 @@ export function startBattle(s, cityId) {
   const aTotal = armyTotal(aArmy);
   const bTotal = armyTotal(bArmy);
   const fromCity = s.cities[chk.edge.fromId];
+  const allyGenName = s.activeCommander || pn.generals[s.t % pn.generals.length];
+  const allyTrait = getGeneralTrait(allyGenName);
+  const foeTrait = getGeneralTrait(enemyGen);
   s.battle = {
     mode, formation: 'balance', customLanes: false,
+    gambitUsed: false, rallyBuff: false, stagingFoundry: fromCity?.spec === 'foundry',
+    allyTrait: allyTrait.id, foeTrait: foeTrait.id,
     cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, fromName: fromCity?.name || '', originNation: city.origin,
     pincerCount: pincer.count, pincerBonusPct: pincer.bonusPct, foeSupplied,
     enemyNationId: city.owner,
     enemyGeneral: enemyGen,
     isRival, rivalCount,
-    allyGeneral: pn.generals[s.t % pn.generals.length],
+    allyGeneral: allyGenName,
     terrain: city.terrain, weather,
     wall: mode === 'siege' ? startWall : 0, wallStart: mode === 'siege' ? startWall : 0, maxWall: mode === 'siege' ? city.maxWall : 0,
     watergateApplied: siegeBonus > 0,
@@ -267,7 +274,7 @@ export function startBattle(s, cityId) {
     supply: 94, spirit: 45, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
     last: null, nextIntent: null,
     feed: [
-      `${city.name} ${mode === 'siege' ? '공성전' : '야전'} · ${city.terrain} · ${weather.name}${pincer.count >= 2 ? ` · 협공+${pincer.bonusPct}%` : ''}${!foeSupplied ? ' · 적 고립' : ''}`,
+      `${city.name} ${mode === 'siege' ? '공성전' : '야전'} · ${city.terrain} · ${weather.name}${pincer.count >= 2 ? ` · 협공+${pincer.bonusPct}%` : ''}${hasDoctrine(s, 'esp_1') && mode === 'siege' ? ' · 수문공작−18' : ''}`,
     ],
   };
   s.battle.nextIntent = predictIntent(s.battle);
@@ -279,10 +286,12 @@ export function startBattle(s, cityId) {
 
 export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
   if (s.ended || s.battle) return { ok: false };
+  ensureV6State(s);
   const city = s.cities[cityId];
   const enemy = s.nations[attackerId];
   if (!city || !enemy || city.owner !== s.playerNation) return { ok: false };
   const pn = NATIONS[s.playerNation], en = NATIONS[attackerId];
+  const g = getFactionGimmick(s.playerNation);
   reconcileNationArmy(s, s.playerNation);
   reconcileNationArmy(s, attackerId);
   const weather = city.terrain === '설원' ? WEATHERS[3] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
@@ -301,7 +310,7 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
   s.usedGenerals = s.usedGenerals || {};
   s.generalEncounters = s.generalEncounters || {};
   const used = new Set(s.usedGenerals[attackerId] || []);
-  const availGens = en.generals.filter((g) => !used.has(g));
+  const availGens = en.generals.filter((gName) => !used.has(gName));
   const enemyGen = availGens.length ? availGens[(city.id + s.t) % availGens.length] : '침공군 선봉장';
   let isRival = false, rivalCount = 0;
   if (enemyGen !== '침공군 선봉장') {
@@ -310,11 +319,15 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
     rivalCount = rec.count; isRival = rec.count >= 2;
   }
 
+  const allyGenName = city.governor || s.activeCommander || pn.generals[s.t % pn.generals.length];
+  const defShock = (g.defMoraleHit || 0) + (city.spec === 'fort' ? 10 : 0);
   s.battle = {
     isDefense: true, mode, formation: 'turtle', customLanes: false,
+    gambitUsed: false, rallyBuff: false, stagingFoundry: false, defFort: city.spec === 'fort',
+    allyTrait: getGeneralTrait(allyGenName).id, foeTrait: getGeneralTrait(enemyGen).id,
     cityId: city.id, cityName: city.name, fromId: city.id, fromName: city.name, originNation: city.origin,
     pincerCount: 1, pincerBonusPct: 0, foeSupplied: true,
-    enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: pn.generals[s.t % pn.generals.length],
+    enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: allyGenName,
     terrain: city.terrain, weather,
     wall: mode === 'siege' ? city.wall : 0, wallStart: mode === 'siege' ? city.wall : 0, maxWall: mode === 'siege' ? city.maxWall : 0,
     watergateApplied: false,
@@ -323,9 +336,9 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
     aUnits: [aArmy.inf, aArmy.cav, aArmy.arc, aArmy.siege],
     bUnits: [bArmy.inf, bArmy.cav, bArmy.arc, bArmy.siege],
     lanes: buildLanes(aArmy, bArmy, mode, city.terrain, 'turtle'),
-    m: 94, em: 88, supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
+    m: 94, em: Math.max(52, 88 - defShock), supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
     last: null, nextIntent: null,
-    feed: [`[수성전] ${en.name} → ${city.name} (${mode === 'siege' ? `성벽 ${city.wall}` : '야전'})`],
+    feed: [`[수성전] ${en.name} → ${city.name} (${mode === 'siege' ? `성벽 ${city.wall}` : '야전'}${defShock ? ` · 적사기−${defShock}` : ''})`],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -370,16 +383,25 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   const rBonus = getRulerBonus(s);
   const wBonus = getEquippedWeaponBonus(s);
   const wonders = computeWonderBonuses(s);
+  const gimmick = getFactionGimmick(s.playerNation);
+  const allyTrait = getGeneralTrait(b.allyGeneral);
+  const foeTrait = getGeneralTrait(b.enemyGeneral);
   const genAtkBonus = Math.min(2, s.recruitedGenerals?.length || 0) * 0.04;
   const pincerMult = 1 + (b.pincerBonusPct || 0) / 100;
+  const isWinter = s.t % 4 === 3;
+  const winterMult = (isWinter && gimmick.winterAtk) ? (1 + gimmick.winterAtk) : 1.0;
+  const mtnMult = (b.terrain === '산악' && gimmick.mountainBonus) ? (1 + gimmick.mountainBonus) : 1.0;
+  const rallyMult = b.rallyBuff ? 1.25 : 1.0;
+  if (b.rallyBuff) b.rallyBuff = false;
 
   if (b.prevCmd === cmd) b.spamCount++; else b.spamCount = 0;
   b.prevCmd = cmd;
   const ai = b.nextIntent || predictIntent(b);
-  const isGreekFire = cmd === '공성' && !!wBonus.greekFire;
+  const isGreekFire = cmd === '공성' && (!!wBonus.greekFire || !!gimmick.freeFire);
 
-  let globalAtk = diff.atk * pincerMult * (1 + rBonus.atk + (wBonus.atk || 0) + wonders.atk + genAtkBonus);
-  let globalDef = diff.def * (1 - Math.min(0.22, wonders.defBonus || 0));
+  let globalAtk = diff.atk * pincerMult * winterMult * mtnMult * rallyMult * (1 + rBonus.atk + (wBonus.atk || 0) + wonders.atk + genAtkBonus);
+  let globalDef = diff.def * (1 - Math.min(0.22, wonders.defBonus || 0)) * (b.defFort ? 0.82 : 1.0) * (allyTrait.defMult || 1.0) * (foeTrait.id === 'charge' ? 1.1 : 1.0);
+  if (foeTrait.id === 'guard') globalAtk *= 0.90;
   if (cmd === pn.bonusCmd) globalAtk *= pn.bonusMult;
   if (b.isDefense && b.wall > 20) { globalAtk *= 1.12; globalDef *= 0.72; }
   if (ai.countered) { globalAtk *= 0.68; globalDef *= 1.42; }
@@ -395,6 +417,9 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
     (cmd === '화살' && ai.cmd === '돌격')
   );
 
+  const flankMultVal = 1.35 + (hasDoctrine(s, 'mob_2') ? 0.13 : 0) + (gimmick.flankExtra || 0);
+  const wallTechMult = (hasDoctrine(s, 'siege_1') ? 1.25 : 1.0) * (gimmick.wallMult || 1.0) * (b.stagingFoundry ? 1.20 : 1.0) * (allyTrait.siegeMult || 1.0);
+
   // Resolve all 3 lanes independently with real unit-type losses & flank spillover!
   b.lanes.forEach((lane, idx) => {
     const order = laneOrders ? laneOrders[idx] : (ORDER_MAP[cmd] || lane.order || 'advance');
@@ -407,16 +432,20 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
     const fCnt = armyTotal(lane.foe);
     if (aCnt <= 0 && fCnt <= 0) { lane.lastAllyLoss = 0; lane.lastFoeLoss = 0; return; }
 
-    // Adjacent broken lane delivers +35% flank damage!
+    // Adjacent broken lane delivers flank damage (amplified by mob_2 / crusade)!
     const leftBroken = b.lanes[idx - 1]?.broken === 'foe';
     const rightBroken = b.lanes[idx + 1]?.broken === 'foe';
-    const allyFlankBonus = (leftBroken || rightBroken) ? 1.35 : 1.0;
+    const allyFlankBonus = (leftBroken || rightBroken) ? flankMultVal : 1.0;
     const foeFlankBonus = (b.lanes[idx - 1]?.broken === 'ally' || b.lanes[idx + 1]?.broken === 'ally') ? 1.35 : 1.0;
     if (allyFlankBonus > 1 && fCnt > 0) lane.flanked = true;
 
     const focusOrder = ORDER_MAP[cmd];
     const focusMult = (b.customLanes && focusOrder && order === focusOrder) ? 1.12 : 1.0;
-    let lAtk = globalAtk * allyFlankBonus * focusMult;
+    const centerBonus = (idx === 1 && order === 'advance')
+      ? ((allyTrait.centerMult || 1.0) * (1 + (gimmick.centerChargeBonus || 0)))
+      : 1.0;
+    const flankTrait = (idx !== 1 && order === 'flank' && allyTrait.flankMult) ? allyTrait.flankMult : 1.0;
+    let lAtk = globalAtk * allyFlankBonus * focusMult * centerBonus * flankTrait;
     let lDef = globalDef * foeFlankBonus;
     if (order === 'advance') {
       lAtk *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.72 : 1.0);
@@ -425,15 +454,15 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
       lAtk *= tm.flank * fMod.cav * (1 + (wBonus.flank || 0) + wonders.flank) * (ai.cmd === '화살' ? 1.32 : ai.cmd === '방어' ? 0.66 : 1.0) * b.weather.flank;
       if (!b.isDefense && b.mode === 'siege' && b.wall > 50) lAtk *= 0.70;
     } else if (order === 'volley') {
-      lAtk *= tm.volley * fMod.arc * (1 + (wBonus.volley || 0)) * (ai.cmd === '돌격' ? 1.26 : ai.cmd === '우회' ? 0.75 : 1.0) * b.weather.volley;
-      lDef *= 0.68; // Ranged fire takes reduced counter damage
+      lAtk *= tm.volley * fMod.arc * (1 + (wBonus.volley || 0)) * (allyTrait.volleyMult || 1.0) * (ai.cmd === '돌격' ? 1.26 : ai.cmd === '우회' ? 0.75 : 1.0) * b.weather.volley;
+      lDef *= 0.68 * (allyTrait.volleyDef || 1.0);
     } else if (order === 'siege') {
       lAtk *= isGreekFire ? 1.18 : 0.76;
       if (b.wall > 0 && lane.ally.siege > 0) {
-        const wHit = Math.round((16 + (lane.ally.siege / Math.max(120, b.startA)) * 180 + (b.terrain === '성곽' || b.terrain === '고딕성' ? 8 : 0)) * fMod.siege * (1 + (wBonus.siege || 0) + wonders.siege) * b.weather.siege);
+        const wHit = Math.round((16 + (lane.ally.siege / Math.max(120, b.startA)) * 180 + (b.terrain === '성곽' || b.terrain === '고딕성' ? 8 : 0)) * fMod.siege * wallTechMult * (1 + (wBonus.siege || 0) + wonders.siege) * b.weather.siege);
         wallDmg += Math.max(4, wHit);
       } else if (b.wall > 0) {
-        wallDmg += 7;
+        wallDmg += Math.round(7 * wallTechMult);
       }
     } else { // hold
       lAtk *= 0.58 * fMod.inf;
@@ -461,7 +490,7 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   });
 
   if (b.mode === 'siege' && b.wall > 0) {
-    if (cmd === '공성' && wallDmg === 0) wallDmg = Math.round(18 * (1 + (wBonus.siege || 0) + wonders.siege));
+    if (cmd === '공성' && wallDmg === 0) wallDmg = Math.round(18 * wallTechMult * (1 + (wBonus.siege || 0) + wonders.siege));
     wallDmg = Math.min(b.wall, wallDmg);
     b.wall -= wallDmg;
     if (isGreekFire) grantAchievement(s, 'ACH_GREEK_FIRE');
@@ -474,7 +503,8 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   if (isCounterWin) b.combo = Math.min(3, (b.combo || 0) + 1);
   else if (ai.countered) b.combo = 0;
   const comboSpirit = isCounterWin ? b.combo * 8 : 0;
-  b.spirit = Math.min(100, (b.spirit || 0) + (ai.countered ? 18 : 28) + comboSpirit);
+  const spiritMult = allyTrait.spiritMult || 1.0;
+  b.spirit = Math.min(100, (b.spirit || 0) + Math.round(((ai.countered ? 18 : 28) + comboSpirit) * spiritMult));
   b.supply = Math.max(0, b.supply - Math.round(8 * b.weather.supplyCost));
   b.em = clamp(b.em - Math.round(totalFoeLoss / Math.max(400, b.startB) * 64) - (wallDmg >= 22 ? 9 : 0));
   b.m = clamp(b.m - Math.round(totalAllyLoss / Math.max(400, b.startA) * 54) + (totalFoeLoss > totalAllyLoss * 1.35 ? 4 : 0) + (isCounterWin ? 3 : 0));
@@ -550,8 +580,9 @@ export function executeTactic(s, cmd) {
     const won = Math.random() < chance;
     let d = 0, l = 0, note = '';
     if (won) {
-      const mSwing = b.isRival ? 46 : 36;
-      const targetKill = Math.min(b.b, Math.round(b.b * (b.isRival ? 0.24 : 0.20)));
+      const gimmick = getFactionGimmick(s.playerNation);
+      const mSwing = (b.isRival ? 46 : 36) + (gimmick.duelMoraleHit || 0);
+      const targetKill = Math.min(b.b, Math.round(b.b * ((b.isRival ? 0.24 : 0.20) + (gimmick.duelExtraPct || 0))));
       for (const ln of b.lanes) d += dealCasualtiesToGroup(ln.foe, Math.ceil(targetKill / 3), ['inf', 'cav', 'arc', 'siege']);
       b.em = Math.max(0, b.em - mSwing); b.m = Math.min(100, b.m + (b.isRival ? 22 : 16));
       if (b.isRival) s.prestige = clamp(s.prestige + 8);
@@ -578,6 +609,65 @@ export function executeTactic(s, cmd) {
     ? b.lanes.map((ln) => (b.mode === 'field' && ln.order === 'siege' ? 'advance' : ln.order))
     : null;
   return resolveTacticalRound(s, cmd, customOrders);
+}
+
+export function executeGambit(s, gambitId) {
+  const b = s.battle;
+  if (!b) return { ok: false, msg: '진행 중인 전투 없음' };
+  if (b.gambitUsed) return { ok: false, msg: '계략은 전투당 1회만 사용 가능' };
+  const avail = getAvailableGambits(s, b).find((x) => x.id === gambitId);
+  if (!avail || !avail.ok) return { ok: false, msg: '현재 지형/교리에서 사용 불가' };
+
+  b.gambitUsed = true;
+  b.round++;
+  const allyTrait = getGeneralTrait(b.allyGeneral);
+  const tMult = allyTrait.id === 'tactician' ? 1.2 : 1.0;
+  let d = 0;
+  let wDmg = 0;
+  let note = '';
+  let isGreen = false;
+
+  if (gambitId === 'fire') {
+    const fMult = (hasDoctrine(s, 'siege_2') ? 1.25 : 1.0) * tMult;
+    const targetKill = Math.min(b.b, Math.round(b.b * 0.14 * fMult));
+    const per = Math.ceil(targetKill / 3);
+    for (const ln of b.lanes) {
+      const k = dealCasualtiesToGroup(ln.foe, per, ['arc', 'inf', 'cav', 'siege']);
+      ln.lastFoeLoss = k; ln.lastAllyLoss = 0; d += k;
+    }
+    b.em = Math.max(0, b.em - Math.round(18 * tMult));
+    isGreen = !!(getFactionGimmick(s.playerNation).freeFire);
+    note = `계략 [화공] 적 −${d} · 사기 붕괴!`;
+    sound.sfx('greekfire');
+  } else if (gambitId === 'rock') {
+    const targetKill = Math.min(b.b, Math.round(b.b * 0.16 * tMult));
+    const per = Math.ceil(targetKill / 3);
+    for (const ln of b.lanes) {
+      const k = dealCasualtiesToGroup(ln.foe, per, ['inf', 'cav', 'arc', 'siege']);
+      ln.lastFoeLoss = k; ln.lastAllyLoss = 0; d += k;
+    }
+    if (b.mode === 'siege' && b.wall > 0) {
+      wDmg = Math.min(b.wall, Math.round(16 * tMult));
+      b.wall -= wDmg;
+    }
+    b.em = Math.max(0, b.em - 12);
+    note = `계략 [낙석] 적 −${d}${wDmg ? ` · 성벽 −${wDmg}` : ''}`;
+    sound.sfx('siege');
+  } else {
+    b.m = Math.min(100, b.m + Math.round(24 * tMult));
+    b.supply = Math.min(100, b.supply + 20);
+    b.rallyBuff = true;
+    note = `계략 [독전] 아군 사기+24 · 다음 합 화력+25%!`;
+    sound.sfx('horn');
+  }
+
+  syncBattleTotalsFromLanes(b);
+  b.last = { cmd: gambitId === 'fire' ? '화공' : gambitId === 'rock' ? '낙석' : '독전', d, l: 0, wallDmg: wDmg, note, countered: false, greekFire: isGreen };
+  b.nextIntent = predictIntent(b);
+  b.feed.unshift(`${b.round}합 ★ ${note}`);
+  if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
+  autoSave(s);
+  return { ok: true, gambitId, d, wDmg };
 }
 
 export function executeCustomLanes(s) {
@@ -702,9 +792,11 @@ function finishBattle(s, win, retreated = false) {
 
   if (b.isDefense) {
     if (win) {
+      s.battlesWon = (s.battlesWon || 0) + 1;
+      s.techPts = (s.techPts || 0) + 6;
       s.gold += 720; s.prestige = clamp(s.prestige + 10); city.loyal = clamp(city.loyal + 10);
-      pushChronicle(s, 'war', `${city.name} 수성 승! (금 +720)`);
-      pushLog(s, `${city.name} 수성 성공 +720금`);
+      pushChronicle(s, 'war', `${city.name} 수성 승! (금 +720 · 군략 +6)`);
+      pushLog(s, `${city.name} 수성 성공 +720금 · 군략+6`);
       sound.sfx('win');
     } else {
       s.prestige = clamp(s.prestige - 10);
@@ -725,17 +817,27 @@ function finishBattle(s, win, retreated = false) {
   }
 
   if (win) {
+    const gimmick = getFactionGimmick(s.playerNation);
     const needsGate = s.diffId >= 1 && b.mode === 'siege' && b.wall > 40 && (city.terrain === '성곽' || city.terrain === '고딕성');
     if (s.raidAlert && (s.raidAlert.cityId === city.id || s.raidAlert.attackerId === enemy.id)) s.raidAlert = null;
 
     const prevOwner = city.owner;
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 36; city.revolt = 38; city.revoltDue = null; city.occupied = true;
+    city.spec = null; city.governor = null;
     city.army = splitArmyByMix(Math.max(300, Math.round(b.a * 0.45)), pn.mix);
+    if (gimmick.lootCav) city.army.cav = (city.army.cav || 0) + gimmick.lootCav;
     syncNationTroopsFromCities(s, s.playerNation);
     syncNationTroopsFromCities(s, prevOwner);
-    s.gold += lootGold; s.food += 550; s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9));
+    const extraGold = gimmick.lootGold || 0;
+    s.battlesWon = (s.battlesWon || 0) + 1;
+    s.techPts = (s.techPts || 0) + (city.capital ? 16 : 10);
+    s.gold += lootGold + extraGold; s.food += 550;
+    s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9) + (gimmick.capturePrestige || 0));
+    s.lastBattleReport.lootGold = lootGold + extraGold;
+    s.lastBattleReport.techGain = city.capital ? 16 : 10;
     enemy.alive = getOwnedCities(s, enemy.id).length > 0;
     grantAchievement(s, 'ACH_FIRST_CAPTURE');
+    checkMissions(s);
 
     if ((city.region === 'silk' || city.region === 'west') && !s.revealedRegions.includes('west')) {
       s.revealedRegions.push('west');
@@ -858,11 +960,13 @@ export function resolveGeneralFate(s, choice, { stayOnReport = false } = {}) {
     const owned = getOwnedCities(s, s.playerNation);
     const cap = owned.find((c) => c.capital) || owned[0];
     if (cap) addArmy(cap.army, { inf: 220, cav: 120, arc: 80, siege: 0 });
+    const refund = getFactionGimmick(s.playerNation).recruitRefund || 0;
+    if (refund > 0) s.gold += refund;
     syncNationTroopsFromCities(s, s.playerNation);
     if (h) h.trust = clamp(h.trust + 10);
-    const activeBonus = Math.min(2, s.recruitedGenerals.length) * 4;
-    pushChronicle(s, 'war', `적장 ${g.name} 등용 (+${activeBonus}%)`);
-    pushLog(s, `명장 ${g.name} 등용 (+${activeBonus}%)`);
+    const gTrait = getGeneralTrait(g.name);
+    pushChronicle(s, 'war', `적장 ${g.name}(${gTrait.label}) 등용${refund ? ` (+${refund}금)` : ''}`);
+    pushLog(s, `명장 ${g.name}(${gTrait.label}) 등용${refund ? ` · 환급+${refund}금` : ''}`);
     sound.sfx('bell');
   } else if (choice === 'ransom') {
     s.gold += 900;

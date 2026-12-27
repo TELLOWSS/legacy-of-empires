@@ -256,6 +256,7 @@ const moduleOrder = [
   'engine/audio.js',
   'engine/platform.js',
   'engine/state.js',
+  'engine/v6.js',
   'engine/promises.js',
   'engine/relationship.js',
   'engine/relics.js',

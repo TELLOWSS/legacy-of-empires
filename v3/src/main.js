@@ -8,7 +8,8 @@ import {
 } from './engine/state.js';
 import { sound } from './engine/audio.js';
 import { doRecruit, doRecruitUnit, moveGarrison, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
-import { startBattle, executeTactic, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall, openHeroineFromReport } from './engine/combat.js';
+import { startBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall, openHeroineFromReport } from './engine/combat.js';
+import { ensureV6State, setCitySpec, unlockDoctrine, assignCommander, assignGovernor, getOwnedGeneralRoster } from './engine/v6.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './engine/relationship.js';
 import { resolveYeonhwaPromise, resolveHeroinePromise, getActivePromiseSummary } from './engine/promises.js';
 import { getLang, setLang, t } from './data/i18n.js';
@@ -478,7 +479,7 @@ function handleAction(el) {
     backupAutoSave(); // 새 게임 전 직전 자동 저장 1회 백업!
     const inp = document.getElementById('inp-ruler');
     const name = inp ? inp.value.trim() : UI.rulerInput;
-    S = createInitialState(UI.pickNation, UI.pickDiff, name);
+    S = ensureV6State(createInitialState(UI.pickNation, UI.pickDiff, name));
     UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null; UI.mobileInsOpen = false; UI.moveFromCity = null;
     UI.mapVT = { zoom: 1, panX: 0, panY: 0 };
     sound.sfx('bell');
@@ -488,7 +489,7 @@ function handleAction(el) {
     try {
       const loaded = loadFromKey(el.dataset.key);
       if (loaded) {
-        S = loaded; syncMetaFromState(S); UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null; UI.moveFromCity = null;
+        S = ensureV6State(loaded); syncMetaFromState(S); UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null; UI.moveFromCity = null;
         UI.mapVT = { zoom: 1, panX: 0, panY: 0 };
         renderApp();
         const resume = getActivePromiseSummary(S);
@@ -608,6 +609,42 @@ function handleAction(el) {
   if (act === 'ally') { const r = doAlliance(S, Number(el.dataset.id)); toast(r.ok ? '동맹 체결!' : r.msg); renderApp(); return; }
   if (act === 'break-ally') { doBreakAlliance(S, Number(el.dataset.id)); renderApp(); return; }
   if (act === 'open-diplo') { S.modal = { type: 'diplomacy' }; sound.sfx('click'); renderApp(); return; }
+  if (act === 'open-doctrine') { ensureV6State(S); S.modal = { type: 'doctrine' }; sound.sfx('click'); renderApp(); return; }
+  if (act === 'spec-city') {
+    const r = setCitySpec(S, Number(el.dataset.id), el.dataset.spec);
+    if (r.ok) { sound.sfx('bell'); toast(`[${r.spec.label}] 특화 완공!`); saveWarn(autoSave(S)); }
+    else toast(r.msg);
+    renderApp(); return;
+  }
+  if (act === 'unlock-doc') {
+    const r = unlockDoctrine(S, el.dataset.id);
+    if (r.ok) { sound.sfx('unbox'); toast(`교리 해금: [${r.doctrine.name}]`); saveWarn(autoSave(S)); }
+    else toast(r.msg);
+    renderApp(); return;
+  }
+  if (act === 'set-cmdr') {
+    const r = assignCommander(S, el.dataset.name);
+    if (r.ok) { sound.sfx('click'); toast(`사령관: ${r.name} (${r.trait.label})`); saveWarn(autoSave(S)); }
+    else toast(r.msg);
+    renderApp(); return;
+  }
+  if (act === 'cycle-gov') {
+    const cid = Number(el.dataset.id);
+    const city = S.cities[cid];
+    const roster = getOwnedGeneralRoster(S);
+    if (city && roster.length) {
+      const names = [...roster.map((g) => g.name), null];
+      const idx = names.indexOf(city.governor || null);
+      const next = names[(idx + 1) % names.length];
+      const r = assignGovernor(S, cid, next);
+      if (r.ok) {
+        sound.sfx('click');
+        toast(r.cleared ? `${city.name} 태수 해제` : `${city.name} 태수: ${r.name} (${r.trait.label})`);
+        saveWarn(autoSave(S));
+      } else toast(r.msg);
+    }
+    renderApp(); return;
+  }
   if (act === 'diplo-act') {
     const tid = Number(el.dataset.id);
     const k = el.dataset.kind;
@@ -677,6 +714,19 @@ function handleAction(el) {
     triggerCurrentBattleFx(cmd);
     return;
   }
+  if (act === 'use-gambit') {
+    const r = executeGambit(S, el.dataset.id);
+    if (!r.ok && r.msg) toast(r.msg);
+    const cmd = S.battle?.last?.cmd || '화공';
+    renderApp();
+    if (r.ok) {
+      if (window.innerWidth <= 820 && typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { navigator.vibrate([20, 15, 35]); } catch {}
+      }
+      triggerCurrentBattleFx(cmd);
+    }
+    return;
+  }
   if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); renderApp(); return; }
   if (act === 'report-gen') { resolveGeneralFate(S, el.dataset.choice, { stayOnReport: true }); renderApp(); return; }
   if (act === 'report-heroine') { openHeroineFromReport(S); renderApp(); return; }
@@ -692,7 +742,7 @@ function handleAction(el) {
     UI.moveFromCity = null;
     nextSeason(S);
     const L = S.lastLedger;
-    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}`);
+    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}`);
     renderApp(); return;
   }
 
@@ -812,7 +862,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'inp-import-json' && e.target.files?.[0]) {
     const reader = new FileReader();
     reader.onload = () => {
-      try { const v = JSON.parse(reader.result); validateState(v); S = migrateState(v); syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
+      try { const v = JSON.parse(reader.result); validateState(v); S = ensureV6State(migrateState(v)); syncMetaFromState(S); autoSave(S); renderApp(); toast('JSON 저장을 복원했습니다!'); }
       catch (err) { toast('불러오기 오류: ' + err.message); }
     };
     reader.readAsText(e.target.files[0]);
@@ -842,8 +892,8 @@ document.addEventListener('keydown', (e) => {
     if (typeTimer) { stopTypewriter(); return; }
     if (UI.showMetaGallery && !S) { UI.showMetaGallery = false; UI.metaReplay = null; renderApp(); return; }
     if (S?.modal?.type === 'help') { toggleHelpModal(); renderApp(); return; }
-    // P0-2 모달 보호: 정보/도움말/외교/즉위/승리/칙령만 Esc로 닫힘
-    const escapable = ['diplomacy', 'meta_gallery', 'victory', 'coronation', 'decree'];
+    // P0-2 모달 보호: 정보/도움말/외교/즉위/승리/칙령/군략만 Esc로 닫힘
+    const escapable = ['diplomacy', 'doctrine', 'meta_gallery', 'victory', 'coronation', 'decree'];
     if (S?.modal && escapable.includes(S.modal.type)) { S.modal = null; renderApp(); scheduleAutopilot(); }
     return;
   }
@@ -1087,6 +1137,11 @@ window.__V3_DEBUG__ = {
     if (!S) return;
     S.modal = { type: 'decree' }; renderApp();
   },
+  forceDoctrineModal: () => {
+    if (!S) return;
+    ensureV6State(S);
+    S.modal = { type: 'doctrine' }; renderApp();
+  },
   stepAutopilot: () => { if (!S) return null; const r = stepAutopilot(S); renderApp(); return r; },
 };
 
@@ -1106,7 +1161,7 @@ startGamepadLoop((action) => {
     S.activeTab = next;
     renderApp();
   } else if (action === 'back') {
-    if (S.modal && ['diplomacy', 'meta_gallery', 'victory', 'coronation', 'decree', 'help'].includes(S.modal.type)) {
+    if (S.modal && ['diplomacy', 'doctrine', 'meta_gallery', 'victory', 'coronation', 'decree', 'help'].includes(S.modal.type)) {
       S.modal = null; renderApp();
     }
   } else if (action === 'help') {

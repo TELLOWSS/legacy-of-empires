@@ -1786,7 +1786,8 @@ kbd {
   .map-inspector .unit-rec-row .ur-btn { min-height: 24px; font-size: 10px; padding: 2px 2px; }
 }
 @media (max-width: 960px) and (max-height: 350px) {
-  .formation-bar { display: none; }
+  .formation-bar { padding: 1px 5px; gap: 3px; }
+  .formation-bar .mini-pill { min-height: 20px; padding: 1px 6px; font-size: 9.5px; }
   .lane-card { padding: 2px 5px; }
   .lc-bar { height: 3px; }
   .fortress-art-wrap { width: 82px; }
@@ -1820,3 +1821,146 @@ kbd {
   .lc-loss { display: none; }
   .custom-lane-bar { padding: 2px 6px; font-size: 10px; }
 }
+
+/* ================= V6.0 One More Turn Systems ================= */
+/* Title 5-cell grid symmetry & faction gimmick text */
+.hero-meta-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.gimmick-sm { color: var(--gold-soft); font-size: 11.5px; }
+
+/* Map mission strip & threat clock */
+.mission-strip {
+  display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
+  max-width: 100%; padding: 3px 6px; border-radius: 999px;
+  background: rgba(11,13,19,0.88); border: 1px solid rgba(226,189,109,0.28);
+  scrollbar-width: none;
+}
+.mission-strip::-webkit-scrollbar { display: none; }
+.ms-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  background: rgba(226,189,109,0.12); border: 1px solid rgba(226,189,109,0.34); color: #f6e7c4;
+}
+.ms-chip span { color: var(--gold); font-size: 10px; }
+.ms-chip small { color: var(--muted); font-size: 10px; font-weight: 600; }
+.ms-chip[data-act]:hover { border-color: var(--gold); background: rgba(226,189,109,0.22); }
+.threat-pill {
+  display: inline-flex; align-items: center; flex-shrink: 0; white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #e6dfd1;
+}
+.threat-pill.low { border-color: rgba(107,184,255,0.45); color: #9cd1ff; background: rgba(18,34,54,0.85); }
+.threat-pill.med { border-color: rgba(242,184,75,0.55); color: #ffd985; background: rgba(46,32,12,0.88); }
+.threat-pill.high { border-color: rgba(240,100,100,0.68); color: #ffafb5; background: rgba(58,18,22,0.92); }
+
+/* Map inspector specialization & governor row */
+.spec-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+.sp-btn {
+  min-height: 27px; padding: 2px 4px; font-size: 10px; font-weight: 700; justify-content: center;
+  border-color: color-mix(in srgb, var(--sp-c, #e2bd6d) 42%, rgba(255,255,255,0.14));
+  white-space: nowrap;
+}
+.sp-btn.on {
+  background: color-mix(in srgb, var(--sp-c, #e2bd6d) 26%, rgba(18,20,28,0.95));
+  border-color: var(--sp-c, #e2bd6d); color: #fff;
+}
+.gov-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 4px 7px; border-radius: 7px; margin-top: 2px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px;
+}
+.gov-lbl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gov-lbl strong { color: var(--gold-soft); font-weight: 700; }
+.gov-row .mini-pill { min-height: 24px; padding: 2px 9px; font-size: 10px; flex-shrink: 0; }
+
+/* Battle trait badges & gambit strip */
+.trait-tag {
+  display: inline-block; vertical-align: middle; margin-left: 3px;
+  padding: 1px 5px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.25;
+  color: #f9e1a0; background: rgba(226,189,109,0.16); border: 1px solid rgba(226,189,109,0.42);
+}
+.trait-tag.foe { color: #ffb3b8; background: rgba(224,106,114,0.16); border-color: rgba(224,106,114,0.44); }
+.gambit-lbl { margin-left: 8px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,0.16); }
+.gambit-pill.ready {
+  border-color: rgba(255,168,76,0.68); color: #ffe3b0; background: rgba(68,36,12,0.88);
+}
+.gambit-pill.ready:hover { background: rgba(112,56,16,0.96); color: #fff; }
+
+/* Doctrine & General Roster Modal */
+.doctrine-modal {
+  width: min(760px, 96vw); max-height: min(90dvh, 760px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 11px; padding: 18px 20px;
+}
+.dm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dm-head h2 { font-size: 21px; color: #fff6e2; margin-top: 2px; }
+.dm-stats { display: inline-flex; align-items: center; gap: 6px; }
+.dm-gimmick {
+  padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--gold-soft);
+  background: rgba(226,189,109,0.1); border: 1px solid rgba(226,189,109,0.34);
+}
+.doc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.doc-card {
+  text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(20,23,32,0.86); color: var(--text); transition: border-color 0.14s ease, background 0.14s ease;
+}
+.doc-card.ready { border-color: rgba(226,189,109,0.68); background: rgba(38,31,16,0.88); }
+.doc-card.ready:hover { border-color: #f6dc93; background: rgba(54,43,20,0.94); }
+.doc-card.done { border-color: rgba(94,201,167,0.58); background: rgba(16,38,31,0.82); opacity: 0.92; }
+.doc-card:disabled:not(.done) { opacity: 0.56; }
+.dc-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dc-br {
+  padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  color: var(--gold-soft); background: rgba(255,255,255,0.08);
+}
+.dc-top strong { font-size: 13.5px; color: #fff; }
+.dc-cost { margin-left: auto; font-size: 10.5px; font-weight: 700; color: #f6d58a; }
+.dc-desc { font-size: 11px; color: #d5cdc0; line-height: 1.35; }
+.dm-roster { display: flex; flex-direction: column; gap: 7px; }
+.dm-roster h3 { font-size: 13.5px; color: var(--gold-soft); display: inline-flex; align-items: center; gap: 5px; }
+.gen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px; }
+.gen-card {
+  text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px;
+  border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(16,19,27,0.88); color: var(--text); font-size: 11.5px;
+}
+.gen-card.on { border-color: var(--gold); background: rgba(226,189,109,0.16); }
+.gen-card span { font-size: 10.5px; color: var(--muted); }
+.dm-foot { display: flex; justify-content: flex-end; }
+
+/* Hall of Fame in Archive */
+.hof-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.hof-row {
+  display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 8px;
+  padding: 6px 9px; border-radius: 8px; font-size: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(226,189,109,0.2);
+}
+.hof-rank { font-weight: 900; color: var(--gold); }
+
+/* Mobile Portrait & Landscape V6.0 Responsive Adjustments */
+@media (max-width: 820px) {
+  .map-top-left .btn.sm { padding: 3px 6px; font-size: 10px; gap: 3px; }
+  .mission-strip { padding: 2px 5px; gap: 4px; }
+  .ms-chip { padding: 2px 6px; font-size: 10px; }
+  .threat-pill { padding: 2px 6px; font-size: 9.5px; }
+  .doctrine-modal { padding: 13px 12px; gap: 9px; }
+  .dm-head h2 { font-size: 17px; }
+  .doc-grid { grid-template-columns: 1fr; gap: 6px; }
+  .gen-grid { grid-template-columns: repeat(2, 1fr); }
+  .formation-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: center; gap: 3px; padding: 3px 4px; scrollbar-width: none; }
+  .formation-bar::-webkit-scrollbar { display: none; }
+  .formation-bar .fb-lbl { font-size: 10px; flex-shrink: 0; margin-right: 0; }
+  .formation-bar .mini-pill { flex-shrink: 0; min-height: 25px; padding: 2px 6px; font-size: 10px; }
+  .gambit-lbl { margin-left: 3px; padding-left: 5px; }
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  .hero-meta-grid { grid-template-columns: 1fr 0.9fr 0.9fr 1.6fr; }
+  .hero-meta-grid strong.gimmick-sm { white-space: normal; font-size: 10px; line-height: 1.2; }
+  .battle-topbar .spirit-pill { width: 126px; white-space: nowrap; }
+  .doc-grid { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .gen-grid { grid-template-columns: repeat(3, 1fr); }
+  .trait-tag { font-size: 10px; padding: 0 4px; }
+  .hof-row { grid-template-columns: 30px 1fr auto auto; font-size: 11px; padding: 4px 7px; }
+  .gimmick-sm { font-size: 10.5px; }
+}
+

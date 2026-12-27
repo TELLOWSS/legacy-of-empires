@@ -5,6 +5,7 @@ import { HEROINES } from '../data/heroines.js';
 import { esc, getAttackableTargets, getOwnedCities, armyTotal, isCitySupplied, getCityPincerInfo } from '../engine/state.js';
 import { canStartBattle } from '../engine/combat.js';
 import { getExpectedRecruit, UNIT_RECRUIT_SPECS } from '../engine/economy.js';
+import { CITY_SPECS, getMoveReachableCities, getThreatClock, getOwnedGeneralRoster, getFactionGimmick, getGeneralTrait } from '../engine/v6.js';
 import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
 import { t, nationLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -302,7 +303,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const cityHProm = !activeYeonProm ? getPendingHeroinePromise(s, sel.origin) : null;
   const cityHPromSpec = cityHProm ? HEROINE_PROMISE_SPECS[sel.origin] : null;
   const moveTargets = (moveFromCity != null && s.cities[moveFromCity]?.owner === s.playerNation)
-    ? (ADJ[moveFromCity] || []).map((e) => s.cities[e.to]).filter((c) => c && c.owner === s.playerNation)
+    ? getMoveReachableCities(s, moveFromCity)
     : [];
   const moveTargetSet = new Set(moveTargets.map((c) => c.id));
   const skirmishSet = new Set((s.lastSeasonBattles || []).map((x) => x.cityId));
@@ -310,6 +311,9 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const selPincer = !isMine ? getCityPincerInfo(s, sel.id, s.playerNation) : { count: 0, bonusPct: 0 };
   const selArmy = sel.army || { inf: 0, cav: 0, arc: 0, siege: 0 };
   const selGarrison = armyTotal(selArmy);
+  const threat = getThreatClock(s);
+  const missions = Array.isArray(s.missions) ? s.missions : [];
+  const genRoster = getOwnedGeneralRoster(s);
 
   // 1) 보로노이 제국 영토 & 국경선
   const vCells = getVoronoiCells(westOpen);
@@ -453,6 +457,12 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
                   stroke-dasharray="${dashLen} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90)" />
         ` : ''}
         ${cityEmblemSvg(c, owner.color, isCap)}
+        ${c.spec && CITY_SPECS[c.spec] ? `
+          <g transform="translate(${r - 1.5},${-r + 1.5})" pointer-events="none">
+            <circle r="5.2" fill="${CITY_SPECS[c.spec].color}" stroke="#0d0f15" stroke-width="0.9" />
+            <text y="2.8" text-anchor="middle" font-size="6.8" font-weight="900" fill="#0d0f15">${CITY_SPECS[c.spec].badge}</text>
+          </g>
+        ` : ''}
         <g transform="translate(0,${r + 5.5})" pointer-events="none" class="gar-chip-g">
           <rect x="-15" y="-5" width="30" height="10" rx="3" fill="${!isSup ? '#6b2a14' : c.owner === s.playerNation ? '#13352b' : 'rgba(12,14,20,0.86)'}" stroke="${!isSup ? '#ff9f43' : owner.color}" stroke-width="0.7" />
           <text y="2.8" text-anchor="middle" class="gar-txt">${garTxt}</text>
@@ -593,6 +603,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
             <button class="mrj-btn" data-act="jump-region" data-region="west" ${!westOpen ? 'disabled' : ''}>${esc(t('regionBtnWest'))}</button>
           </div>
           <button class="btn ghost sm" data-act="open-diplo">${ico('scroll', 13)} ${esc(t('diploBtn'))}</button>
+          <button class="btn gold sm" data-act="open-doctrine" title="제국 교리·장수 배치">${ico('compass', 13)} 군략 ${s.techPts || 0}</button>
           ${!westOpen ? `<button class="btn gold sm" data-act="reveal-west">${ico('fog', 13)} ${esc(t('revealWest'))}</button>` : ''}
         </div>
 
@@ -610,7 +621,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
 
         ${moveFromCity != null ? `
           <div class="raid-alert-bar move-mode-bar glass-4">
-            <span>${ico('arrow', 13)} <strong>${esc(s.cities[moveFromCity]?.name || '')}</strong> 군단 이동: 인접 아군 거점 클릭</span>
+            <span>${ico('arrow', 13)} <strong>${esc(s.cities[moveFromCity]?.name || '')}</strong> 군단 이동: 목적지 아군 거점 클릭</span>
             <button class="mini-pill" data-act="cancel-move">취소</button>
           </div>
         ` : targets.length ? `
@@ -621,6 +632,17 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
               const hint = p.count >= 2 ? `협공+${p.bonusPct}%` : (WONDER_BY_CITY[city.id] ? '◆' : `${Math.round(armyTotal(city.army) / 100) / 10}k`);
               return `<button class="tgt-chip ${sel.id === city.id ? 'on' : ''}" data-act="select-city" data-id="${city.id}">${esc(city.name)} <small>${esc(hint)}</small></button>`;
             }).join('')}
+          </div>
+        ` : ''}
+
+        ${missions.length || threat ? `
+          <div class="mission-strip glass-2" aria-label="단기 임무 및 위협">
+            ${missions.slice(0, 2).map((ms) => {
+              const left = Math.max(0, ms.dueAt - s.t);
+              const clickAttr = ms.kind === 'capture' ? `data-act="select-city" data-id="${ms.targetCityId}"` : (ms.kind === 'doctrine' ? `data-act="open-doctrine"` : '');
+              return `<button class="ms-chip" ${clickAttr} title="보상: 금+${ms.gold} · 군략+${ms.tech}"><span>목표</span> ${esc(ms.title)} <small>${left}턴</small></button>`;
+            }).join('')}
+            ${threat ? `<span class="threat-pill ${threat.level}">${esc(threat.text)}</span>` : ''}
           </div>
         ` : ''}
 
@@ -699,6 +721,17 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
             <div><span>궁</span><strong>${(selArmy.arc || 0).toLocaleString()}</strong></div>
             <div><span>공</span><strong>${(selArmy.siege || 0).toLocaleString()}</strong></div>
           </div>
+          ${isMine ? `
+            <div class="spec-row" aria-label="거점 특화 건설">
+              ${Object.values(CITY_SPECS).map((sp) => `
+                <button class="mini-pill sp-btn ${sel.spec === sp.id ? 'on' : ''}" data-act="spec-city" data-id="${sel.id}" data-spec="${sp.id}" style="--sp-c:${sp.color}" title="${esc(sp.label)} (금 ${sp.gold}) · ${esc(sp.desc)}" ${sel.spec === sp.id || s.dayAP <= 0 || s.gold < sp.gold ? 'disabled' : ''}>${sp.badge}·${sp.label}</button>
+              `).join('')}
+            </div>
+            <div class="gov-row">
+              <span class="gov-lbl">태수: <strong>${sel.governor ? `${esc(sel.governor)} (${esc(getGeneralTrait(sel.governor).label)})` : '미배치'}</strong></span>
+              <button class="mini-pill" data-act="cycle-gov" data-id="${sel.id}" title="${sel.governor ? esc(getGeneralTrait(sel.governor).govDesc) : '보유 장수를 태수로 배치'}">${genRoster.length ? '교체' : '없음'}</button>
+            </div>
+          ` : ''}
           ${activeYeonProm && sel.id === 10 ? `<div class="promise-inline"><strong>${esc(activeYeonProm.title)}</strong><div class="pi-btns"><button class="mini-pill" data-act="prom-act" data-path="return_pows">포로송환</button><button class="mini-pill" data-act="prom-act" data-path="give_to_seoyeon">서연전달</button><button class="mini-pill" data-act="prom-act" data-path="march_zhongdu">중도강행</button></div></div>` : ''}
           ${cityHProm && cityHPromSpec ? `<div class="promise-inline"><strong>${esc(cityHPromSpec.title)}</strong><div class="pi-btns">${cityHPromSpec.paths.map((opt) => `<button class="mini-pill" data-act="prom-h-act" data-hid="${sel.origin}" data-path="${opt.key}" ${opt.ap && s.dayAP < opt.ap ? 'disabled' : ''}>${esc(opt.label)}</button>`).join('')}</div></div>` : ''}
         </div>
@@ -706,9 +739,10 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
         <div class="ins-actions">
           ${isMine ? `
             <div class="unit-rec-row">
-              ${Object.entries(UNIT_RECRUIT_SPECS).map(([k, sp]) => `
-                <button class="mini-pill ur-btn" data-act="recruit-unit" data-id="${sel.id}" data-unit="${k}" title="금 ${sp.gold} · 식 ${sp.food} → ${sp.label} +${sp.gain}" ${s.dayAP <= 0 || s.gold < sp.gold || s.food < sp.food ? 'disabled' : ''}>+${sp.label}</button>
-              `).join('')}
+              ${Object.entries(UNIT_RECRUIT_SPECS).map(([k, sp]) => {
+                const gCost = k === 'cav' ? Math.round(sp.gold * (getFactionGimmick(s.playerNation).cavCostMult || 1)) : sp.gold;
+                return `<button class="mini-pill ur-btn" data-act="recruit-unit" data-id="${sel.id}" data-unit="${k}" title="금 ${gCost} · 식 ${sp.food} → ${sp.label} +${sp.gain}" ${s.dayAP <= 0 || s.gold < gCost || s.food < sp.food ? 'disabled' : ''}>+${sp.label}</button>`;
+              }).join('')}
             </div>
             <div class="btn-row">
               <button class="btn ${moveFromCity === sel.id ? 'gold' : 'ghost'} sm" data-act="${moveFromCity === sel.id ? 'cancel-move' : 'start-move'}" data-id="${sel.id}" ${selGarrison < 200 ? 'disabled' : ''}>${moveFromCity === sel.id ? '이동 취소' : '군단 이동'}</button>

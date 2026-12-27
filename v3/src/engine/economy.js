@@ -12,6 +12,7 @@ import { tickRelationships, checkNightDramaTrigger } from './relationship.js';
 import { startDefenseBattle } from './combat.js';
 import { checkSuccessionTrigger, tickHeirs, checkHeirYouthEvent } from './dynasty.js';
 import { tickPromises } from './promises.js';
+import { getFactionGimmick, hasDoctrine, canMoveBetweenCities, applyCitySpecsOnSeason, getCityTaxBonusMult, checkMissions, recordHallOfFame, ensureV6State } from './v6.js';
 import { sound } from './audio.js';
 
 export const UNIT_RECRUIT_SPECS = {
@@ -46,8 +47,9 @@ export function getExpectedRecruit(s) {
 
 export function doRecruit(s, cityId = null) {
   const res = spendDayAP(s, 480, 380); if (!res.ok) return res;
-  const add = getExpectedRecruit(s);
   const c = targetOwnedCity(s, cityId);
+  const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
+  const add = Math.round(getExpectedRecruit(s) * specMult);
   if (c) {
     reconcileNationArmy(s, s.playerNation);
     addArmy(c.army, splitArmyByMix(add, NATIONS[s.playerNation].mix));
@@ -63,9 +65,12 @@ export function doRecruitUnit(s, cityId, unitKey) {
   const spec = UNIT_RECRUIT_SPECS[unitKey];
   const c = s.cities[cityId];
   if (!spec || !c || c.owner !== s.playerNation) return { ok: false, msg: '아군 거점에서만 편성 가능' };
-  const res = spendDayAP(s, spec.gold, spec.food); if (!res.ok) return res;
+  const gimmick = getFactionGimmick(s.playerNation);
+  const goldCost = unitKey === 'cav' && gimmick.cavCostMult ? Math.round(spec.gold * gimmick.cavCostMult) : spec.gold;
+  const res = spendDayAP(s, goldCost, spec.food); if (!res.ok) return res;
   const pn = NATIONS[s.playerNation];
-  const add = Math.round(spec.gain * pn.econ.recruit * (1 + getRulerBonus(s).atk * 0.35));
+  const specMult = (c.spec === 'barracks' ? 1.28 : 1.0) * (unitKey === 'siege' && c.spec === 'foundry' ? 1.35 : 1.0);
+  const add = Math.round(spec.gain * specMult * pn.econ.recruit * (1 + getRulerBonus(s).atk * 0.35));
   reconcileNationArmy(s, s.playerNation);
   c.army[unitKey] = (c.army[unitKey] || 0) + add;
   syncNationTroopsFromCities(s, s.playerNation);
@@ -80,8 +85,9 @@ export function moveGarrison(s, fromId, toId, ratio = 0.65) {
   const tb = s.cities[toId];
   if (!fa || !tb || fa.id === tb.id) return { ok: false, msg: '거점을 다시 선택하세요' };
   if (fa.owner !== s.playerNation || tb.owner !== s.playerNation) return { ok: false, msg: '아군 거점 간에만 이동 가능' };
-  const adj = (ADJ[fromId] || []).some((e) => e.to === toId);
-  if (!adj) return { ok: false, msg: '인접 거점으로만 이동 가능' };
+  if (!canMoveBetweenCities(s, fromId, toId)) {
+    return { ok: false, msg: hasDoctrine(s, 'mob_1') ? '2칸 이내 아군 거점으로만 이동 가능' : '인접 거점으로만 이동 가능 (역참 보급망 연구 시 2칸)' };
+  }
   reconcileNationArmy(s, s.playerNation);
   const avail = armyTotal(fa.army);
   const minKeep = avail > 320 ? 150 : 0;
@@ -109,7 +115,8 @@ export function doFarm(s) {
 }
 export function doTrade(s) {
   const res = spendDayAP(s, 0, 500); if (!res.ok) return res;
-  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0)));
+  const g = getFactionGimmick(s.playerNation);
+  const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0)));
   s.gold += gain;
   pushLog(s, `상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
@@ -425,6 +432,7 @@ export function checkEraGoals(s) {
   const wins = [];
   if (!s.awards.includes(0) && owned >= 22) {
     s.awards.push(0); grantAchievement(s, 'ACH_CONQUEROR'); wins.push(ERA_GOALS[0]);
+    recordHallOfFame(s, '천하 패권');
     if (!s.coronationShown) {
       s.coronationShown = true;
       s.modal = { type: 'coronation', owned };
@@ -438,26 +446,29 @@ export function checkEraGoals(s) {
   if (!s.awards.includes(3) && s.era >= 3) { s.awards.push(3); wins.push(ERA_GOALS[3]); }
   if (!s.awards.includes(4) && s.collectedRelics.length >= 10) { s.awards.push(4); wins.push(ERA_GOALS[4]); }
   if (wins.length) { s.modal = { type: 'victory', goals: wins }; sound.sfx('win'); }
-  if (owned === 0) { s.ended = true; s.endReason = '모든 거점을 상실했습니다.'; s.modal = { type: 'defeat' }; sound.sfx('lose'); }
+  if (owned === 0) { s.ended = true; s.endReason = '모든 거점을 상실했습니다.'; recordHallOfFame(s, '멸망'); s.modal = { type: 'defeat' }; sound.sfx('lose'); }
 }
 
 export function nextSeason(s, { limitRecruits = false } = {}) {
   if (s.battle || s.ended) return { ok: false };
+  ensureV6State(s);
   pushRollbackSnapshot(s);
   const pn = NATIONS[s.playerNation], diff = DIFFICULTIES[s.diffId] || DIFFICULTIES[1];
   const rBonus = getRulerBonus(s), hl = getHeirloomBonus(s), wb = computeWonderBonuses(s);
+  const g = getFactionGimmick(s.playerNation);
   const owned = getOwnedCities(s, s.playerNation);
   reconcileNationArmy(s, s.playerNation);
   const taxMult = [0.78, 1.0, 1.28][s.tax];
   const loyalAvg = owned.reduce((a, c) => a + c.loyal, 0) / Math.max(1, owned.length);
   const empireMult = owned.length <= 6 ? 1.0 : Math.max(0.72, 1 - (owned.length - 6) * 0.012);
-  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ, 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
+  const esp2Mult = hasDoctrine(s, 'esp_2') ? 0.22 : 0;
+  const revenue = Math.round(owned.filter((c) => !c.taxHalted).reduce((a, c) => a + c.econ * getCityTaxBonusMult(s, c), 0) * 1.42 * empireMult * pn.econ.tax * taxMult * diff.econ * (1 + rBonus.eco + hl.tax + wb.tax + esp2Mult + (s.permanentTaxBonus || 0)) * (0.7 + loyalAvg / 320));
   const harvest = Math.round(owned.reduce((a, c) => a + c.farm, 0) * 2.85 * empireMult * pn.econ.harvest * diff.econ * (1 + wb.food));
   const upkeep = computeProgressiveUpkeep(s.nations[s.playerNation].troops, owned.length, pn.econ.upkeep, s.diffId);
   let recruits = Math.round(owned.length * 46 * pn.econ.recruit * (1 + wb.recruit));
 
   const isWinter = s.t % 4 === 3;
-  const winterPenalty = (isWinter && !wb.winterSafe) ? Math.round(owned.filter((c) => c.terrain === '설원').length * 60) : 0;
+  const winterPenalty = (isWinter && !wb.winterSafe && !g.winterSafe) ? Math.round(owned.filter((c) => c.terrain === '설원').length * 60) : 0;
   // The governor can decline new levies. Never remove existing soldiers or create resources.
   if (limitRecruits) {
     const projected = s.nations[s.playerNation].troops + recruits;
@@ -473,17 +484,19 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
       addArmy(c.army, splitArmyByMix(perCity + (idx === 0 ? rem : 0), pn.mix));
     });
   }
+  const specFx = applyCitySpecsOnSeason(s);
   syncNationTroopsFromCities(s, s.playerNation);
-  s.lastLedger = { revenue, harvest, upkeep, recruits, winterPenalty };
+  s.lastLedger = { revenue: revenue + specFx.bonusGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain };
 
-  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리
+  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골 면역, 역참 보급망 절반)
+  const isolKeep = hasDoctrine(s, 'mob_1') ? 0.95 : 0.90;
   for (const c of [...owned]) {
     c.wall = Math.min(c.maxWall, c.wall + 4);
     const supplied = isCitySupplied(s, c.id);
-    if (!supplied) {
-      c.army = scaleArmy(c.army, 0.9);
-      c.loyal = clamp(c.loyal - 4);
-      pushLog(s, `⚠ 보급 단절: ${c.name} 병력 −10%`);
+    if (!supplied && !g.immuneSupply) {
+      c.army = scaleArmy(c.army, isolKeep);
+      c.loyal = clamp(c.loyal - (hasDoctrine(s, 'mob_1') ? 2 : 4));
+      pushLog(s, `⚠ 보급 단절: ${c.name} 병력 −${Math.round((1 - isolKeep) * 100)}%`);
     }
     const occDrift = (s.diffId >= 1 && c.occupied && s.tax > 0) ? 7 : 0;
     const baseLoyalDelta = s.tax === 0 ? 6 : s.tax === 2 ? -6 : (s.diffId === 0 ? 2 : (c.occupied ? -2 : 1));
@@ -506,6 +519,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
     if (c.taxHalted && !s.raidAlert) c.taxHalted = false;
   }
   syncNationTroopsFromCities(s, s.playerNation);
+  checkMissions(s);
 
   // 반격 경보 판정
   if (s.raidAlert && s.t >= s.raidAlert.dueAt) {

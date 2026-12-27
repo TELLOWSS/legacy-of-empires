@@ -176,6 +176,20 @@ export function renderArchiveView(s) {
             <label class="btn ghost sm file-btn">JSON 불러오기<input type="file" id="inp-import-json" accept=".json" hidden /></label>
             <button class="btn danger sm" data-act="to-title">타이틀로</button>
           </div>
+          ${meta.hallOfFame?.length ? `
+            <hr class="hairline" />
+            <h3>${ico('trophy', 16)} 명예의 전당 (최고 캠페인 기록)</h3>
+            <div class="hof-list">
+              ${meta.hallOfFame.map((e, idx) => `
+                <div class="hof-row">
+                  <span class="hof-rank">#${idx + 1}</span>
+                  <strong>${esc(e.nation)} · ${esc(e.ruler)}</strong>
+                  <span class="muted xs">${e.cities}거점 · 제${e.era}대</span>
+                  <span class="badge-gold">${(e.score || 0).toLocaleString()}점</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
       </div>
     ` : ''}

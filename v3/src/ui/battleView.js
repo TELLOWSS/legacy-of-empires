@@ -2,6 +2,7 @@
 import { NATIONS, TERRAIN_MOD } from '../data/world.js';
 import { RELIC_BY_ID } from '../data/relics.js';
 import { TACTICS, FACTION_ULTS, FORMATIONS } from '../engine/combat.js';
+import { getGeneralTrait, getAvailableGambits } from '../engine/v6.js';
 import { esc } from '../engine/state.js';
 import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -160,6 +161,9 @@ export function renderBattleView(s) {
   const comboCnt = b.combo || 0;
   const isField = b.mode === 'field';
   const lanes = Array.isArray(b.lanes) ? b.lanes : [];
+  const allyTrait = getGeneralTrait(b.allyGeneral);
+  const foeTrait = getGeneralTrait(b.enemyGeneral);
+  const gambits = getAvailableGambits(s, b);
 
   return `
   <section class="battle-view ${fxClass} mode-${b.mode || 'siege'} speed-${s.battleSpeed || 1}">
@@ -177,6 +181,7 @@ export function renderBattleView(s) {
           <span class="pill-soft">${esc(b.weather.name)}</span>
           ${b.pincerBonusPct > 0 ? `<span class="badge-gold">협공+${b.pincerBonusPct}%</span>` : ''}
           ${b.foeSupplied === false ? `<span class="badge-ok">적 고립</span>` : ''}
+          ${b.rallyBuff ? `<span class="badge-gold">독전+25%</span>` : ''}
           ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
           ${comboCnt > 0 ? `<span class="badge-gold">⚡${comboCnt}연격</span>` : ''}
           ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} 숙적${b.rivalCount}차</span>` : ''}
@@ -206,10 +211,16 @@ export function renderBattleView(s) {
         </div>
       </div>
 
-      ${b.round === 0 && lanes.length ? `
-        <div class="formation-bar glass-3" aria-label="진형 배치">
-          <span class="fb-lbl">진형</span>
-          ${FORMATIONS.map((f) => `<button class="mini-pill ${(b.formation || 'balance') === f.id ? 'on' : ''}" data-act="set-formation" data-preset="${f.id}">${esc(f.label)}</button>`).join('')}
+      ${(b.round === 0 && lanes.length) || gambits.length ? `
+        <div class="formation-bar glass-3" aria-label="진형 및 계략">
+          ${b.round === 0 && lanes.length ? `
+            <span class="fb-lbl">진형</span>
+            ${FORMATIONS.map((f) => `<button class="mini-pill ${(b.formation || 'balance') === f.id ? 'on' : ''}" data-act="set-formation" data-preset="${f.id}">${esc(f.label)}</button>`).join('')}
+          ` : ''}
+          ${gambits.length ? `
+            <span class="fb-lbl gambit-lbl">계략</span>
+            ${gambits.map((gb) => `<button class="mini-pill gambit-pill ${gb.ok ? 'ready' : ''}" data-act="use-gambit" data-id="${gb.id}" title="${esc(gb.desc)}" ${gb.ok ? '' : 'disabled'}>${esc(gb.label)}</button>`).join('')}
+          ` : ''}
         </div>
       ` : ''}
 
@@ -217,7 +228,7 @@ export function renderBattleView(s) {
         <div class="army-col ally">
           <div class="army-name-row">
             ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
-            <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
+            <div class="army-name">${esc(b.allyGeneral)} <span class="trait-tag">${esc(allyTrait.label)}</span></div>
           </div>
           <div class="unit-grid">
             ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
@@ -263,7 +274,7 @@ export function renderBattleView(s) {
 
         <div class="army-col foe">
           <div class="army-name-row foe">
-            <div class="army-name">${esc(b.enemyGeneral)} <span class="muted">(${esc(en.name)})</span></div>
+            <div class="army-name"><span class="trait-tag foe">${esc(foeTrait.label)}</span> ${esc(b.enemyGeneral)}</div>
             ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
           </div>
           <div class="unit-grid">

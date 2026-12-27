@@ -3,6 +3,7 @@ import { NATIONS } from '../data/world.js';
 import { HEROINES } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { esc, listSaves, loadMeta } from '../engine/state.js';
+import { getFactionGimmick } from '../engine/v6.js';
 import { getLang, t, nationLabel, heroineLabel } from '../data/i18n.js';
 import { sound } from '../engine/audio.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
@@ -64,7 +65,7 @@ export function renderTitleView(ui) {
             <div><span class="k">인연 인물</span><strong>${esc(heroineLabel(heroine.id, heroine.name))} (${heroine.age}세)</strong></div>
             <div><span class="k">주력 전술</span><strong>${esc(picked.bonusCmd)} ×${picked.bonusMult.toFixed(2)}</strong></div>
             <div><span class="k">초기 군비</span><strong>병력 ${picked.startTroops.toLocaleString()}</strong></div>
-            <div><span class="k">국고·군량</span><strong>${picked.startGold.toLocaleString()} / ${picked.startFood.toLocaleString()}</strong></div>
+            <div><span class="k">고유 특성 · ${esc(getFactionGimmick(picked.id).name)}</span><strong class="gimmick-sm">${esc(getFactionGimmick(picked.id).short)}</strong></div>
           </div>
           <div class="hero-cta-row">
             <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 16)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>

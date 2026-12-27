@@ -7,7 +7,8 @@ import { createSaveMirror, resolveAppId } from './steam/saveMirror.cjs';
 import { restoreCloudSaves } from './src/engine/state.js';
 import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION, armyTotal, isCitySupplied, getCityPincerInfo } from './src/engine/state.js';
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doRecruitUnit, moveGarrison, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
-import { startBattle, startDefenseBattle, executeTactic, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
+import { startBattle, startDefenseBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
+import { FACTION_GIMMICKS, CITY_SPECS, DOCTRINES, getGeneralTrait, hasDoctrine, ensureV6State, getOwnedGeneralRoster, assignCommander, assignGovernor, setCitySpec, unlockDoctrine, canMoveBetweenCities, getAvailableGambits, getThreatClock, refillMissions, checkMissions, computeCampaignScore, recordHallOfFame, applyCitySpecsOnSeason, getCityTaxBonusMult } from './src/engine/v6.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
 import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
@@ -711,6 +712,140 @@ test('V5.1 개별 3레인 보존·실행 · 야전 공성 차단 · 출발 거�
   s2.scandalHeat = 99;
   nextSeason(s2);
   assert.ok(s2.modal?.type === 'coronation' || s2.awards.includes(0));
+});
+
+test('V6.0 거점 특화 · 교리 트리 · 명장 배치/특성 · 계략 · 10세력 기믹 · 임무 · 명예의 전당 검증', () => {
+  // 1) All 10 faction gimmicks defined
+  for (let n = 0; n < 10; n++) {
+    assert.ok(FACTION_GIMMICKS[n]?.name && FACTION_GIMMICKS[n]?.short);
+  }
+  assert.equal(DOCTRINES.length, 6);
+  assert.equal(Object.keys(CITY_SPECS).length, 4);
+
+  // 2) City specs & seasonal outputs
+  const s = createInitialState(0, 1);
+  ensureV6State(s);
+  s.gold = 9000; s.dayAP = 6;
+  const cap = getOwnedCities(s, 0)[0];
+  const wall0 = cap.wall;
+  assert.equal(setCitySpec(s, cap.id, 'fort').ok, true);
+  assert.ok(cap.wall > wall0);
+  const owned = getOwnedCities(s, 0);
+  if (owned[1]) {
+    assert.equal(setCitySpec(s, owned[1].id, 'market').ok, true);
+    assert.ok(getCityTaxBonusMult(s, owned[1]) > 1.3);
+  }
+  if (owned[2]) {
+    const sg0 = owned[2].army.siege || 0;
+    assert.equal(setCitySpec(s, owned[2].id, 'foundry').ok, true);
+    assert.ok(owned[2].army.siege > sg0);
+  }
+  const specSeason = applyCitySpecsOnSeason(s);
+  assert.ok(specSeason.techGain >= 4);
+  if (owned[1]) assert.ok(specSeason.bonusGold >= 90);
+
+  // 3) Doctrines: prereq guard, unlock, 2-hop mob_1, mob_2 pincer +10%, esp_1 wall sabotage
+  assert.equal(unlockDoctrine(s, 'mob_2').ok, false); // prereq missing
+  s.techPts = 40; s.gold = 10000;
+  assert.equal(unlockDoctrine(s, 'mob_1').ok, true);
+  assert.equal(hasDoctrine(s, 'mob_1'), true);
+  assert.equal(unlockDoctrine(s, 'mob_2').ok, true);
+  assert.equal(unlockDoctrine(s, 'esp_1').ok, true);
+  // 2-hop move through owned cities (0-1-2 chain for 고려)
+  s.cities[0].owner = 0; s.cities[1].owner = 0; s.cities[2].owner = 0;
+  assert.equal(canMoveBetweenCities(s, 0, 2), true);
+  const noMob = createInitialState(0, 1);
+  assert.equal(canMoveBetweenCities(noMob, 0, 2), false);
+
+  // esp_1 sabotages wall on siege start
+  s.cities[8].owner = 2; s.cities[8].wall = 80; s.cities[8].maxWall = 100;
+  s.cities[10].owner = 0; s.cities[10].army = { inf: 2200, cav: 800, arc: 800, siege: 120 };
+  s.food = 15000; s.dayAP = 5;
+  const bt = startBattle(s, 8);
+  assert.equal(bt.ok, true);
+  assert.ok(s.battle.wall <= 62, `Expected esp_1 wall sabotage <= 62, got ${s.battle.wall}`);
+
+  // 4) Gambits: 1 use per battle, fire/rally/rock
+  const gm0 = getAvailableGambits(s, s.battle);
+  assert.equal(gm0.length, 3);
+  const rRally = executeGambit(s, 'rally');
+  assert.equal(rRally.ok, true);
+  assert.equal(s.battle.rallyBuff, true);
+  assert.equal(executeGambit(s, 'fire').ok, false); // 1-use limit
+
+  // 5) Generals roster, commander, governor, traits
+  const roster = getOwnedGeneralRoster(s);
+  assert.ok(roster.length >= 3);
+  assert.equal(assignCommander(s, roster[1].name).ok, true);
+  assert.equal(s.activeCommander, roster[1].name);
+  assert.equal(assignGovernor(s, cap.id, roster[2].name).ok, true);
+  assert.equal(cap.governor, roster[2].name);
+  assert.equal(assignGovernor(s, cap.id, null).ok, true);
+  assert.equal(cap.governor, null);
+  assert.ok(getGeneralTrait('김윤').id === 'guard');
+  assert.ok(getGeneralTrait('수부타').id === 'flank');
+
+  // 6) Faction gimmicks: 금 cav discount, 남송 trade bonus, 비잔티움 free fire, 서유럽 extra pincer
+  const jin = createInitialState(2, 1);
+  jin.gold = 5000; jin.food = 5000; jin.dayAP = 4;
+  const jg0 = jin.gold;
+  const jRec = doRecruitUnit(jin, getOwnedCities(jin, 2)[0].id, 'cav');
+  assert.equal(jRec.ok, true);
+  assert.ok(jg0 - jin.gold < 460, `Expected 금 cav discount cost < 460, got ${jg0 - jin.gold}`);
+
+  const byz = createInitialState(7, 1);
+  ensureV6State(byz); byz.food = 15000; byz.dayAP = 4;
+  const bTgt = getAttackableTargets(byz, 7)[0];
+  if (bTgt) {
+    assert.equal(startBattle(byz, bTgt.city.id).ok, true);
+    assert.equal(getAvailableGambits(byz, byz.battle).find((x) => x.id === 'fire')?.ok, true);
+  }
+
+  // 서유럽 pincer extra +10%
+  const west = createInitialState(9, 1);
+  const wTgt = getAttackableTargets(west, 9)[0];
+  if (wTgt) {
+    for (const c of west.cities) if (c.id === 36 || c.id === 37 || c.id === 38) c.owner = 9;
+    const pWest = getCityPincerInfo(west, wTgt.city.id, 9);
+    const kor = createInitialState(0, 1);
+    for (const c of kor.cities) if (c.id === 36 || c.id === 37 || c.id === 38) c.owner = 0;
+    const pKor = getCityPincerInfo(kor, wTgt.city.id, 0);
+    if (pWest.count >= 2 && pKor.count >= 2) assert.equal(pWest.bonusPct - pKor.bonusPct, 10);
+  }
+
+  // 남송 trade bonus & 루스 winter immunity
+  const song = createInitialState(3, 1);
+  ensureV6State(song); song.food = 5000; song.dayAP = 4;
+  const sg0 = song.gold; doTrade(song);
+  const korT = createInitialState(0, 1);
+  ensureV6State(korT); korT.food = 5000; korT.dayAP = 4;
+  const kg0 = korT.gold; doTrade(korT);
+  assert.ok((song.gold - sg0) > (korT.gold - kg0), 'Expected 남송 trade bonus > 고려');
+
+  // 7) Missions, threat clock, score & Hall of Fame (with localStorage stub)
+  const ms = createInitialState(0, 1);
+  ensureV6State(ms);
+  ms.missions = [];
+  refillMissions(ms);
+  assert.equal(ms.missions.length, 2);
+  ms.missions = [{ id: 99, kind: 'spec', targetCount: 1, title: '특화 1곳', dueAt: ms.t + 5, gold: 800, tech: 8 }];
+  ms.gold = 5000; ms.dayAP = 3;
+  assert.equal(setCitySpec(ms, getOwnedCities(ms, 0)[0].id, 'market').ok, true);
+  assert.ok(ms.missionsDone >= 1);
+  ms.raidAlert = { cityId: 0, cityName: '개경', dueAt: ms.t + 1 };
+  assert.equal(getThreatClock(ms)?.level, 'high');
+  const score = computeCampaignScore(ms);
+  assert.ok(score > 0);
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  try {
+    const entry = recordHallOfFame(ms, '테스트 패권');
+    assert.equal(entry.score, score);
+    assert.equal(loadMeta().hallOfFame.length, 1);
+    assert.equal(loadMeta().hallOfFame[0].reason, '테스트 패권');
+  } finally {
+    delete globalThis.localStorage;
+  }
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

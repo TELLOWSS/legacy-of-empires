@@ -288,6 +288,15 @@ try {
   }
   await cdp.click('[data-act="close-modal"]');
 
+  // V6.0 Doctrine & General Roster modal across tight viewports
+  await cdp.eval('window.__V3_DEBUG__.forceDoctrineModal()');
+  for (const p of [byId('samsung_port'), byId('ip14_land_web'), byId('ipad_land')]) {
+    await applyProfile(cdp, p);
+    await checkClips(cdp, p, 'doctrine_modal');
+    await cdp.shot(`doctrine_${p.id}`, 160);
+  }
+  await cdp.click('[data-act="close-modal"]');
+
   // Archive System (orientation lock controls)
   await applyProfile(cdp, byId('samsung_port'));
   await cdp.click('[data-act="go-tab"][data-tab="archive"]');

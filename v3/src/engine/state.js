@@ -17,7 +17,7 @@ export const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
 }[c]));
 
 export function loadMeta() {
-  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [], favoriteTitleCg: null };
+  const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [], favoriteTitleCg: null, hallOfFame: [] };
   if (typeof localStorage === 'undefined') return empty;
   try {
     const raw = JSON.parse(localStorage.getItem(META_KEY) || '{}');
@@ -27,6 +27,7 @@ export function loadMeta() {
       collectedRelics: Array.isArray(raw.collectedRelics) ? raw.collectedRelics : [],
       achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
       favoriteTitleCg: Number.isInteger(raw.favoriteTitleCg) ? raw.favoriteTitleCg : null,
+      hallOfFame: Array.isArray(raw.hallOfFame) ? raw.hallOfFame : [],
     };
   } catch { return empty; }
 }
@@ -121,12 +122,25 @@ export function migrateState(v) {
   if (typeof v.warFirst !== 'boolean') v.warFirst = true;
   if (!Array.isArray(v.lastSeasonBattles)) v.lastSeasonBattles = [];
   if (typeof v.courtUnread !== 'number') v.courtUnread = 0;
+  if (typeof v.techPts !== 'number') v.techPts = 6;
+  if (!Array.isArray(v.doctrines)) v.doctrines = [];
+  if (!Array.isArray(v.missions)) v.missions = [];
+  if (typeof v.battlesWon !== 'number') v.battlesWon = 0;
+  if (typeof v.missionsDone !== 'number') v.missionsDone = 0;
+  if (typeof v.missionSeq !== 'number') v.missionSeq = 1;
+  if (typeof v.activeCommander !== 'string' || !v.activeCommander) {
+    v.activeCommander = NATIONS[v.playerNation || 0]?.generals?.[0] || '';
+  }
   if (Array.isArray(v.cities) && Array.isArray(v.nations)) {
     const missingArmy = v.cities.some((c) => !c.army || typeof c.army.inf !== 'number');
     if (missingArmy) {
       for (const n of v.nations) {
         distributeTotalToCities(v, n.id, Math.max(0, n.troops || 0));
       }
+    }
+    for (const c of v.cities) {
+      if (typeof c.spec === 'undefined') c.spec = null;
+      if (typeof c.governor === 'undefined') c.governor = null;
     }
   }
   return v;
@@ -240,11 +254,14 @@ export function getCityPincerInfo(s, targetCityId, nationId = s.playerNation) {
     .filter((c) => c && c.owner === nationId);
   const active = edges.filter((c) => armyTotal(c.army) >= 250).sort((a, b) => armyTotal(b.army) - armyTotal(a.army));
   const count = active.length;
+  const extra = (nationId === s.playerNation && count >= 2)
+    ? ((s.doctrines?.includes('mob_2') ? 10 : 0) + (nationId === 9 ? 10 : 0))
+    : 0;
   return {
     count,
     fromIds: active.map((c) => c.id),
     primaryId: active[0]?.id ?? edges[0]?.id ?? null,
-    bonusPct: count >= 3 ? 28 : count === 2 ? 20 : 0,
+    bonusPct: (count >= 3 ? 28 : count === 2 ? 20 : 0) + extra,
     moraleHit: count >= 3 ? 20 : count === 2 ? 15 : 0,
   };
 }
@@ -258,6 +275,7 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     capital: c.capital, terrain: c.terrain, wall: c.baseWall, maxWall: c.baseWall,
     econ: c.econ, farm: c.farm, pop: c.pop,
     army: { inf: 0, cav: 0, arc: 0, siege: 0 },
+    spec: null, governor: null,
     loyal: c.origin === nationId ? 82 : 76, revolt: 0, revoltDue: null, occupied: false, rule: 0, taxHalted: false,
   }));
 
@@ -311,6 +329,13 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     warFirst: true,
     courtUnread: 0,
     lastSeasonBattles: [],
+    techPts: 6,
+    doctrines: [],
+    missions: [],
+    battlesWon: 0,
+    missionsDone: 0,
+    missionSeq: 1,
+    activeCommander: nation.generals?.[0] || '',
     era: 1,
     ruler: {
       name: (rulerName || nation.defaultRuler).slice(0, 14),

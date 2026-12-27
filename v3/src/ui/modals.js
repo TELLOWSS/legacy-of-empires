@@ -8,6 +8,7 @@ import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
 import { t } from '../data/i18n.js';
 import { esc, getAttackableTargets } from '../engine/state.js';
+import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, computeCampaignScore } from '../engine/v6.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
@@ -71,6 +72,56 @@ export function renderModalOverlay(s) {
   const m = s.modal;
   if (!m) return '';
 
+  // V6.0 제국 군략(교리 트리) & 사령관 임명 모달
+  if (m.type === 'doctrine') {
+    const g = getFactionGimmick(s.playerNation);
+    const roster = getOwnedGeneralRoster(s);
+    const score = computeCampaignScore(s);
+    return `
+    <div class="modal-backdrop">
+      <div class="std-modal doctrine-modal glass-4">
+        <div class="dm-head">
+          <div>
+            <span class="cm-kicker">${ico('compass', 13)} ${esc(NATIONS[s.playerNation].name)} · 고유 기믹: ${esc(g.name)}</span>
+            <h2>제국 군략 · 명장 지휘부</h2>
+          </div>
+          <div class="dm-stats">
+            <span class="badge-gold">군략 ${s.techPts || 0}</span>
+            <span class="badge-ok">점수 ${score.toLocaleString()}</span>
+            <button class="icon-btn" data-act="close-modal">×</button>
+          </div>
+        </div>
+        <div class="dm-gimmick">${esc(g.short)}</div>
+        <div class="doc-grid">
+          ${DOCTRINES.map((d) => {
+            const done = hasDoctrine(s, d.id);
+            const reqOk = !d.req || hasDoctrine(s, d.req);
+            const canBuy = !done && reqOk && (s.techPts || 0) >= d.tech && s.gold >= d.gold;
+            return `
+              <button class="doc-card ${done ? 'done' : canBuy ? 'ready' : ''}" data-act="unlock-doc" data-id="${d.id}" ${done || !reqOk ? 'disabled' : ''}>
+                <div class="dc-top"><span class="dc-br">${esc(d.branch)} ${d.tier}</span><strong>${esc(d.name)}</strong>${done ? '<span class="badge-ok">완료</span>' : `<span class="dc-cost">군${d.tech}·금${d.gold}</span>`}</div>
+                <span class="dc-desc">${esc(d.desc)}</span>
+              </button>`;
+          }).join('')}
+        </div>
+        <div class="dm-roster">
+          <h3>${ico('battle', 14)} 출정 사령관 임명 (현재: <strong>${esc(s.activeCommander || '')}</strong>)</h3>
+          <div class="gen-grid">
+            ${roster.map((gn) => `
+              <button class="gen-card ${s.activeCommander === gn.name ? 'on' : ''}" data-act="set-cmdr" data-name="${esc(gn.name)}">
+                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small></div>
+                <span>${esc(gn.trait.desc)} · ${esc(gn.source)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="dm-foot">
+          <button class="btn gold sm" data-act="close-modal">닫기</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
   // V5.0 1장 통합 전투 결산 카드 (5연속 모달 대신 즉시 전략 지도 복귀!)
   if (m.type === 'battle_report') {
     const r = s.lastBattleReport || {};
@@ -110,6 +161,7 @@ export function renderModalOverlay(s) {
         ${r.win ? `
           <div class="br-loot">
             <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
+            ${r.techGain ? `<span class="badge-ok">군략 +${r.techGain}</span>` : ''}
             ${!r.isDefense ? `<span class="badge-ok">식량 +550</span>` : ''}
             ${r.foeDestroyed ? `<span class="badge-warn">${esc(r.enemyName)} 멸망</span>` : ''}
             ${relicObj ? `<span class="br-relic">${relicImg ? `<img src="${relicImg}" alt="${esc(relicObj.name)}" />` : ''}${esc(relicObj.name)}</span>` : ''}
@@ -119,7 +171,7 @@ export function renderModalOverlay(s) {
           <div class="br-gen">
             <span>생포 적장 <strong>${esc(gen.name)}</strong></span>
             <div class="br-gen-btns">
-              <button class="mini-pill on" data-act="report-gen" data-choice="recruit">등용(+4%)</button>
+              <button class="mini-pill on" data-act="report-gen" data-choice="recruit">등용(+특성)</button>
               <button class="mini-pill" data-act="report-gen" data-choice="ransom">석방(+900)</button>
               <button class="mini-pill danger" data-act="report-gen" data-choice="execute">처형(+명성)</button>
             </div>
