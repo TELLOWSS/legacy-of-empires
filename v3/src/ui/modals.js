@@ -8,7 +8,7 @@ import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
 import { t } from '../data/i18n.js';
 import { esc, getAttackableTargets } from '../engine/state.js';
-import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, computeCampaignScore } from '../engine/v6.js';
+import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, getGeneralTrait, getGovernorCityMap, computeCampaignScore } from '../engine/v6.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
@@ -76,6 +76,7 @@ export function renderModalOverlay(s) {
   if (m.type === 'doctrine') {
     const g = getFactionGimmick(s.playerNation);
     const roster = getOwnedGeneralRoster(s);
+    const govMap = getGovernorCityMap(s);
     const score = computeCampaignScore(s);
     return `
     <div class="modal-backdrop">
@@ -95,12 +96,13 @@ export function renderModalOverlay(s) {
         <div class="doc-grid">
           ${DOCTRINES.map((d) => {
             const done = hasDoctrine(s, d.id);
+            const reqDoc = d.req ? DOCTRINES.find((x) => x.id === d.req) : null;
             const reqOk = !d.req || hasDoctrine(s, d.req);
             const canBuy = !done && reqOk && (s.techPts || 0) >= d.tech && s.gold >= d.gold;
             return `
               <button class="doc-card ${done ? 'done' : canBuy ? 'ready' : ''}" data-act="unlock-doc" data-id="${d.id}" ${done || !reqOk ? 'disabled' : ''}>
                 <div class="dc-top"><span class="dc-br">${esc(d.branch)} ${d.tier}</span><strong>${esc(d.name)}</strong>${done ? '<span class="badge-ok">완료</span>' : `<span class="dc-cost">군${d.tech}·금${d.gold}</span>`}</div>
-                <span class="dc-desc">${esc(d.desc)}</span>
+                <span class="dc-desc">${esc(d.desc)}${!reqOk && reqDoc ? ` <em class="dc-req">· 선행: ${esc(reqDoc.name)}</em>` : ''}</span>
               </button>`;
           }).join('')}
         </div>
@@ -109,7 +111,7 @@ export function renderModalOverlay(s) {
           <div class="gen-grid">
             ${roster.map((gn) => `
               <button class="gen-card ${s.activeCommander === gn.name ? 'on' : ''}" data-act="set-cmdr" data-name="${esc(gn.name)}">
-                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small></div>
+                <div><strong>${esc(gn.name)}</strong> <small class="trait-tag">${esc(gn.trait.label)}</small>${govMap[gn.name] ? ` <small class="gov-tag">${esc(govMap[gn.name])} 태수</small>` : ''}</div>
                 <span>${esc(gn.trait.desc)} · ${esc(gn.source)}</span>
               </button>
             `).join('')}
@@ -132,7 +134,9 @@ export function renderModalOverlay(s) {
     const relicObj = r.lootRelicId ? RELIC_BY_ID[r.lootRelicId] : null;
     const relicImg = r.lootRelicId ? window.ASSETS?.relics?.[r.lootRelicId] : null;
     const gen = r.general && !r.generalResolved ? r.general : null;
+    const genTrait = gen ? getGeneralTrait(gen.name) : null;
     const lanes = Array.isArray(r.laneSummaries) ? r.laneSummaries : [];
+    const doneMs = Array.isArray(r.missionsDone) ? r.missionsDone : [];
     const nextTargets = (r.win && s.dayAP > 0 && s.cities?.length) ? getAttackableTargets(s, s.playerNation) : [];
     const wallTxt = r.mode === 'siege' && r.wallStart > 0 ? ` · 성벽 ${r.wallStart}→${r.wallEnd}` : '';
     const routeTxt = r.fromName && r.fromName !== r.cityName ? `${r.fromName}→${r.cityName} · ` : '';
@@ -162,14 +166,20 @@ export function renderModalOverlay(s) {
           <div class="br-loot">
             <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
             ${r.techGain ? `<span class="badge-ok">군략 +${r.techGain}</span>` : ''}
+            ${r.lootCav ? `<span class="badge-gold">기병 +${r.lootCav}</span>` : ''}
             ${!r.isDefense ? `<span class="badge-ok">식량 +550</span>` : ''}
             ${r.foeDestroyed ? `<span class="badge-warn">${esc(r.enemyName)} 멸망</span>` : ''}
             ${relicObj ? `<span class="br-relic">${relicImg ? `<img src="${relicImg}" alt="${esc(relicObj.name)}" />` : ''}${esc(relicObj.name)}</span>` : ''}
           </div>
         ` : ''}
+        ${doneMs.length ? `
+          <div class="br-missions">
+            ${doneMs.map((dm) => `<span class="badge-gold">★ 임무 완료: ${esc(dm.title)} (+${dm.gold}금 · 군략+${dm.tech})</span>`).join('')}
+          </div>
+        ` : ''}
         ${gen ? `
           <div class="br-gen">
-            <span>생포 적장 <strong>${esc(gen.name)}</strong></span>
+            <span>생포 적장 <strong>${esc(gen.name)}</strong> ${genTrait ? `<small class="trait-tag">${esc(genTrait.label)}</small> <span class="muted xs">${esc(genTrait.desc)}</span>` : ''}</span>
             <div class="br-gen-btns">
               <button class="mini-pill on" data-act="report-gen" data-choice="recruit">등용(+특성)</button>
               <button class="mini-pill" data-act="report-gen" data-choice="ransom">석방(+900)</button>

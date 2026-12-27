@@ -7,8 +7,8 @@ import { createSaveMirror, resolveAppId } from './steam/saveMirror.cjs';
 import { restoreCloudSaves } from './src/engine/state.js';
 import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION, armyTotal, isCitySupplied, getCityPincerInfo } from './src/engine/state.js';
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doRecruitUnit, moveGarrison, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
-import { startBattle, startDefenseBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
-import { FACTION_GIMMICKS, CITY_SPECS, DOCTRINES, getGeneralTrait, hasDoctrine, ensureV6State, getOwnedGeneralRoster, assignCommander, assignGovernor, setCitySpec, unlockDoctrine, canMoveBetweenCities, getAvailableGambits, getThreatClock, refillMissions, checkMissions, computeCampaignScore, recordHallOfFame, applyCitySpecsOnSeason, getCityTaxBonusMult } from './src/engine/v6.js';
+import { startBattle, startDefenseBattle, executeTactic, executeGambit, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
+import { FACTION_GIMMICKS, CITY_SPECS, DOCTRINES, getGeneralTrait, hasDoctrine, ensureV6State, getOwnedGeneralRoster, assignCommander, assignGovernor, setCitySpec, unlockDoctrine, canMoveBetweenCities, isFlankGovernorNearby, getGovernorCityMap, getAvailableGambits, getThreatClock, refillMissions, checkMissions, computeCampaignScore, recordHallOfFame, applyCitySpecsOnSeason, getCityTaxBonusMult } from './src/engine/v6.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
 import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
@@ -846,6 +846,115 @@ test('V6.0 거점 특화 · 교리 트리 · 명장 배치/특성 · 계략 · 1
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+test('V6.1 보수보강 회귀 테스트 (상실 초기화·전리품 정합성·수성 군략·기동장 태수·동맹 임무 교체·오토 연동)', () => {
+  // 1) Defense win records techGain & defense loss clears spec/governor
+  const s = createInitialState(0, 1);
+  ensureV6State(s);
+  s.cities[1].spec = 'fort';
+  s.cities[1].governor = '김윤';
+  assert.equal(getGovernorCityMap(s)['김윤'], '서경');
+  assert.equal(startDefenseBattle(s, 1, 2, 1200).ok, true);
+  // Force defense defeat by clearing lane ally troops (so syncBattleTotalsFromLanes keeps b.a < 300)
+  s.battle.lanes.forEach((ln) => { ln.ally = { inf: 20, cav: 0, arc: 0, siege: 0 }; });
+  s.battle.m = 0;
+  executeTactic(s, '방어');
+  assert.equal(s.cities[1].owner, 2);
+  assert.equal(s.cities[1].spec, null);
+  assert.equal(s.cities[1].governor, null);
+
+  // Defense win records techGain=6
+  const sWin = createInitialState(0, 1);
+  ensureV6State(sWin);
+  assert.equal(startDefenseBattle(sWin, 0, 2, 1200).ok, true);
+  sWin.battle.lanes.forEach((ln) => { ln.foe = { inf: 20, cav: 0, arc: 0, siege: 0 }; });
+  sWin.battle.em = 0;
+  executeTactic(sWin, '화살');
+  assert.equal(sWin.lastBattleReport.win, true);
+  assert.equal(sWin.lastBattleReport.techGain, 6);
+
+  // 2) Siege yield loss clears spec/governor
+  const sSiege = createInitialState(0, 1);
+  ensureV6State(sSiege);
+  sSiege.cities[2].spec = 'market';
+  sSiege.cities[2].governor = '최충';
+  sSiege.pendingInvasion = { cityId: 2, cityName: '의주', attackerId: 2, enemyTroops: 2200 };
+  resolveIncomingSiege(sSiege, 'yield');
+  assert.equal(sSiege.cities[2].owner, 2);
+  assert.equal(sSiege.cities[2].spec, null);
+  assert.equal(sSiege.cities[2].governor, null);
+
+  // 3) Mongolia totalLootGold consistency + lootCav badge
+  const mon = createInitialState(1, 1);
+  ensureV6State(mon); mon.food = 15000; mon.dayAP = 5;
+  const mTgt = getAttackableTargets(mon, 1)[0];
+  if (mTgt) {
+    assert.equal(startBattle(mon, mTgt.city.id).ok, true);
+    mon.battle.lanes.forEach((ln) => { ln.foe = { inf: 20, cav: 0, arc: 0, siege: 0 }; });
+    mon.battle.em = 0;
+    executeTactic(mon, '돌격');
+    assert.equal(mon.lastBattleReport.lootGold, mon.pendingCaptureMeta.lootGold);
+    assert.equal(mon.lastBattleReport.lootCav, 160);
+  }
+
+  // 4) Flank governor adjacent supply protection + seasonal cavalry boost
+  const sf = createInitialState(0, 1);
+  ensureV6State(sf);
+  sf.cities[0].governor = '수부타'; // trait = flank
+  assert.equal(isFlankGovernorNearby(sf, sf.cities[1]), true);
+  const cavBefore = sf.cities[1].army.cav || 0;
+  applyCitySpecsOnSeason(sf);
+  assert.ok((sf.cities[1].army.cav || 0) >= cavBefore + 15);
+
+  // 5) Allied capture mission auto-replaced by checkMissions
+  const sm = createInitialState(0, 1);
+  ensureV6State(sm);
+  sm.nations[2].ally = true;
+  sm.missions = [{ id: 500, kind: 'capture', targetCityId: 10, title: '요양 점령', dueAt: sm.t + 5, gold: 1000, tech: 10 }];
+  checkMissions(sm);
+  assert.equal(sm.missions.some((m) => m.id === 500), false);
+  assert.equal(sm.missions.length, 2);
+
+  // 6) wp_greekfire unlocks fire gambit on any terrain
+  const sg = createInitialState(0, 1);
+  ensureV6State(sg); sg.food = 15000; sg.dayAP = 4; sg.equippedWeapon = 'wp_greekfire';
+  const gTgt = getAttackableTargets(sg, 0)[0];
+  if (gTgt) {
+    assert.equal(startBattle(sg, gTgt.city.id).ok, true);
+    sg.battle.terrain = '설원';
+    assert.equal(getAvailableGambits(sg, sg.battle).find((x) => x.id === 'fire')?.ok, true);
+    const rg = executeGambit(sg, 'fire');
+    assert.equal(rg.ok, true);
+    if (sg.battle) assert.equal(sg.battle.last.greekFire, true);
+  }
+
+  // 7) AutoPilot pauses on doctrine modal, builds specs/doctrines, and fires gambits
+  const sa = createInitialState(0, 1);
+  ensureV6State(sa);
+  sa.autopilot.mode = 'watch';
+  Object.keys(sa.autopilot.pauses).forEach((k) => { sa.autopilot.pauses[k] = false; });
+  sa.modal = { type: 'doctrine' };
+  assert.equal(stepAutopilot(sa).paused, true);
+  sa.modal = null;
+  sa.techPts = 30; sa.gold = 9000;
+  const rDoc = stepAutopilot(sa);
+  assert.equal(rDoc.acted, true);
+  assert.ok(sa.doctrines.length >= 1);
+  for (let i = 0; i < 6 && !getOwnedCities(sa, 0).some((c) => c.spec) && !sa.battle; i++) {
+    assert.equal(stepAutopilot(sa).acted, true);
+  }
+  assert.ok(getOwnedCities(sa, 0).some((c) => c.spec) || sa.battle);
+
+  // 8) Siege retreat persists partial wall damage and matches report wallEnd
+  const sr = createInitialState(0, 1);
+  ensureV6State(sr); sr.food = 15000; sr.dayAP = 4;
+  sr.cities[10].owner = 2; sr.cities[10].wall = 78; sr.cities[10].maxWall = 78;
+  assert.equal(startBattle(sr, 10).ok, true);
+  sr.battle.wall = 0;
+  retreatBattle(sr);
+  assert.equal(sr.cities[10].wall, 10);
+  assert.equal(sr.lastBattleReport.wallEnd, 10);
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

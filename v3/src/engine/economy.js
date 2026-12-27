@@ -12,7 +12,7 @@ import { tickRelationships, checkNightDramaTrigger } from './relationship.js';
 import { startDefenseBattle } from './combat.js';
 import { checkSuccessionTrigger, tickHeirs, checkHeirYouthEvent } from './dynasty.js';
 import { tickPromises } from './promises.js';
-import { getFactionGimmick, hasDoctrine, canMoveBetweenCities, applyCitySpecsOnSeason, getCityTaxBonusMult, checkMissions, recordHallOfFame, ensureV6State } from './v6.js';
+import { getFactionGimmick, hasDoctrine, canMoveBetweenCities, isFlankGovernorNearby, applyCitySpecsOnSeason, getCityTaxBonusMult, checkMissions, recordHallOfFame, ensureV6State } from './v6.js';
 import { sound } from './audio.js';
 
 export const UNIT_RECRUIT_SPECS = {
@@ -40,16 +40,17 @@ export function spendDayAP(s, goldCost = 0, foodCost = 0) {
   return { ok: true };
 }
 
-export function getExpectedRecruit(s) {
+export function getExpectedRecruit(s, cityId = null) {
   const pn = NATIONS[s.playerNation];
-  return Math.round(920 * pn.econ.recruit * (1 + getRulerBonus(s).atk * 0.4));
+  const c = cityId != null ? targetOwnedCity(s, cityId) : null;
+  const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
+  return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4));
 }
 
 export function doRecruit(s, cityId = null) {
   const res = spendDayAP(s, 480, 380); if (!res.ok) return res;
   const c = targetOwnedCity(s, cityId);
-  const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
-  const add = Math.round(getExpectedRecruit(s) * specMult);
+  const add = getExpectedRecruit(s, c?.id ?? null);
   if (c) {
     reconcileNationArmy(s, s.playerNation);
     addArmy(c.army, splitArmyByMix(add, NATIONS[s.playerNation].mix));
@@ -352,6 +353,7 @@ function tickAI(s, diff) {
         if (n.troops > foe.troops * 1.1) {
           const prevOwner = tgt.owner;
           tgt.owner = n.id;
+          tgt.spec = null; tgt.governor = null;
           tgt.army = splitArmyByMix(Math.round(n.troops * 0.24), prof.mix);
           n.troops = Math.round(n.troops * 0.85);
           foe.troops = Math.max(400, Math.round(foe.troops * 0.74));
@@ -413,6 +415,7 @@ export function resolveIncomingSiege(s, choice) {
   }
   if (city && getOwnedCities(s, s.playerNation).length > 1) {
     city.owner = inv.attackerId;
+    city.spec = null; city.governor = null;
     city.revolt = 20; city.loyal = 64;
     city.army = splitArmyByMix(Math.round(inv.enemyTroops * 0.5), NATIONS[inv.attackerId].mix);
     s.nations[inv.attackerId].alive = true;
@@ -488,14 +491,16 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   syncNationTroopsFromCities(s, s.playerNation);
   s.lastLedger = { revenue: revenue + specFx.bonusGold, harvest, upkeep, recruits: recruits + specFx.bonusTroops, winterPenalty, techGain: specFx.techGain };
 
-  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골 면역, 역참 보급망 절반)
-  const isolKeep = hasDoctrine(s, 'mob_1') ? 0.95 : 0.90;
+  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리 (몽골 면역, 역참 보급망/기동장 태수 절반)
+  const hasMob1 = hasDoctrine(s, 'mob_1');
   for (const c of [...owned]) {
     c.wall = Math.min(c.maxWall, c.wall + 4);
     const supplied = isCitySupplied(s, c.id);
     if (!supplied && !g.immuneSupply) {
+      const reduced = hasMob1 || isFlankGovernorNearby(s, c);
+      const isolKeep = reduced ? 0.95 : 0.90;
       c.army = scaleArmy(c.army, isolKeep);
-      c.loyal = clamp(c.loyal - (hasDoctrine(s, 'mob_1') ? 2 : 4));
+      c.loyal = clamp(c.loyal - (reduced ? 2 : 4));
       pushLog(s, `⚠ 보급 단절: ${c.name} 병력 −${Math.round((1 - isolKeep) * 100)}%`);
     }
     const occDrift = (s.diffId >= 1 && c.occupied && s.tax > 0) ? 7 : 0;
@@ -510,7 +515,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
     } else if (c.revolt >= 70 && c.revoltDue != null && s.t >= c.revoltDue && owned.length > 1) {
       const targetOwner = c.origin !== s.playerNation ? c.origin : s.playerNation;
       if (targetOwner !== s.playerNation) {
-        c.owner = targetOwner; c.revolt = 20; c.revoltDue = null; c.loyal = 62;
+        c.owner = targetOwner; c.spec = null; c.governor = null; c.revolt = 20; c.revoltDue = null; c.loyal = 62;
         s.nations[targetOwner].alive = true;
         pushChronicle(s, 'war', `반란 폭발! ${c.name}이(가) ${NATIONS[targetOwner].name}로 이탈.`);
         pushLog(s, `반란: ${c.name} 상실!`);
@@ -519,7 +524,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
     if (c.taxHalted && !s.raidAlert) c.taxHalted = false;
   }
   syncNationTroopsFromCities(s, s.playerNation);
-  checkMissions(s);
+  const missionsDone = checkMissions(s);
 
   // 반격 경보 판정
   if (s.raidAlert && s.t >= s.raidAlert.dueAt) {
@@ -590,5 +595,5 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
       }
     }
   }
-  autoSave(s); return { ok: true };
+  autoSave(s); return { ok: true, missionsDone };
 }

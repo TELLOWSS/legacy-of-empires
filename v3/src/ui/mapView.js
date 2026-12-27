@@ -5,7 +5,7 @@ import { HEROINES } from '../data/heroines.js';
 import { esc, getAttackableTargets, getOwnedCities, armyTotal, isCitySupplied, getCityPincerInfo } from '../engine/state.js';
 import { canStartBattle } from '../engine/combat.js';
 import { getExpectedRecruit, UNIT_RECRUIT_SPECS } from '../engine/economy.js';
-import { CITY_SPECS, getMoveReachableCities, getThreatClock, getOwnedGeneralRoster, getFactionGimmick, getGeneralTrait } from '../engine/v6.js';
+import { CITY_SPECS, hasDoctrine, getMoveReachableCities, getThreatClock, getOwnedGeneralRoster, getFactionGimmick, getGeneralTrait } from '../engine/v6.js';
 import { getActivePromiseSummary, getPendingHeroinePromise, HEROINE_PROMISE_SPECS } from '../engine/promises.js';
 import { t, nationLabel } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -297,7 +297,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const canAtk = !isMine && targetMap.has(sel.id);
   const atkChk = canAtk ? canStartBattle(s, sel.id) : { ok: false, msg: '' };
   const ownedCount = getOwnedCities(s, s.playerNation).length;
-  const expRec = getExpectedRecruit(s);
+  const expRec = getExpectedRecruit(s, sel.id);
   const promSum = getActivePromiseSummary(s);
   const activeYeonProm = (s.promises || []).find((p) => p.kind === 'yeona_pow' && p.era === s.era && (p.status === 'offered' || p.status === 'refused'));
   const cityHProm = !activeYeonProm ? getPendingHeroinePromise(s, sel.origin) : null;
@@ -554,7 +554,8 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
   const wallPct = Math.round(Math.max(0, Math.min(100, (sel.wall / Math.max(1, sel.maxWall)) * 100)));
   const loyalPct = Math.round(Math.max(0, Math.min(100, sel.loyal)));
   const selIsSiege = sel.terrain === '성곽' || sel.terrain === '고딕성' || (sel.capital && sel.wall > 25);
-  const bEst = Math.max(700, Math.round(selGarrison * 0.95 + selOwnerState.troops * 0.35 + (selIsSiege ? sel.wall * 6 : 0)));
+  const estWall = selIsSiege ? Math.max(10, sel.wall - (hasDoctrine(s, 'esp_1') ? 18 : 0)) : 0;
+  const bEst = Math.max(700, Math.round(selGarrison * 0.95 + selOwnerState.troops * 0.35 + (selIsSiege ? estWall * 6 : 0)));
   const aEst = Math.max(400, Math.round(pnState.troops * (selPincer.count >= 2 ? 1 + selPincer.bonusPct / 100 : 1)));
   const oddsRatio = aEst / Math.max(1, bEst);
   const oddsLabel = oddsRatio >= 1.25 ? '우세' : oddsRatio >= 0.85 ? '박빙' : '고전';
@@ -621,7 +622,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
 
         ${moveFromCity != null ? `
           <div class="raid-alert-bar move-mode-bar glass-4">
-            <span>${ico('arrow', 13)} <strong>${esc(s.cities[moveFromCity]?.name || '')}</strong> 군단 이동: 목적지 아군 거점 클릭</span>
+            <span>${ico('arrow', 13)} <strong>${esc(s.cities[moveFromCity]?.name || '')}</strong> 군단 이동(${hasDoctrine(s, 'mob_1') ? '최대 2칸' : '인접'}): 목적지 아군 거점 클릭</span>
             <button class="mini-pill" data-act="cancel-move">취소</button>
           </div>
         ` : targets.length ? `
@@ -639,7 +640,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
           <div class="mission-strip glass-2" aria-label="단기 임무 및 위협">
             ${missions.slice(0, 2).map((ms) => {
               const left = Math.max(0, ms.dueAt - s.t);
-              const clickAttr = ms.kind === 'capture' ? `data-act="select-city" data-id="${ms.targetCityId}"` : (ms.kind === 'doctrine' ? `data-act="open-doctrine"` : '');
+              const clickAttr = ms.kind === 'capture' ? `data-act="select-city" data-id="${ms.targetCityId}"` : (ms.kind === 'doctrine' ? `data-act="open-doctrine"` : (ms.kind === 'spec' ? `data-act="jump-spec-city"` : ''));
               return `<button class="ms-chip" ${clickAttr} title="보상: 금+${ms.gold} · 군략+${ms.tech}"><span>목표</span> ${esc(ms.title)} <small>${left}턴</small></button>`;
             }).join('')}
             ${threat ? `<span class="threat-pill ${threat.level}">${esc(threat.text)}</span>` : ''}
@@ -727,8 +728,9 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
                 <button class="mini-pill sp-btn ${sel.spec === sp.id ? 'on' : ''}" data-act="spec-city" data-id="${sel.id}" data-spec="${sp.id}" style="--sp-c:${sp.color}" title="${esc(sp.label)} (금 ${sp.gold}) · ${esc(sp.desc)}" ${sel.spec === sp.id || s.dayAP <= 0 || s.gold < sp.gold ? 'disabled' : ''}>${sp.badge}·${sp.label}</button>
               `).join('')}
             </div>
+            <div class="spec-hint">${sel.spec && CITY_SPECS[sel.spec] ? `<strong>${esc(CITY_SPECS[sel.spec].label)}</strong> · ${esc(CITY_SPECS[sel.spec].desc)}` : '요새(700) · 병영(650) · 상단(600) · 공방(850)'}</div>
             <div class="gov-row">
-              <span class="gov-lbl">태수: <strong>${sel.governor ? `${esc(sel.governor)} (${esc(getGeneralTrait(sel.governor).label)})` : '미배치'}</strong></span>
+              <span class="gov-lbl">태수: <strong>${sel.governor ? `${esc(sel.governor)} (${esc(getGeneralTrait(sel.governor).label)})` : '미배치'}</strong>${sel.governor ? ` · ${esc(getGeneralTrait(sel.governor).govDesc)}` : ''}</span>
               <button class="mini-pill" data-act="cycle-gov" data-id="${sel.id}" title="${sel.governor ? esc(getGeneralTrait(sel.governor).govDesc) : '보유 장수를 태수로 배치'}">${genRoster.length ? '교체' : '없음'}</button>
             </div>
           ` : ''}

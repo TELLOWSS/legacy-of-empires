@@ -610,6 +610,12 @@ function handleAction(el) {
   if (act === 'break-ally') { doBreakAlliance(S, Number(el.dataset.id)); renderApp(); return; }
   if (act === 'open-diplo') { S.modal = { type: 'diplomacy' }; sound.sfx('click'); renderApp(); return; }
   if (act === 'open-doctrine') { ensureV6State(S); S.modal = { type: 'doctrine' }; sound.sfx('click'); renderApp(); return; }
+  if (act === 'jump-spec-city') {
+    const owned = getOwnedCities(S, S.playerNation);
+    const tgt = owned.find((c) => !c.spec) || owned[0];
+    if (tgt) { S.selectedCity = tgt.id; UI.mobileInsOpen = true; sound.sfx('click'); toast(`${tgt.name} 선택 — 특화 버튼을 눌러 건설하세요`); }
+    renderApp(); return;
+  }
   if (act === 'spec-city') {
     const r = setCitySpec(S, Number(el.dataset.id), el.dataset.spec);
     if (r.ok) { sound.sfx('bell'); toast(`[${r.spec.label}] 특화 완공!`); saveWarn(autoSave(S)); }
@@ -740,9 +746,10 @@ function handleAction(el) {
   if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
   if (act === 'next-season') {
     UI.moveFromCity = null;
-    nextSeason(S);
+    const ns = nextSeason(S);
     const L = S.lastLedger;
-    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}`);
+    const mDone = ns?.missionsDone?.length ? ` · ★ 임무 완료(${ns.missionsDone.map((m) => m.title).join(', ')})` : '';
+    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}${mDone}`);
     renderApp(); return;
   }
 

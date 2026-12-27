@@ -1214,7 +1214,7 @@ kbd {
   .title-center-stage { padding: 2px 0; }
   .hero-faction-card { grid-template-columns: 126px 1fr; max-height: 176px; width: 100%; }
   .hero-portrait-frame { min-height: 0; max-height: 176px; height: 100%; }
-  .hero-region-pill { top: 6px; left: 6px; font-size: 9.5px; padding: 2px 6px; }
+  .hero-region-pill { top: 6px; left: 6px; font-size: 10px; padding: 2px 6px; }
   .hero-faction-info { padding: 7px 11px; gap: 4px; justify-content: space-between; }
   .hero-crest-row { gap: 8px; }
   .hero-crest-row svg { width: 22px; height: 22px; flex-shrink: 0; }
@@ -1222,7 +1222,7 @@ kbd {
   .hero-crest-row .muted { font-size: 10.5px; }
   .hero-fantasy { font-size: 11px; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .hero-meta-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .hero-meta-grid .k { font-size: 9.5px; }
+  .hero-meta-grid .k { font-size: 10px; }
   .hero-meta-grid strong { font-size: 11px; white-space: nowrap; }
   .hero-cta-row { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 2px; }
   .hero-cta-row > button { padding: 5px 12px; font-size: 11.5px; min-height: 32px; white-space: nowrap; }
@@ -1235,7 +1235,7 @@ kbd {
   .deck-top svg { width: 14px; height: 14px; flex-shrink: 0; }
   .deck-top strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .deck-sub { display: none; }
-  .deck-heroine { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deck-heroine { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .title-footer { display: none; }
   .topbar { flex-wrap: nowrap; padding: max(3px, var(--sat)) max(8px, var(--sar)) 3px max(8px, var(--sal)); gap: 4px; overflow: hidden; }
   .top-nav { display: flex; gap: 2px; flex-shrink: 0; }
@@ -1963,4 +1963,14 @@ kbd {
   .hof-row { grid-template-columns: 30px 1fr auto auto; font-size: 11px; padding: 4px 7px; }
   .gimmick-sm { font-size: 10.5px; }
 }
+.spec-hint { font-size: 10.5px; color: var(--muted); line-height: 1.3; padding: 1px 2px 0; }
+.spec-hint strong { color: var(--gold-soft); }
+.gov-tag {
+  display: inline-block; vertical-align: middle; margin-left: 2px;
+  padding: 1px 5px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  color: #96f0d3; background: rgba(20,56,44,0.9); border: 1px solid rgba(94,201,167,0.45);
+}
+.dc-req { font-style: normal; color: #ffcf87; font-weight: 700; }
+.br-missions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+
 

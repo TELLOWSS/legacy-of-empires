@@ -636,7 +636,7 @@ export function executeGambit(s, gambitId) {
       ln.lastFoeLoss = k; ln.lastAllyLoss = 0; d += k;
     }
     b.em = Math.max(0, b.em - Math.round(18 * tMult));
-    isGreen = !!(getFactionGimmick(s.playerNation).freeFire);
+    isGreen = !!(getFactionGimmick(s.playerNation).freeFire || s.equippedWeapon === 'wp_greekfire' || hasDoctrine(s, 'siege_2'));
     note = `계략 [화공] 적 −${d} · 사기 붕괴!`;
     sound.sfx('greekfire');
   } else if (gambitId === 'rock') {
@@ -794,6 +794,7 @@ function finishBattle(s, win, retreated = false) {
     if (win) {
       s.battlesWon = (s.battlesWon || 0) + 1;
       s.techPts = (s.techPts || 0) + 6;
+      s.lastBattleReport.techGain = 6;
       s.gold += 720; s.prestige = clamp(s.prestige + 10); city.loyal = clamp(city.loyal + 10);
       pushChronicle(s, 'war', `${city.name} 수성 승! (금 +720 · 군략 +6)`);
       pushLog(s, `${city.name} 수성 성공 +720금 · 군략+6`);
@@ -802,6 +803,7 @@ function finishBattle(s, win, retreated = false) {
       s.prestige = clamp(s.prestige - 10);
       if (getOwnedCities(s, s.playerNation).length > 1) {
         city.owner = b.enemyNationId; city.revolt = 15; city.loyal = 62; enemy.alive = true;
+        city.spec = null; city.governor = null;
         city.army = splitArmyByMix(Math.max(400, Math.round(b.b * 0.5)), en.mix);
         syncNationTroopsFromCities(s, s.playerNation);
         syncNationTroopsFromCities(s, b.enemyNationId);
@@ -829,15 +831,19 @@ function finishBattle(s, win, retreated = false) {
     syncNationTroopsFromCities(s, s.playerNation);
     syncNationTroopsFromCities(s, prevOwner);
     const extraGold = gimmick.lootGold || 0;
+    const totalLootGold = lootGold + extraGold;
+    const techGain = city.capital ? 16 : 10;
     s.battlesWon = (s.battlesWon || 0) + 1;
-    s.techPts = (s.techPts || 0) + (city.capital ? 16 : 10);
-    s.gold += lootGold + extraGold; s.food += 550;
+    s.techPts = (s.techPts || 0) + techGain;
+    s.gold += totalLootGold; s.food += 550;
     s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9) + (gimmick.capturePrestige || 0));
-    s.lastBattleReport.lootGold = lootGold + extraGold;
-    s.lastBattleReport.techGain = city.capital ? 16 : 10;
+    s.lastBattleReport.lootGold = totalLootGold;
+    s.lastBattleReport.lootCav = gimmick.lootCav || 0;
+    s.lastBattleReport.techGain = techGain;
     enemy.alive = getOwnedCities(s, enemy.id).length > 0;
     grantAchievement(s, 'ACH_FIRST_CAPTURE');
-    checkMissions(s);
+    const doneMissions = checkMissions(s);
+    s.lastBattleReport.missionsDone = doneMissions;
 
     if ((city.region === 'silk' || city.region === 'west') && !s.revealedRegions.includes('west')) {
       s.revealedRegions.push('west');
@@ -861,7 +867,7 @@ function finishBattle(s, win, retreated = false) {
       if (up && (up.rarity === 'epic' || up.rarity === 'legendary')) s.pendingLoot = up;
     }
     const entry = b.mode === 'siege' && b.wall <= 0 ? 'breach' : 'open';
-    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold, foeDestroyed: !enemy.alive, isReunion, needsGate, entry };
+    s.pendingCaptureMeta = { cityId: city.id, heroineId: h.id, lootGold: totalLootGold, foeDestroyed: !enemy.alive, isReunion, needsGate, entry };
 
     s.lastBattleReport.heroineId = h.id;
     s.lastBattleReport.heroineName = h.name;
@@ -872,14 +878,14 @@ function finishBattle(s, win, retreated = false) {
     s.lastBattleReport.general = s.pendingGeneral ? { ...s.pendingGeneral } : null;
     s.lastBattleReport.generalResolved = false;
 
-    pushChronicle(s, 'war', `${pn.name}, ${city.name} 점령 (+${lootGold}금)`);
-    pushLog(s, `${city.name} 함락! 금 +${lootGold}${s.pendingLoot ? ` · ${s.pendingLoot.name}` : ''}`);
+    pushChronicle(s, 'war', `${pn.name}, ${city.name} 점령 (+${totalLootGold.toLocaleString()}금)`);
+    pushLog(s, `${city.name} 함락! 금 +${totalLootGold.toLocaleString()}${gimmick.lootCav ? ` · 기병+${gimmick.lootCav}` : ''}${s.pendingLoot ? ` · ${s.pendingLoot.name}` : ''}`);
     sound.sfx('win');
 
     if (s.warFirst) {
       s.modal = { type: 'battle_report' };
     } else if (city.capital) {
-      s.modal = { type: 'capital_fall', cityId: city.id, nationId: b.enemyNationId, heroineId: h.id, foeDestroyed: !enemy.alive, lootGold };
+      s.modal = { type: 'capital_fall', cityId: city.id, nationId: b.enemyNationId, heroineId: h.id, foeDestroyed: !enemy.alive, lootGold: totalLootGold };
     } else if (needsGate) {
       s.modal = { type: 'gate_choice', cityId: city.id, wall: b.wall, heroineId: h.id };
     } else if (isReunion) {
@@ -888,8 +894,12 @@ function finishBattle(s, win, retreated = false) {
       s.modal = { type: 'capture', ...s.pendingCaptureMeta };
     }
   } else {
+    if (b.mode === 'siege' && b.wall < city.wall) {
+      city.wall = Math.max(10, b.wall);
+      s.lastBattleReport.wallEnd = city.wall;
+    }
     s.prestige = clamp(s.prestige - 5);
-    pushLog(s, `${city.name} ${retreated ? '퇴각' : '패배'}`);
+    pushLog(s, `${city.name} ${retreated ? '퇴각' : '패배'}${b.mode === 'siege' && b.wallStart > city.wall ? ` (성벽 ${b.wallStart}→${city.wall})` : ''}`);
     sound.sfx('lose');
     if (s.warFirst) s.modal = { type: 'battle_report' };
   }

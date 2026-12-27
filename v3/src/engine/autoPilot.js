@@ -2,7 +2,8 @@
 import { NATIONS } from '../data/world.js';
 import { getAttackableTargets, getOwnedCities, defaultAutopilot, armyTotal, getCityPincerInfo } from './state.js';
 import { doRecruit, doFarm, doTrade, doFortify, doEnvoy, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, pacifyCity, setTax, applySeasonEventChoice, nextSeason } from './economy.js';
-import { startBattle, executeTactic, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall } from './combat.js';
+import { startBattle, executeTactic, executeGambit, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall } from './combat.js';
+import { DOCTRINES, hasDoctrine, setCitySpec, unlockDoctrine, assignGovernor, getOwnedGeneralRoster, getAvailableGambits } from './v6.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './relationship.js';
 import { resolveYeonhwaPromise, resolveHeroinePromise } from './promises.js';
 import { executeSuccession, resolveHeirYouthEvent } from './dynasty.js';
@@ -102,7 +103,7 @@ export function stepAutopilot(s) {
   if (s.modal) {
     const m = s.modal;
     const type = m.type;
-    if (type === 'decree' || type === 'help' || type === 'diplomacy' || type === 'meta_gallery') {
+    if (type === 'decree' || type === 'help' || type === 'diplomacy' || type === 'doctrine' || type === 'meta_gallery') {
       return { acted: false, paused: true, reason: '설정 창 열림' };
     }
     if (type === 'defeat' || type === 'victory' || type === 'coronation') {
@@ -215,6 +216,22 @@ export function stepAutopilot(s) {
   // 2. 전투 진행 중
   if (s.battle) {
     if (s.activeTab !== 'battle') s.activeTab = 'battle';
+    if (!s.battle.gambitUsed && s.battle.round >= 1 && s.battle.em >= 40) {
+      const avail = getAvailableGambits(s, s.battle).filter((x) => x.ok);
+      const pickG = avail.find((x) => x.id === 'fire') || avail.find((x) => x.id === 'rock') || avail.find((x) => x.id === 'rally');
+      if (pickG) {
+        const rg = executeGambit(s, pickG.id);
+        if (rg.ok) {
+          const cmd = pickG.label;
+          const fxInfo = s.battle?.last ? {
+            greekFire: !!s.battle.last.greekFire, duelWon: false, speed: s.battleSpeed || (ap.speed >= 2 ? 2 : 1),
+            equippedWeapon: s.equippedWeapon || null, terrain: s.battle.terrain, combo: s.battle.combo || 0,
+            allyNationId: s.playerNation, foeNationId: s.battle.enemyNationId, mode: s.battle.mode || 'siege', lanes: s.battle.lanes || null,
+          } : {};
+          return { acted: true, reason: `계략 · [${cmd}]`, fxCmd: cmd, fxInfo };
+        }
+      }
+    }
     const cmd = pickBattleTactic(s);
     const r = executeTactic(s, cmd);
     if (!r.ok) return { acted: false, paused: true, reason: r.msg || '전술 확인 필요' };
@@ -239,6 +256,25 @@ export function stepAutopilot(s) {
   // 3. 내정·방어·확장 (낮 AP)
   const owned = getOwnedCities(s, s.playerNation);
   const pTroops = s.nations[s.playerNation].troops;
+  // V6.0: 무료 명장 태수 자동 배치 (아직 미배치된 특화 거점 우선)
+  if (owned.length) {
+    const usedGovs = new Set(owned.map((c) => c.governor).filter(Boolean));
+    const idleGen = getOwnedGeneralRoster(s).find((g) => !usedGovs.has(g.name));
+    const govTarget = owned.find((c) => !c.governor && c.spec) || owned.find((c) => !c.governor && c.capital);
+    if (idleGen && govTarget) assignGovernor(s, govTarget.id, idleGen.name);
+  }
+  // V6.0: 여유 군략/자금으로 제국 교리 연구 (0 AP!)
+  const docPref = (s.gold < 2600 || ap.war === 'eco')
+    ? ['esp_1', 'esp_2', 'mob_1', 'mob_2', 'siege_1', 'siege_2']
+    : (ap.tactic === 'rush' ? ['mob_1', 'mob_2', 'siege_1', 'siege_2', 'esp_1', 'esp_2'] : ['siege_1', 'esp_2', 'esp_1', 'mob_1', 'siege_2', 'mob_2']);
+  for (const dId of docPref) {
+    if (hasDoctrine(s, dId)) continue;
+    const d = DOCTRINES.find((x) => x.id === dId);
+    if (d && (!d.req || hasDoctrine(s, d.req)) && (s.techPts || 0) >= d.tech && s.gold >= d.gold + 500) {
+      if (unlockDoctrine(s, d.id).ok) return { acted: true, reason: `교리 연구 · [${d.name}]` };
+      break;
+    }
+  }
   if (s.dayAP > 0) {
     // 반격 경보 최우선 처리
     if (s.raidAlert) {
@@ -274,6 +310,19 @@ export function stepAutopilot(s) {
     if (s.tax !== desiredTax) setTax(s, desiredTax);
     if (s.food < 1050 && s.gold >= 300 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 부족 · 둔전 개간' }; }
     if (s.gold < 480 && s.food >= 500 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '국고 부족 · 교역' }; }
+
+    // V6.0: 핵심 거점 특화 건설 (상단 우선으로 재정 강화, 요새/병영/공방 균형 배분)
+    const specCount = owned.filter((c) => c.spec).length;
+    const unspec = owned.find((c) => !c.spec && c.capital) || owned.find((c) => !c.spec);
+    if (unspec && s.gold >= 1650 && (specCount < Math.min(8, Math.ceil(owned.length * 0.6)))) {
+      const mktCount = owned.filter((c) => c.spec === 'market').length;
+      const specPick = (mktCount <= Math.floor(specCount / 2) || s.gold < 3200) ? 'market'
+        : (ap.war === 'defend' ? 'fort' : (owned.some((c) => c.spec === 'foundry') ? 'barracks' : 'foundry'));
+      if (setCitySpec(s, unspec.id, specPick).ok) {
+        s.activeTab = 'map';
+        return { acted: true, reason: `${unspec.name} 거점 특화 완공` };
+      }
+    }
 
     // 대연회 / 불가사의 증축 / 용병 고용 (황금 싱크 활용!)
     if (s.gold >= 5200 && (s.scandalHeat >= 35 || s.heroines.some((h) => h.open && h.jealousy >= 48))) {

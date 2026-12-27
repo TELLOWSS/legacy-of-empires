@@ -2,7 +2,7 @@
 import { NATIONS, TERRAIN_MOD } from '../data/world.js';
 import { RELIC_BY_ID } from '../data/relics.js';
 import { TACTICS, FACTION_ULTS, FORMATIONS } from '../engine/combat.js';
-import { getGeneralTrait, getAvailableGambits } from '../engine/v6.js';
+import { getGeneralTrait, getAvailableGambits, getFactionGimmick } from '../engine/v6.js';
 import { esc } from '../engine/state.js';
 import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
@@ -330,7 +330,7 @@ export function renderBattleView(s) {
             matchCls = 't-win'; matchLbl = '<span class="match-tag win">성벽</span>';
           }
           return `
-            <button class="tactic-btn ${isBonus ? 'bonus' : ''} ${tc.id === '공성' && wp?.effect?.greekFire ? 'greek' : ''} ${matchCls}" data-act="tactic" data-cmd="${tc.id}" ${disabled ? 'disabled' : ''}>
+            <button class="tactic-btn ${isBonus ? 'bonus' : ''} ${tc.id === '공성' && (wp?.effect?.greekFire || getFactionGimmick(s.playerNation).freeFire) ? 'greek' : ''} ${matchCls}" data-act="tactic" data-cmd="${tc.id}" ${disabled ? 'disabled' : ''}>
               ${matchLbl}
               <div class="tb-top"><kbd>${tc.key}</kbd><strong>${esc(tc.label)}</strong></div>
               <span class="tb-sub">${esc(tc.sub)}</span>

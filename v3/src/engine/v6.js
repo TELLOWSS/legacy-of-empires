@@ -207,10 +207,27 @@ export function getMoveReachableCities(s, fromId) {
   return out;
 }
 
+export function isFlankGovernorNearby(s, city) {
+  if (!city || city.owner !== s.playerNation) return false;
+  if (city.governor && getGeneralTrait(city.governor).id === 'flank') return true;
+  return (ADJ[city.id] || []).some((e) => {
+    const nb = s.cities[e.to];
+    return nb && nb.owner === s.playerNation && nb.governor && getGeneralTrait(nb.governor).id === 'flank';
+  });
+}
+
+export function getGovernorCityMap(s) {
+  const map = {};
+  for (const c of (s.cities || [])) {
+    if (c.owner === s.playerNation && c.governor) map[c.governor] = c.name;
+  }
+  return map;
+}
+
 export function getAvailableGambits(s, battle) {
   if (!battle) return [];
   const g = getFactionGimmick(s.playerNation);
-  const fireOk = !!(g.freeFire || hasDoctrine(s, 'siege_2') || ['평원', '사막', '성곽'].includes(battle.terrain));
+  const fireOk = !!(g.freeFire || hasDoctrine(s, 'siege_2') || s.equippedWeapon === 'wp_greekfire' || ['평원', '사막', '성곽'].includes(battle.terrain));
   const rockOk = !!(hasDoctrine(s, 'siege_1') || ['산악', '고딕성'].includes(battle.terrain));
   return [
     { id: 'fire', label: '화공', ok: fireOk && !battle.gambitUsed, desc: '전 레인 화염 14% · 적사기−18' },
@@ -288,6 +305,10 @@ export function checkMissions(s) {
   const keep = [];
 
   for (const m of s.missions) {
+    if (m.kind === 'capture') {
+      const tc = s.cities[m.targetCityId];
+      if (!tc || s.nations[tc.owner]?.ally) continue;
+    }
     let ok = false;
     if (m.kind === 'capture') ok = s.cities[m.targetCityId]?.owner === s.playerNation;
     else if (m.kind === 'spec') ok = owned.filter((c) => c.spec).length >= m.targetCount;
@@ -361,6 +382,19 @@ export function applyCitySpecsOnSeason(s) {
     const govTrait = c.governor ? getGeneralTrait(c.governor) : null;
     if (c.spec === 'fort') c.wall = Math.min(c.maxWall, c.wall + 8);
     if (govTrait?.id === 'guard') c.wall = Math.min(c.maxWall, c.wall + 8);
+    if (govTrait?.id === 'flank') {
+      c.loyal = clamp(c.loyal + 2);
+      c.army.cav = (c.army.cav || 0) + 20;
+      bonusTroops += 20;
+      for (const e of (ADJ[c.id] || [])) {
+        const nb = s.cities[e.to];
+        if (nb && nb.owner === s.playerNation) {
+          nb.loyal = clamp(nb.loyal + 2);
+          nb.army.cav = (nb.army.cav || 0) + 15;
+          bonusTroops += 15;
+        }
+      }
+    }
     if (c.spec === 'barracks') {
       const add = Math.round(110 * (govTrait?.id === 'charge' ? 1.15 : 1));
       c.army.inf = (c.army.inf || 0) + Math.round(add * 0.55);
