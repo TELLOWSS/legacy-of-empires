@@ -816,10 +816,10 @@ document.addEventListener('mousemove', (e) => {
   const node = e.target.closest?.('.map-node[data-tip]');
   if (tipEl) {
     if (node) {
-      const [name, owner, terrain, wall, pop] = node.dataset.tip.split('|');
-      tipEl.innerHTML = `<strong>${name}</strong> · ${owner}<br>${terrain} · ${wall} · 인구 ${pop}`;
-      tipEl.style.left = `${Math.min(window.innerWidth - 230, e.clientX + 14)}px`;
-      tipEl.style.top = `${Math.max(60, e.clientY - 46)}px`;
+      const [name, owner, terrain, wall, extra] = node.dataset.tip.split('|');
+      tipEl.innerHTML = `<div class="tip-top"><strong>${name}</strong><span>${owner}</span></div><div class="tip-sub">${terrain}</div><div class="tip-meta">${wall} · ${extra}</div>`;
+      tipEl.style.left = `${Math.min(window.innerWidth - 236, e.clientX + 14)}px`;
+      tipEl.style.top = `${Math.max(60, e.clientY - 58)}px`;
       tipEl.hidden = false;
     } else tipEl.hidden = true;
   }
