@@ -186,7 +186,9 @@ export function renderCourtView(s) {
               ${ownedGifts.map(({ relic, cnt }) => {
                 const fav = relic.favFor === h.id;
                 const rm = RARITY_META[relic.rarity];
+                const gIco = window.ASSETS?.relics?.[relic.id];
                 return `<button class="gift-chip ${fav ? 'fav' : ''}" style="--rc:${rm.color}" data-act="gift" data-hid="${h.id}" data-rid="${relic.id}" ${!h.open || h.estranged ? 'disabled' : ''}>
+                  ${gIco ? `<img class="wp-mini-ico" src="${gIco}" alt="${esc(relic.name)}" loading="lazy" decoding="async" />` : ''}
                   <span>${esc(relic.name)} ×${cnt}</span>
                   ${fav ? `<b class="fav-tag">취향 저격!</b>` : `<small>${rm.label}</small>`}
                 </button>`;

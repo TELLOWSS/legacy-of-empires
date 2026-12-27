@@ -45,16 +45,13 @@ const reducedMotion = () =>
 
 const cultureKey = (nationId) => (nationId <= 4 ? 'east' : nationId === 5 ? 'silk' : 'west');
 
-function getUnitSprite(nationId, role) {
+function getUnitSprite(nationId, role, isAlly = false) {
   const bucket = typeof window !== 'undefined' ? window.ASSETS?.units : null;
   if (!bucket) return null;
   const cul = cultureKey(nationId);
-  const candidates = [
-    `n${nationId}_${role}`,
-    `${cul}_${role}`,
-    `east_${role}`,
-    `west_${role}`,
-  ];
+  const candidates = (role === 'siege' && isAlly && fxAction.equippedWeapon === 'wp_greekfire')
+    ? ['west_siege', `n${nationId}_siege`, `${cul}_siege`, 'east_siege']
+    : [`n${nationId}_${role}`, `${cul}_${role}`, 'east_' + role, 'west_' + role];
   const srcKey = candidates.find((k) => bucket[k]);
   if (!srcKey) return null;
   if (!spriteCache.has(srcKey)) {
@@ -140,34 +137,35 @@ export function triggerBattleFx(cmd, opts = {}) {
   const cx = w * 0.5;
   const dustRgb = dustColorForTerrain(fxAction.terrain);
 
-  // Terrain-tinted dust plumes
-  for (let i = 0; i < 18; i++) {
+  // Terrain-tinted dust plumes (soft ground haze)
+  for (let i = 0; i < 14; i++) {
     fxDust.push({
-      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.22 + Math.random() * 0.54),
-      y: h * (0.64 + Math.random() * 0.10),
-      vx: (Math.random() - 0.5) * 95,
-      vy: -18 - Math.random() * 44,
-      r: 10 + Math.random() * 15,
-      life: 0.72 + Math.random() * 0.45,
-      maxLife: 1.17,
+      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.18 + Math.random() * 0.62),
+      y: h * (0.66 + Math.random() * 0.10),
+      vx: (Math.random() - 0.5) * 65,
+      vy: -10 - Math.random() * 26,
+      r: 18 + Math.random() * 24,
+      life: 0.9 + Math.random() * 0.55,
+      maxLife: 1.45,
       rgb: dustRgb,
     });
   }
 
   if (cmd === '화살') {
-    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f6e0a2';
-    for (let i = 0; i < 46; i++) {
+    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f2dca4';
+    for (let i = 0; i < 42; i++) {
       fxParticles.push({
         kind: 'arrow',
-        x: w * (0.14 + Math.random() * 0.18),
-        y: h * (0.34 + Math.random() * 0.14),
-        vx: (480 + Math.random() * 260) * speed,
-        vy: (-220 - Math.random() * 120) * speed,
-        g: 490 * speed,
-        life: 0.65 + Math.random() * 0.35,
-        maxLife: 1.0,
-        color: i % 3 === 0 ? arrowCol : '#ff9f6e',
-        len: 17 + Math.random() * 11,
+        delay: (i % 7) * 0.045 + Math.random() * 0.05,
+        x: w * (0.09 + Math.random() * 0.13),
+        y: h * (0.56 + (Math.random() - 0.5) * 0.12),
+        vx: (460 + Math.random() * 240) * speed,
+        vy: (-260 - Math.random() * 110) * speed,
+        g: 520 * speed,
+        life: 0.72 + Math.random() * 0.34,
+        maxLife: 1.06,
+        color: i % 4 === 0 ? arrowCol : '#d9c39b',
+        len: 20 + Math.random() * 10,
         decal: i % 5 === 0,
       });
     }
@@ -286,16 +284,22 @@ export function triggerBattleFx(cmd, opts = {}) {
 // ---------- 정밀 중세 병종 렌더러 (유화 스프라이트 우선 + 세력 실루엣 폴백) ----------
 
 function drawShadow(ctx, rx, ry, color = null) {
-  ctx.fillStyle = 'rgba(0,0,0,0.44)';
+  const grad = ctx.createRadialGradient(0, 2, rx * 0.1, 0, 2, rx);
+  grad.addColorStop(0, 'rgba(0,0,0,0.62)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.scale(1, ry / Math.max(1, rx));
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2);
+  ctx.arc(0, (2 * rx) / Math.max(1, ry), rx, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
   if (color) {
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.ellipse(0, 2, rx * 1.12, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, rx * 1.04, ry * 1.08, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -304,23 +308,28 @@ function drawShadow(ctx, rx, ry, color = null) {
 function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(fallen ? dir * -0.45 : dir * 0.06);
-  ctx.strokeStyle = '#d9b56c';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
-  ctx.fillStyle = '#f2d99a';
-  ctx.beginPath(); ctx.arc(0, -46, 2.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = color;
+  ctx.rotate(fallen ? dir * -0.42 : dir * 0.04);
+  ctx.strokeStyle = '#a88a50';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -40); ctx.stroke();
+  ctx.fillStyle = '#e5cb8f';
+  ctx.beginPath(); ctx.moveTo(0, -45); ctx.lineTo(2, -40); ctx.lineTo(-2, -40); ctx.closePath(); ctx.fill();
+  const bGrad = ctx.createLinearGradient(0, -39, dir * 20, -29);
+  bGrad.addColorStop(0, color);
+  bGrad.addColorStop(1, 'rgba(18,16,14,0.88)');
+  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = bGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -43);
-  ctx.quadraticCurveTo(dir * 13, -43 + wave * 3.2, dir * 27, -39 - wave * 2.5);
-  ctx.lineTo(dir * 20, -33 + wave * 1.5);
-  ctx.lineTo(dir * 28, -28 + wave * 2.6);
-  ctx.quadraticCurveTo(dir * 13, -27 + wave * 2.2, 0, -29);
+  ctx.moveTo(0, -39);
+  ctx.quadraticCurveTo(dir * 9, -39 + wave * 2.2, dir * 20, -36 - wave * 1.8);
+  ctx.lineTo(dir * 14, -33 + wave * 1.0);
+  ctx.lineTo(dir * 20, -30 + wave * 1.8);
+  ctx.quadraticCurveTo(dir * 9, -29 + wave * 1.6, 0, -30);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(246,226,174,0.65)';
-  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = '#d9b56c';
+  ctx.lineWidth = 0.7;
   ctx.stroke();
   ctx.restore();
 }
@@ -332,7 +341,7 @@ function drawSpriteSoldier(ctx, img, x, y, color, dir, phase, role, scale = 1, s
   const bob = isRout ? Math.sin(phase * 2.2) * 1.6 : Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.2);
   const breath = 1 + Math.sin(phase) * 0.018;
   const tilt = isAttack ? dir * 0.11 : isGuard ? -dir * 0.06 : isRout ? -dir * 0.14 : 0;
-  const drawH = (role === 'siege' ? 62 : role === 'cavalry' ? 58 : 50) * scale;
+  const drawH = (role === 'siege' ? 68 : role === 'cavalry' ? 62 : 52) * scale;
   const drawW = drawH;
 
   ctx.save();
@@ -429,45 +438,46 @@ function drawUnitRegiment(ctx, x, y, color, nationId, ratio, morale, isAlly, rol
   const wave = Math.sin(time * 4.2 + x * 0.03);
   const fallen = ratio < 0.30 || morale <= 30;
   const effState = fallen && state === 'idle' ? 'rout' : state;
-  const sprite = getUnitSprite(nationId, role);
+  const sprite = getUnitSprite(nationId, role, isAlly);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scaleFactor, scaleFactor);
   if (role === 'siege') {
-    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.15, effState, hitFlash);
+    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.18, effState, hitFlash);
     else drawProceduralSoldier(ctx, 0, 0, color, dir, time * 4.2, 'siege', effState, hitFlash);
-    drawBanner(ctx, -dir * 22, -4, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * 26, -6, color, dir, wave, fallen);
   } else {
     const count = sprite
       ? (role === 'cavalry' ? Math.max(2, Math.round(ratio * 3)) : Math.max(2, Math.round(ratio * 3)))
       : (role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6)));
-    const spacingX = sprite ? 24 : (role === 'cavalry' ? 19 : 11.5);
+    const spacingX = sprite ? (role === 'cavalry' ? 28 : 22) : (role === 'cavalry' ? 19 : 11.5);
     for (let i = 0; i < count; i++) {
       const row = i % 2;
       const col = Math.floor(i / 2);
       const sx = -dir * col * spacingX + (row === 1 ? dir * 8 : -dir * 4);
-      const sy = row === 0 ? -5 : 7;
+      const sy = row === 0 ? -7 : 6;
+      const depthSc = row === 0 ? 0.90 : 1.02;
       const phase = time * (role === 'cavalry' ? 9.5 : 5.2) + i * 0.9;
-      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, 1.0, effState, hitFlash);
+      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, depthSc, effState, hitFlash);
       else drawProceduralSoldier(ctx, sx, sy, color, dir, phase, role, effState, hitFlash);
     }
-    drawBanner(ctx, -dir * (sprite ? 26 : 18), -8, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * (sprite ? 28 : 18), -8, color, dir, wave, fallen);
   }
   ctx.restore();
 
-  // Crisp unit nameplate
+  // Minimal museum-style nameplate
   ctx.save();
   const compact = scaleFactor < 0.95;
-  ctx.font = `bold ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
+  ctx.font = `600 ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
   ctx.textAlign = 'center';
-  const pw = compact ? 44 : 54;
-  ctx.fillStyle = 'rgba(10,12,18,0.88)';
-  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 15), pw, compact ? 15 : 17, 5); ctx.fill();
-  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.75)' : 'rgba(226,189,109,0.52)';
-  ctx.lineWidth = 0.9; ctx.stroke();
-  ctx.fillStyle = fallen ? '#ffb3b3' : '#f8eed9';
-  ctx.fillText(label, x, y + (compact ? 22 : 27));
+  const pw = compact ? 40 : 50;
+  ctx.fillStyle = 'rgba(8,9,13,0.72)';
+  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 14), pw, compact ? 14 : 16, 3); ctx.fill();
+  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.55)' : 'rgba(226,189,109,0.34)';
+  ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.fillStyle = fallen ? '#ffb3b3' : '#ede1c8';
+  ctx.fillText(label, x, y + (compact ? 21 : 25.5));
   ctx.restore();
 }
 
@@ -488,6 +498,15 @@ function drawFrame(c, dt) {
   ctx.save();
   ctx.clearRect(0, 0, w, h);
 
+  // Subtle horizon mist & edge vignette to unify painted sprites with battlefield plate
+  const mistY = h * 0.60;
+  const mistGrad = ctx.createLinearGradient(0, mistY - 56, 0, h);
+  mistGrad.addColorStop(0, 'rgba(18,16,14,0)');
+  mistGrad.addColorStop(0.45, 'rgba(32,26,20,0.20)');
+  mistGrad.addColorStop(1, 'rgba(6,7,10,0.48)');
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, mistY - 56, w, h - (mistY - 56));
+
   // Camera shake on heavy clashes
   if (fxAction.shake > 0.2) {
     const sx = Math.sin(fxAction.time * 75 + fxAction.shakeSeed) * fxAction.shake;
@@ -501,25 +520,30 @@ function drawFrame(c, dt) {
   // Lingering battlefield decals (arrows & rubble left behind!)
   for (const dc of fxDecals) {
     ctx.save();
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.50;
     if (dc.kind === 'arrow') {
       ctx.translate(dc.x, dc.y);
       ctx.rotate(dc.ang);
-      ctx.strokeStyle = '#d7be8f'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(2, 0); ctx.stroke();
+      ctx.strokeStyle = '#c8b082'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(2, 0); ctx.stroke();
     } else {
-      ctx.fillStyle = '#756a5d';
+      ctx.fillStyle = '#6c6257';
       ctx.fillRect(dc.x, dc.y, dc.r, dc.r * 0.7);
     }
     ctx.restore();
   }
 
-  // Terrain-matched dust
+  // Terrain-matched soft radial-gradient ground haze
   fxDust = fxDust.filter((d) => d.life > 0);
   for (const d of fxDust) {
-    const a = (d.life / d.maxLife) * 0.28;
-    ctx.fillStyle = `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - (d.life / d.maxLife) * 0.4), 0, Math.PI * 2); ctx.fill();
+    const ratio = d.life / d.maxLife;
+    const rad = d.r * (1.45 - ratio * 0.45);
+    const a = ratio * 0.22;
+    const g = ctx.createRadialGradient(d.x, d.y, rad * 0.1, d.x, d.y, rad);
+    g.addColorStop(0, `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`);
+    g.addColorStop(1, `rgba(${d.rgb || '182,154,118'},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(d.x, d.y, rad, 0, Math.PI * 2); ctx.fill();
     d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
   }
 
@@ -536,8 +560,8 @@ function drawFrame(c, dt) {
   const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
   if (h >= 580 && w >= 900) {
-    const baseY = h * 0.70;
-    const sc = 1.18;
+    const baseY = h * 0.72;
+    const sc = 1.24;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.18 + flankShiftX + allyRecoil, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병단', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.28 + chargeShift + allyRecoil, baseY + 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병대', fxAction.time, sc, (fxAction.cmd === '돌격' || fxAction.cmd === '방어' || fxAction.cmd === '필살기') ? allyState : 'idle', fxAction.allyHitFlash);
@@ -574,11 +598,11 @@ function drawFrame(c, dt) {
     const p = 1 - rg.life / rg.maxLife;
     const radius = rg.r + (rg.maxR - rg.r) * p;
     ctx.save();
-    ctx.globalAlpha = (1 - p) * 0.72;
+    ctx.globalAlpha = (1 - p) * 0.62;
     ctx.strokeStyle = rg.color;
-    ctx.lineWidth = Math.max(1, 5 * (1 - p));
+    ctx.lineWidth = Math.max(1, 4 * (1 - p));
     ctx.beginPath();
-    ctx.ellipse(rg.x, rg.y, radius, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(rg.x, rg.y, radius, radius * 0.36, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
     rg.life -= dt;
@@ -592,44 +616,54 @@ function drawFrame(c, dt) {
     ctx.translate(s.x, s.y); ctx.rotate(s.ang);
     ctx.strokeStyle = s.color;
     ctx.lineCap = 'round';
-    ctx.globalAlpha = a * 0.28;
-    ctx.lineWidth = 14 * a + 4;
+    ctx.globalAlpha = a * 0.24;
+    ctx.lineWidth = 12 * a + 3;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
-    ctx.globalAlpha = a;
-    ctx.lineWidth = 5 * a + 1.4;
+    ctx.globalAlpha = a * 0.92;
+    ctx.lineWidth = 4 * a + 1.2;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
     s.life -= dt;
   }
 
-  // Projectiles, flames, sparks, rubble (no shadowBlur for crisp 60fps on phones)
+  // Projectiles, flames, sparks, rubble (sleek tapered arrows with staggered release)
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
+    if (p.delay && p.delay > 0) { p.delay -= dt; continue; }
     const alpha = Math.max(0, p.life / p.maxLife);
     ctx.save();
     ctx.globalAlpha = alpha;
     if (p.kind === 'arrow') {
       ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
-      ctx.strokeStyle = p.color; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(-p.len, 0); ctx.lineTo(0, 0); ctx.stroke();
-      ctx.fillStyle = '#fff3d6';
-      ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fill();
+      const trail = ctx.createLinearGradient(-p.len * 1.9, 0, 2, 0);
+      trail.addColorStop(0, 'rgba(255,244,210,0)');
+      trail.addColorStop(1, p.color);
+      ctx.strokeStyle = trail; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-p.len * 1.9, 0); ctx.lineTo(0, 0); ctx.stroke();
+      ctx.strokeStyle = '#3a2d20'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-p.len, 0); ctx.lineTo(2, 0); ctx.stroke();
+      ctx.fillStyle = '#efe5d0';
+      ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(0, -1.7); ctx.lineTo(0, 1.7); ctx.closePath(); ctx.fill();
     } else if (p.kind === 'flame') {
-      const r = p.r * alpha + 1.5;
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = alpha * 0.32;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha;
+      const r = (p.r * (0.75 + (1 - alpha) * 0.9) + 4) * 1.45;
+      const g = ctx.createRadialGradient(p.x, p.y, r * 0.08, p.x, p.y, r);
+      g.addColorStop(0, '#fff4cc');
+      g.addColorStop(0.28, p.color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
     } else if (p.kind === 'rubble') {
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     } else {
       const r = p.r * alpha + 0.8;
       ctx.fillStyle = p.color;
-      ctx.globalAlpha = alpha * 0.30;
+      ctx.globalAlpha = alpha * 0.26;
       ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = alpha * 0.92;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();

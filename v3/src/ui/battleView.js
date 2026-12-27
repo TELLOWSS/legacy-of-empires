@@ -206,7 +206,10 @@ export function renderBattleView(s) {
 
       <div class="battle-arena">
         <div class="army-col ally">
-          <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
+          <div class="army-name-row">
+            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
+            <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
+          </div>
           <div class="unit-grid">
             ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>
@@ -224,20 +227,32 @@ export function renderBattleView(s) {
           ` : ''}
           ${isDuel ? `
             <div class="duel-vs-banner ${last.duelWon ? 'won' : 'lost'}">
+              ${window.ASSETS?.rulers?.[s.playerNation] || window.ASSETS?.rulers?.[b.enemyNationId] ? `
+                <div class="duel-portraits">
+                  ${window.ASSETS?.rulers?.[s.playerNation] ? `<img src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" style="--av-c:${pn.color}" />` : ''}
+                  <span>VS</span>
+                  ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" style="--av-c:${en.color}" />` : ''}
+                </div>` : ''}
               <div class="vs-names">${esc(b.allyGeneral)} <span>VS</span> ${esc(b.enemyGeneral)}</div>
               <strong>${last.duelWon ? '일기토 압승! 적 사기 붕괴!' : '일기토 패배!'}</strong>
             </div>
           ` : ''}
           ${last?.cmd === '필살기' ? `
             <div class="ult-cutin">
-              <span>${esc(b.allyGeneral)} · 비기 해방</span>
-              <strong>「${esc(last.ultName || ult.name)}」</strong>
+              ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="ult-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" style="--av-c:${pn.color}" />` : ''}
+              <div>
+                <span>${esc(b.allyGeneral)} · 비기 해방</span>
+                <strong>「${esc(last.ultName || ult.name)}」</strong>
+              </div>
             </div>
           ` : ''}
         </div>
 
         <div class="army-col foe">
-          <div class="army-name">${esc(b.enemyGeneral)} <span class="muted">(${esc(en.name)})</span></div>
+          <div class="army-name-row foe">
+            <div class="army-name">${esc(b.enemyGeneral)} <span class="muted">(${esc(en.name)})</span></div>
+            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
+          </div>
           <div class="unit-grid">
             ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>

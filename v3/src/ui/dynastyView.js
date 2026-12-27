@@ -68,7 +68,10 @@ export function renderDynastyView(s) {
   <section class="dynasty-view">
     <div class="panel-card glass-2">
       <div class="panel-head-row">
-        <h3>${ico('dynasty', 17)} 황실 혈통 가계도 (제${s.era}대 · ${esc(s.ruler.name)} ${Math.floor(s.ruler.age)}세)</h3>
+        <div class="dyn-ruler-head">
+          ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="ruler-crest-img" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(s.ruler.name)}" loading="lazy" decoding="async" />` : ''}
+          <h3>${ico('dynasty', 17)} 황실 혈통 가계도 (제${s.era}대 · ${esc(s.ruler.name)} ${Math.floor(s.ruler.age)}세)</h3>
+        </div>
         <div class="ph-right">
           <span class="pill-soft">가보 정통성 +${hl.claim} / 세수 +${Math.round(hl.tax * 100)}%</span>
           <button class="btn ghost sm" data-act="fast-forward">${ico('arrow', 13)} 다음 사건까지 도약</button>

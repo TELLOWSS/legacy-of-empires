@@ -49,11 +49,29 @@ let toastTimer = null;
 let typeTimer = null;
 let apTimer = null;
 let apPaused = false;
+let lastWatchCaption = '';
 let activeTypeText = '';
 let activeTypeEl = null;
 
 function stopApTimer() {
   if (apTimer) { clearTimeout(apTimer); apTimer = null; }
+}
+
+function getAutopilotDelayMs(ap) {
+  const isWatch = ap.mode === 'watch';
+  const hasStoryModal = !!(S?.modal && ['cine_banter', 'cine_arc', 'night', 'capture', 'capture_reunion', 'capital_fall', 'scandal', 'general_fate', 'unbox', 'event', 'heir_youth', 'throne', 'gate_choice', 'victory', 'coronation', 'incoming_siege'].includes(S.modal.type));
+  const inBattle = !!(S?.battle && S.activeTab === 'battle');
+  if (isWatch) {
+    // Cinematic drama pacing: generous reading time for dialogue/modals, full animation time for battles
+    const base = hasStoryModal ? 3800 : inBattle ? 2200 : 1450;
+    const mult = ap.speed === 4 ? 0.34 : ap.speed === 2 ? 0.58 : 1;
+    const typingExtra = activeTypeEl && activeTypeText ? Math.min(2200, Math.round(activeTypeText.length * 14 * mult)) : 0;
+    return Math.round(base * mult) + typingExtra;
+  }
+  // Decree semi-auto pacing: brisk yet readable
+  if (hasStoryModal) return ap.speed === 4 ? 650 : ap.speed === 2 ? 1200 : 2100;
+  if (inBattle) return ap.speed === 4 ? 520 : ap.speed === 2 ? 920 : 1600;
+  return ap.speed === 4 ? 340 : ap.speed === 2 ? 700 : 1250;
 }
 
 function scheduleAutopilot() {
@@ -63,20 +81,22 @@ function scheduleAutopilot() {
   const ap = ensureAutopilot(S);
   if (ap.mode === 'manual') return;
   if (S.modal?.type === 'decree' || S.modal?.type === 'help' || S.modal?.type === 'diplomacy' || S.modal?.type === 'meta_gallery') return;
-  const ms = ap.speed === 4 ? 260 : ap.speed === 2 ? 560 : 1050;
+  const ms = getAutopilotDelayMs(ap);
   apTimer = setTimeout(() => {
     if (!S || apPaused) return;
     const res = stepAutopilot(S);
     if (res.paused || !res.acted) {
       apPaused = true;
       if (res.vibrate) haptic([40, 30, 60]);
+      lastWatchCaption = res.reason || '일시 정지';
       renderApp();
-      toast(`⏸ 반자동 정지 · ${res.reason}`);
+      toast(`⏸ 정지 · ${res.reason}`);
       return;
     }
+    if (res.reason) lastWatchCaption = res.reason;
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason && !conquest) toast(`칙령 · ${res.reason}`);
+    else if (res.reason && !conquest && ap.mode !== 'watch') toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -263,6 +283,20 @@ function renderApp() {
     </header>
 
     ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
+    ${(() => {
+      const ap = ensureAutopilot(S);
+      if (ap.mode !== 'watch') return '';
+      const modeTxt = apPaused ? '일시 정지' : '감상 중';
+      return `<div class="drama-bar glass-3 ${apPaused ? 'paused' : ''}">
+        <span class="db-dot"></span>
+        <span class="db-txt"><b>${modeTxt}</b>${lastWatchCaption ? ` · ${esc(lastWatchCaption)}` : ''}</span>
+        <div class="db-btns">
+          <button class="mini-pill" data-act="ap-cycle-speed">${ap.speed}×</button>
+          <button class="mini-pill" data-act="ap-toggle-pause">${apPaused ? '▶ 재개' : '⏸ 정지'}</button>
+          <button class="mini-pill" data-act="ap-manual">직접 조작</button>
+        </div>
+      </div>`;
+    })()}
 
     <main class="workspace">${body}</main>
 
@@ -443,13 +477,35 @@ function handleAction(el) {
     const ap = ensureAutopilot(S);
     ap.mode = el.dataset.v;
     apPaused = false;
+    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : '';
     saveWarn(autoSave(S));
-    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 오토 가동! (언제든 개입 가능)');
+    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 모드 가동! (상단 바에서 정지/배속 조절)');
     renderApp(); return;
   }
   if (act === 'ap-speed') {
     ensureAutopilot(S).speed = Number(el.dataset.v);
     saveWarn(autoSave(S)); renderApp(); return;
+  }
+  if (act === 'ap-cycle-speed') {
+    const ap = ensureAutopilot(S);
+    ap.speed = ap.speed === 1 ? 2 : ap.speed === 2 ? 4 : 1;
+    saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return;
+  }
+  if (act === 'ap-toggle-pause') {
+    apPaused = !apPaused;
+    if (apPaused) stopApTimer();
+    renderApp();
+    if (!apPaused) scheduleAutopilot();
+    return;
+  }
+  if (act === 'ap-manual') {
+    stopApTimer();
+    apPaused = false;
+    lastWatchCaption = '';
+    ensureAutopilot(S).mode = 'manual';
+    saveWarn(autoSave(S));
+    toast('직접 조작 모드로 전환했습니다.');
+    renderApp(); return;
   }
   if (act === 'ap-set') {
     ensureAutopilot(S)[el.dataset.k] = el.dataset.v;

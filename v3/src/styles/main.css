@@ -1459,3 +1459,69 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* V4.0 Sovereign & Commander Portraits + Greek-fire Unit Skins */
+.army-name-row { display: flex; align-items: center; gap: 7px; }
+.army-name-row.foe { justify-content: flex-end; }
+.cmdr-avatar {
+  width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 1.5px solid var(--av-c, var(--gold)); background: #0d0f15; flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+}
+.duel-portraits { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 5px; }
+.duel-portraits img {
+  width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--av-c, var(--gold));
+}
+.duel-portraits span { font-family: var(--font-serif); font-size: 13px; color: var(--gold); font-weight: 900; }
+.ult-cutin { display: inline-flex; align-items: center; gap: 10px; }
+.ult-avatar {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--av-c, var(--gold-soft)); flex-shrink: 0;
+}
+.dyn-ruler-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ruler-crest-img {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--gold); flex-shrink: 0; background: #0d0f15;
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  .cmdr-avatar { width: 24px; height: 24px; }
+}
+@media (max-width: 820px) and (min-height: 521px) {
+  .cmdr-avatar { width: 26px; height: 26px; }
+  .army-name-row.foe { flex-direction: row-reverse; justify-content: flex-end; }
+}
+
+/* V4.1 Atmospheric Battle Polish & Drama Watch Control Bar */
+.battle-stage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse at 50% 56%, transparent 38%, rgba(5,6,9,0.58) 100%);
+}
+.battle-view .unit-chip {
+  background: rgba(9,11,16,0.68) !important;
+  border-color: rgba(226,189,109,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.drama-bar {
+  display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  padding: 4px max(12px, var(--sar)) 4px max(12px, var(--sal));
+  border-radius: 0; border-left: 0; border-right: 0; border-top: 0;
+  border-bottom: 1px solid rgba(226,189,109,0.34);
+  background: linear-gradient(90deg, rgba(16,22,20,0.92), rgba(14,16,22,0.94));
+  font-size: 11.5px; color: var(--gold-soft); z-index: 38;
+}
+.drama-bar.paused {
+  background: linear-gradient(90deg, rgba(42,16,20,0.94), rgba(18,14,18,0.94));
+  border-bottom-color: rgba(224,106,114,0.5);
+}
+.db-dot { width: 7px; height: 7px; border-radius: 50%; background: #5ec9a7; box-shadow: 0 0 8px #5ec9a7; flex-shrink: 0; animation: softPulse 1.8s infinite; }
+.drama-bar.paused .db-dot { background: #ff8e96; box-shadow: 0 0 8px #ff8e96; animation: none; }
+.db-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #efe5d3; }
+.db-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.db-btns .mini-pill { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
+@media (max-width: 960px) and (max-height: 520px) {
+  .drama-bar { padding: 2px max(10px, var(--sar)) 2px max(10px, var(--sal)); font-size: 10.5px; }
+  .db-btns .mini-pill { min-height: 22px; padding: 1px 6px; font-size: 10px; }
+}
+
+

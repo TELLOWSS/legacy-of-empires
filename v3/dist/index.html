@@ -1479,6 +1479,72 @@ kbd {
   text-overflow: ellipsis;
 }
 
+/* V4.0 Sovereign & Commander Portraits + Greek-fire Unit Skins */
+.army-name-row { display: flex; align-items: center; gap: 7px; }
+.army-name-row.foe { justify-content: flex-end; }
+.cmdr-avatar {
+  width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 1.5px solid var(--av-c, var(--gold)); background: #0d0f15; flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+}
+.duel-portraits { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 5px; }
+.duel-portraits img {
+  width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--av-c, var(--gold));
+}
+.duel-portraits span { font-family: var(--font-serif); font-size: 13px; color: var(--gold); font-weight: 900; }
+.ult-cutin { display: inline-flex; align-items: center; gap: 10px; }
+.ult-avatar {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--av-c, var(--gold-soft)); flex-shrink: 0;
+}
+.dyn-ruler-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ruler-crest-img {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center 16%;
+  border: 2px solid var(--gold); flex-shrink: 0; background: #0d0f15;
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  .cmdr-avatar { width: 24px; height: 24px; }
+}
+@media (max-width: 820px) and (min-height: 521px) {
+  .cmdr-avatar { width: 26px; height: 26px; }
+  .army-name-row.foe { flex-direction: row-reverse; justify-content: flex-end; }
+}
+
+/* V4.1 Atmospheric Battle Polish & Drama Watch Control Bar */
+.battle-stage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse at 50% 56%, transparent 38%, rgba(5,6,9,0.58) 100%);
+}
+.battle-view .unit-chip {
+  background: rgba(9,11,16,0.68) !important;
+  border-color: rgba(226,189,109,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.drama-bar {
+  display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  padding: 4px max(12px, var(--sar)) 4px max(12px, var(--sal));
+  border-radius: 0; border-left: 0; border-right: 0; border-top: 0;
+  border-bottom: 1px solid rgba(226,189,109,0.34);
+  background: linear-gradient(90deg, rgba(16,22,20,0.92), rgba(14,16,22,0.94));
+  font-size: 11.5px; color: var(--gold-soft); z-index: 38;
+}
+.drama-bar.paused {
+  background: linear-gradient(90deg, rgba(42,16,20,0.94), rgba(18,14,18,0.94));
+  border-bottom-color: rgba(224,106,114,0.5);
+}
+.db-dot { width: 7px; height: 7px; border-radius: 50%; background: #5ec9a7; box-shadow: 0 0 8px #5ec9a7; flex-shrink: 0; animation: softPulse 1.8s infinite; }
+.drama-bar.paused .db-dot { background: #ff8e96; box-shadow: 0 0 8px #ff8e96; animation: none; }
+.db-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #efe5d3; }
+.db-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.db-btns .mini-pill { min-height: 26px; padding: 2px 8px; font-size: 10.5px; }
+@media (max-width: 960px) and (max-height: 520px) {
+  .drama-bar { padding: 2px max(10px, var(--sar)) 2px max(10px, var(--sal)); font-size: 10.5px; }
+  .db-btns .mini-pill { min-height: 22px; padding: 1px 6px; font-size: 10px; }
+}
+
+
+
 .conquest {
   position:fixed; inset:0; overflow:hidden; isolation:isolate; color:#f9efdf;
   background:#090909; font-family:var(--font-serif); word-break:keep-all;
@@ -1566,7 +1632,7 @@ kbd {
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"},"fields":{"desert":"assets/fields/field_desert.jpg","gothic":"assets/fields/field_gothic.jpg","mountain":"assets/fields/field_mountain.jpg","plain":"assets/fields/field_plain.jpg","snow":"assets/fields/field_snow.jpg"},"relics":{"wp_bow":"assets/relics/relic_wp_bow.jpg","wp_damascus":"assets/relics/relic_wp_damascus.jpg","wp_excal":"assets/relics/relic_wp_excal.jpg","wp_greekfire":"assets/relics/relic_wp_greekfire.jpg","wp_mace":"assets/relics/relic_wp_mace.jpg","wp_steed":"assets/relics/relic_wp_steed.jpg"},"units":{"east_archer":"assets/units/unit_east_archer.png","east_infantry":"assets/units/unit_east_infantry.png"},"rulers":{},"generals":{},"wonders":{}};
+window.ASSETS = {"bg":{"title":"assets/bg/title.webp","eurasia":"assets/bg/eurasia_map.jpg","map":"assets/bg/map.webp","field":"assets/bg/field.jpg","war":"assets/bg/war.jpg","night":"assets/bg/night.webp","fortressWall":"assets/bg/fortress_wall.png","lootChest":"assets/bg/loot_chest.png"},"heroines":{"0":"assets/heroines/heroine_0.jpg","1":"assets/heroines/heroine_1.jpg","2":"assets/heroines/heroine_2.jpg","3":"assets/heroines/heroine_3.jpg","4":"assets/heroines/heroine_4.jpg","5":"assets/heroines/heroine_5.jpg","6":"assets/heroines/heroine_6.jpg","7":"assets/heroines/heroine_7.jpg","8":"assets/heroines/heroine_8.jpg","9":"assets/heroines/heroine_9.jpg"},"cgs":{"0":"assets/cgs/cg_0.jpg","1":"assets/cgs/cg_1.jpg","2":"assets/cgs/cg_2.jpg","3":"assets/cgs/cg_3.jpg","4":"assets/cgs/cg_4.jpg","5":"assets/cgs/cg_5.jpg","6":"assets/cgs/cg_6.jpg","7":"assets/cgs/cg_7.jpg","8":"assets/cgs/cg_8.jpg","9":"assets/cgs/cg_9.jpg"},"fields":{"desert":"assets/fields/field_desert.jpg","gothic":"assets/fields/field_gothic.jpg","mountain":"assets/fields/field_mountain.jpg","plain":"assets/fields/field_plain.jpg","snow":"assets/fields/field_snow.jpg"},"relics":{"wp_bow":"assets/relics/relic_wp_bow.jpg","wp_damascus":"assets/relics/relic_wp_damascus.jpg","wp_excal":"assets/relics/relic_wp_excal.jpg","wp_greekfire":"assets/relics/relic_wp_greekfire.jpg","wp_mace":"assets/relics/relic_wp_mace.jpg","wp_steed":"assets/relics/relic_wp_steed.jpg"},"units":{"east_archer":"assets/units/unit_east_archer.png","east_cavalry":"assets/units/unit_east_cavalry.png","east_infantry":"assets/units/unit_east_infantry.png","east_siege":"assets/units/unit_east_siege.png","silk_archer":"assets/units/unit_silk_archer.png","silk_cavalry":"assets/units/unit_silk_cavalry.png","silk_infantry":"assets/units/unit_silk_infantry.png","silk_siege":"assets/units/unit_silk_siege.png","west_archer":"assets/units/unit_west_archer.png","west_cavalry":"assets/units/unit_west_cavalry.png","west_infantry":"assets/units/unit_west_infantry.png","west_siege":"assets/units/unit_west_siege.png"},"rulers":{"0":"assets/rulers/ruler_0.jpg","1":"assets/rulers/ruler_1.jpg","2":"assets/rulers/ruler_2.jpg"},"generals":{},"wonders":{}};
 window.BLOODLINE_AUDIO = {"title":"audio/bgm/title.ogg","map":"audio/bgm/map.ogg","battle":"audio/bgm/battle.ogg","court":"audio/bgm/court.ogg","h0_captured":"audio/voice/h0_captured.ogg","h0_talk_a":"audio/voice/h0_talk_a.ogg","h0_talk_b":"audio/voice/h0_talk_b.ogg","h1_home":"audio/voice/h1_home.ogg","h1_captured":"audio/voice/h1_captured.ogg","h1_talk":"audio/voice/h1_talk.ogg","h1_talk_a":"audio/voice/h1_talk_a.ogg","h1_talk_b":"audio/voice/h1_talk_b.ogg","h2_talk":"audio/voice/h2_talk.ogg","h2_talk_a":"audio/voice/h2_talk_a.ogg","h2_talk_b":"audio/voice/h2_talk_b.ogg"};
 </script>
 <script>
@@ -4872,6 +4938,7 @@ function finishBattle(s, win, retreated = false) {
     }
 
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 34; city.revolt = 42; city.revoltDue = null; city.occupied = true;
+    s.activeTab = 'map';
     const rivalBonusGold = b.isRival ? 600 : 0;
     s.gold += s.lastBattleReport.lootGold + rivalBonusGold; s.food += 550; s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9));
     s.lastBattleReport.lootGold += rivalBonusGold;
@@ -5638,9 +5705,21 @@ function stepAutopilot(s) {
     const cmd = pickBattleTactic(s);
     const r = executeTactic(s, cmd);
     if (!r.ok) return { acted: false, paused: true, reason: r.msg || '전술 확인 필요' };
-    const fxInfo = s.battle?.last ? { greekFire: !!s.battle.last.greekFire, duelWon: !!s.battle.last.duelWon, speed: s.battleSpeed || 2 } : {};
-    return { acted: !!r.ok, reason: `자동 전술 [${cmd}]`, fxCmd: cmd, fxInfo };
+    const fxInfo = s.battle?.last ? {
+      greekFire: !!s.battle.last.greekFire,
+      duelWon: !!s.battle.last.duelWon,
+      speed: s.battleSpeed || (ap.speed >= 2 ? 2 : 1),
+      equippedWeapon: s.equippedWeapon || null,
+      terrain: s.battle.terrain,
+      combo: s.battle.combo || 0,
+      allyNationId: s.playerNation,
+      foeNationId: s.battle.enemyNationId,
+    } : {};
+    return { acted: !!r.ok, reason: `전술 지휘 · [${cmd}]`, fxCmd: cmd, fxInfo };
   }
+
+  // 전투가 종료된 직후에는 절대 빈 전투 탭에 머무르지 않도록 전략 지도로 복귀
+  if (s.activeTab === 'battle') s.activeTab = 'map';
 
   // 3. 내정·방어·확장 (낮 AP)
   const owned = getOwnedCities(s, s.playerNation);
@@ -5648,6 +5727,7 @@ function stepAutopilot(s) {
   if (s.dayAP > 0) {
     // 반격 경보 최우선 처리
     if (s.raidAlert) {
+      s.activeTab = 'map';
       if (s.food >= 320 && resolveRaidDefense(s, 'fortify').ok) return { acted: true, reason: '반격 경보 자동 수비' };
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
@@ -5660,15 +5740,16 @@ function stepAutopilot(s) {
         ? resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows')
         : resolveHeroinePromise(s, pendProm.heroineId, ap.crisis === 'iron' ? 'b' : 'a');
       if (!resolved.ok) {
-        // AP 부족 등으로 현재 계절 처리 불가 시 무리하게 멈추지 않고 다음 행동으로 넘김
         if (s.dayAP <= 0) return { acted: false, paused: true, reason: resolved.msg };
       } else {
+        s.activeTab = 'court';
         return { acted: true, reason: `${pendProm.title} 자동 결단` };
       }
     }
     // 반란 임박 거점 위무
     const hotCity = owned.find((c) => c.revolt >= 62);
     if (hotCity && s.gold >= 380) {
+      s.activeTab = 'map';
       if (s.tax !== 0) setTax(s, 0);
       pacifyCity(s, hotCity.id, 2);
       return { acted: true, reason: `${hotCity.name} 반란 방지 위무` };
@@ -5676,16 +5757,16 @@ function stepAutopilot(s) {
     // 세율 자동 조정
     const desiredTax = hotCity ? 0 : (s.gold < 1800 ? 2 : 1);
     if (s.tax !== desiredTax) setTax(s, desiredTax);
-    if (s.food < 1050 && s.gold >= 300 && doFarm(s).ok) return { acted: true, reason: '군량 부족 · 둔전 개간' };
-    if (s.gold < 480 && s.food >= 500 && doTrade(s).ok) return { acted: true, reason: '국고 부족 · 교역' };
+    if (s.food < 1050 && s.gold >= 300 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 부족 · 둔전 개간' }; }
+    if (s.gold < 480 && s.food >= 500 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '국고 부족 · 교역' }; }
 
     // 대연회 / 불가사의 증축 / 용병 고용 (황금 싱크 활용!)
     if (s.gold >= 5200 && (s.scandalHeat >= 35 || s.heroines.some((h) => h.open && h.jealousy >= 48))) {
-      if (doGrandBanquet(s).ok) return { acted: true, reason: '황실 대연회 자동 개최' };
+      if (doGrandBanquet(s).ok) { s.activeTab = 'court'; return { acted: true, reason: '황실 대연회 자동 개최' }; }
     }
     if (ap.war === 'eco' || s.gold >= 8500) {
       const upW = WONDERS.find((w) => s.cities[w.cityId]?.owner === s.playerNation && (s.wonderLevels?.[w.cityId] || 1) < 3 && s.gold >= 2400 * ((s.wonderLevels?.[w.cityId] || 1) + 1));
-      if (upW && doUpgradeWonder(s, upW.cityId).ok) return { acted: true, reason: `${upW.name} 증축!` };
+      if (upW && doUpgradeWonder(s, upW.cityId).ok) { s.activeTab = 'dynasty'; return { acted: true, reason: `${upW.name} 증축!` }; }
     }
 
     // 전쟁 성향별 출정 판단
@@ -5703,24 +5784,25 @@ function stepAutopilot(s) {
     // 성곽 방어 / 외교 / 내정
     if (ap.war === 'defend') {
       const weak = owned.find((c) => c.wall < c.maxWall - 10);
-      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) return { acted: true, reason: `${weak.name} 성곽 보수` };
+      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
     }
     if (ap.court === 'diplomacy') {
       const closed = s.nations.find((n) => n.alive && n.id !== s.playerNation && n.relation < 60 && !s.heroines[n.id].open);
-      if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` };
+      if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` }; }
     }
-    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) return { acted: true, reason: '외인 용병단 고용' };
-    if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) return { acted: true, reason: '둔전 개간' };
-    if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) return { acted: true, reason: '상단 교역' };
-    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) return { acted: true, reason: '대대적 징병' };
-    if (s.gold >= 320 && doFarm(s).ok) return { acted: true, reason: '군량 비축' };
-    if (s.food >= 520 && doTrade(s).ok) return { acted: true, reason: '세수 확보' };
+    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '외인 용병단 고용' }; }
+    if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '둔전 개간' }; }
+    if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '상단 교역' }; }
+    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '대대적 징병' }; }
+    if (s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
+    if (s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
   }
 
   // 4. 궁정·밀회 (밤 AP)
   if (s.nightAP > 0) {
     const h = chooseTargetHeroine(s, ap);
     if (h) {
+      s.activeTab = 'court';
       s.selectedHeroine = h.id;
       const [action, label] = {
         arc: [startHeroineArc, '서사 개방'], heir: [conceiveHeir, '후계자 잉태'],
@@ -5732,6 +5814,7 @@ function stepAutopilot(s) {
   }
 
   // 5. 계절 자동 전환
+  s.activeTab = 'map';
   nextSeason(s, { limitRecruits: true });
   return { acted: true, reason: '다음 계절 진행' };
 }
@@ -6254,16 +6337,13 @@ const reducedMotion = () =>
 
 const cultureKey = (nationId) => (nationId <= 4 ? 'east' : nationId === 5 ? 'silk' : 'west');
 
-function getUnitSprite(nationId, role) {
+function getUnitSprite(nationId, role, isAlly = false) {
   const bucket = typeof window !== 'undefined' ? window.ASSETS?.units : null;
   if (!bucket) return null;
   const cul = cultureKey(nationId);
-  const candidates = [
-    `n${nationId}_${role}`,
-    `${cul}_${role}`,
-    `east_${role}`,
-    `west_${role}`,
-  ];
+  const candidates = (role === 'siege' && isAlly && fxAction.equippedWeapon === 'wp_greekfire')
+    ? ['west_siege', `n${nationId}_siege`, `${cul}_siege`, 'east_siege']
+    : [`n${nationId}_${role}`, `${cul}_${role}`, 'east_' + role, 'west_' + role];
   const srcKey = candidates.find((k) => bucket[k]);
   if (!srcKey) return null;
   if (!spriteCache.has(srcKey)) {
@@ -6347,34 +6427,35 @@ function triggerBattleFx(cmd, opts = {}) {
   const cx = w * 0.5;
   const dustRgb = dustColorForTerrain(fxAction.terrain);
 
-  // Terrain-tinted dust plumes
-  for (let i = 0; i < 18; i++) {
+  // Terrain-tinted dust plumes (soft ground haze)
+  for (let i = 0; i < 14; i++) {
     fxDust.push({
-      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.22 + Math.random() * 0.54),
-      y: h * (0.64 + Math.random() * 0.10),
-      vx: (Math.random() - 0.5) * 95,
-      vy: -18 - Math.random() * 44,
-      r: 10 + Math.random() * 15,
-      life: 0.72 + Math.random() * 0.45,
-      maxLife: 1.17,
+      x: w * (cmd === '우회' ? 0.16 + Math.random() * 0.25 : 0.18 + Math.random() * 0.62),
+      y: h * (0.66 + Math.random() * 0.10),
+      vx: (Math.random() - 0.5) * 65,
+      vy: -10 - Math.random() * 26,
+      r: 18 + Math.random() * 24,
+      life: 0.9 + Math.random() * 0.55,
+      maxLife: 1.45,
       rgb: dustRgb,
     });
   }
 
   if (cmd === '화살') {
-    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f6e0a2';
-    for (let i = 0; i < 46; i++) {
+    const arrowCol = wp === 'wp_bow' ? '#7ff2cb' : '#f2dca4';
+    for (let i = 0; i < 42; i++) {
       fxParticles.push({
         kind: 'arrow',
-        x: w * (0.14 + Math.random() * 0.18),
-        y: h * (0.34 + Math.random() * 0.14),
-        vx: (480 + Math.random() * 260) * speed,
-        vy: (-220 - Math.random() * 120) * speed,
-        g: 490 * speed,
-        life: 0.65 + Math.random() * 0.35,
-        maxLife: 1.0,
-        color: i % 3 === 0 ? arrowCol : '#ff9f6e',
-        len: 17 + Math.random() * 11,
+        delay: (i % 7) * 0.045 + Math.random() * 0.05,
+        x: w * (0.09 + Math.random() * 0.13),
+        y: h * (0.56 + (Math.random() - 0.5) * 0.12),
+        vx: (460 + Math.random() * 240) * speed,
+        vy: (-260 - Math.random() * 110) * speed,
+        g: 520 * speed,
+        life: 0.72 + Math.random() * 0.34,
+        maxLife: 1.06,
+        color: i % 4 === 0 ? arrowCol : '#d9c39b',
+        len: 20 + Math.random() * 10,
         decal: i % 5 === 0,
       });
     }
@@ -6493,16 +6574,22 @@ function triggerBattleFx(cmd, opts = {}) {
 // ---------- 정밀 중세 병종 렌더러 (유화 스프라이트 우선 + 세력 실루엣 폴백) ----------
 
 function drawShadow(ctx, rx, ry, color = null) {
-  ctx.fillStyle = 'rgba(0,0,0,0.44)';
+  const grad = ctx.createRadialGradient(0, 2, rx * 0.1, 0, 2, rx);
+  grad.addColorStop(0, 'rgba(0,0,0,0.62)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.scale(1, ry / Math.max(1, rx));
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.ellipse(0, 2, rx, ry, 0, 0, Math.PI * 2);
+  ctx.arc(0, (2 * rx) / Math.max(1, ry), rx, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
   if (color) {
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.ellipse(0, 2, rx * 1.12, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, rx * 1.04, ry * 1.08, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -6511,23 +6598,28 @@ function drawShadow(ctx, rx, ry, color = null) {
 function drawBanner(ctx, x, y, color, dir, wave, fallen) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(fallen ? dir * -0.45 : dir * 0.06);
-  ctx.strokeStyle = '#d9b56c';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
-  ctx.fillStyle = '#f2d99a';
-  ctx.beginPath(); ctx.arc(0, -46, 2.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = color;
+  ctx.rotate(fallen ? dir * -0.42 : dir * 0.04);
+  ctx.strokeStyle = '#a88a50';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -40); ctx.stroke();
+  ctx.fillStyle = '#e5cb8f';
+  ctx.beginPath(); ctx.moveTo(0, -45); ctx.lineTo(2, -40); ctx.lineTo(-2, -40); ctx.closePath(); ctx.fill();
+  const bGrad = ctx.createLinearGradient(0, -39, dir * 20, -29);
+  bGrad.addColorStop(0, color);
+  bGrad.addColorStop(1, 'rgba(18,16,14,0.88)');
+  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = bGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -43);
-  ctx.quadraticCurveTo(dir * 13, -43 + wave * 3.2, dir * 27, -39 - wave * 2.5);
-  ctx.lineTo(dir * 20, -33 + wave * 1.5);
-  ctx.lineTo(dir * 28, -28 + wave * 2.6);
-  ctx.quadraticCurveTo(dir * 13, -27 + wave * 2.2, 0, -29);
+  ctx.moveTo(0, -39);
+  ctx.quadraticCurveTo(dir * 9, -39 + wave * 2.2, dir * 20, -36 - wave * 1.8);
+  ctx.lineTo(dir * 14, -33 + wave * 1.0);
+  ctx.lineTo(dir * 20, -30 + wave * 1.8);
+  ctx.quadraticCurveTo(dir * 9, -29 + wave * 1.6, 0, -30);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(246,226,174,0.65)';
-  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = '#d9b56c';
+  ctx.lineWidth = 0.7;
   ctx.stroke();
   ctx.restore();
 }
@@ -6539,7 +6631,7 @@ function drawSpriteSoldier(ctx, img, x, y, color, dir, phase, role, scale = 1, s
   const bob = isRout ? Math.sin(phase * 2.2) * 1.6 : Math.sin(phase) * (role === 'cavalry' ? 2.6 : 1.2);
   const breath = 1 + Math.sin(phase) * 0.018;
   const tilt = isAttack ? dir * 0.11 : isGuard ? -dir * 0.06 : isRout ? -dir * 0.14 : 0;
-  const drawH = (role === 'siege' ? 62 : role === 'cavalry' ? 58 : 50) * scale;
+  const drawH = (role === 'siege' ? 68 : role === 'cavalry' ? 62 : 52) * scale;
   const drawW = drawH;
 
   ctx.save();
@@ -6636,45 +6728,46 @@ function drawUnitRegiment(ctx, x, y, color, nationId, ratio, morale, isAlly, rol
   const wave = Math.sin(time * 4.2 + x * 0.03);
   const fallen = ratio < 0.30 || morale <= 30;
   const effState = fallen && state === 'idle' ? 'rout' : state;
-  const sprite = getUnitSprite(nationId, role);
+  const sprite = getUnitSprite(nationId, role, isAlly);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scaleFactor, scaleFactor);
   if (role === 'siege') {
-    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.15, effState, hitFlash);
+    if (sprite) drawSpriteSoldier(ctx, sprite, 0, 0, color, dir, time * 3.8, 'siege', 1.18, effState, hitFlash);
     else drawProceduralSoldier(ctx, 0, 0, color, dir, time * 4.2, 'siege', effState, hitFlash);
-    drawBanner(ctx, -dir * 22, -4, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * 26, -6, color, dir, wave, fallen);
   } else {
     const count = sprite
       ? (role === 'cavalry' ? Math.max(2, Math.round(ratio * 3)) : Math.max(2, Math.round(ratio * 3)))
       : (role === 'cavalry' ? Math.max(2, Math.round(ratio * 4)) : Math.max(3, Math.round(ratio * 6)));
-    const spacingX = sprite ? 24 : (role === 'cavalry' ? 19 : 11.5);
+    const spacingX = sprite ? (role === 'cavalry' ? 28 : 22) : (role === 'cavalry' ? 19 : 11.5);
     for (let i = 0; i < count; i++) {
       const row = i % 2;
       const col = Math.floor(i / 2);
       const sx = -dir * col * spacingX + (row === 1 ? dir * 8 : -dir * 4);
-      const sy = row === 0 ? -5 : 7;
+      const sy = row === 0 ? -7 : 6;
+      const depthSc = row === 0 ? 0.90 : 1.02;
       const phase = time * (role === 'cavalry' ? 9.5 : 5.2) + i * 0.9;
-      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, 1.0, effState, hitFlash);
+      if (sprite) drawSpriteSoldier(ctx, sprite, sx, sy, color, dir, phase, role, depthSc, effState, hitFlash);
       else drawProceduralSoldier(ctx, sx, sy, color, dir, phase, role, effState, hitFlash);
     }
-    drawBanner(ctx, -dir * (sprite ? 26 : 18), -8, color, dir, wave, fallen);
+    drawBanner(ctx, -dir * (sprite ? 28 : 18), -8, color, dir, wave, fallen);
   }
   ctx.restore();
 
-  // Crisp unit nameplate
+  // Minimal museum-style nameplate
   ctx.save();
   const compact = scaleFactor < 0.95;
-  ctx.font = `bold ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
+  ctx.font = `600 ${compact ? 9.5 : 10.5}px Pretendard, sans-serif`;
   ctx.textAlign = 'center';
-  const pw = compact ? 44 : 54;
-  ctx.fillStyle = 'rgba(10,12,18,0.88)';
-  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 15), pw, compact ? 15 : 17, 5); ctx.fill();
-  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.75)' : 'rgba(226,189,109,0.52)';
-  ctx.lineWidth = 0.9; ctx.stroke();
-  ctx.fillStyle = fallen ? '#ffb3b3' : '#f8eed9';
-  ctx.fillText(label, x, y + (compact ? 22 : 27));
+  const pw = compact ? 40 : 50;
+  ctx.fillStyle = 'rgba(8,9,13,0.72)';
+  ctx.beginPath(); ctx.roundRect(x - pw / 2, y + (compact ? 11 : 14), pw, compact ? 14 : 16, 3); ctx.fill();
+  ctx.strokeStyle = fallen ? 'rgba(255,107,107,0.55)' : 'rgba(226,189,109,0.34)';
+  ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.fillStyle = fallen ? '#ffb3b3' : '#ede1c8';
+  ctx.fillText(label, x, y + (compact ? 21 : 25.5));
   ctx.restore();
 }
 
@@ -6695,6 +6788,15 @@ function drawFrame(c, dt) {
   ctx.save();
   ctx.clearRect(0, 0, w, h);
 
+  // Subtle horizon mist & edge vignette to unify painted sprites with battlefield plate
+  const mistY = h * 0.60;
+  const mistGrad = ctx.createLinearGradient(0, mistY - 56, 0, h);
+  mistGrad.addColorStop(0, 'rgba(18,16,14,0)');
+  mistGrad.addColorStop(0.45, 'rgba(32,26,20,0.20)');
+  mistGrad.addColorStop(1, 'rgba(6,7,10,0.48)');
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, mistY - 56, w, h - (mistY - 56));
+
   // Camera shake on heavy clashes
   if (fxAction.shake > 0.2) {
     const sx = Math.sin(fxAction.time * 75 + fxAction.shakeSeed) * fxAction.shake;
@@ -6708,25 +6810,30 @@ function drawFrame(c, dt) {
   // Lingering battlefield decals (arrows & rubble left behind!)
   for (const dc of fxDecals) {
     ctx.save();
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.50;
     if (dc.kind === 'arrow') {
       ctx.translate(dc.x, dc.y);
       ctx.rotate(dc.ang);
-      ctx.strokeStyle = '#d7be8f'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(2, 0); ctx.stroke();
+      ctx.strokeStyle = '#c8b082'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(2, 0); ctx.stroke();
     } else {
-      ctx.fillStyle = '#756a5d';
+      ctx.fillStyle = '#6c6257';
       ctx.fillRect(dc.x, dc.y, dc.r, dc.r * 0.7);
     }
     ctx.restore();
   }
 
-  // Terrain-matched dust
+  // Terrain-matched soft radial-gradient ground haze
   fxDust = fxDust.filter((d) => d.life > 0);
   for (const d of fxDust) {
-    const a = (d.life / d.maxLife) * 0.28;
-    ctx.fillStyle = `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1.2 - (d.life / d.maxLife) * 0.4), 0, Math.PI * 2); ctx.fill();
+    const ratio = d.life / d.maxLife;
+    const rad = d.r * (1.45 - ratio * 0.45);
+    const a = ratio * 0.22;
+    const g = ctx.createRadialGradient(d.x, d.y, rad * 0.1, d.x, d.y, rad);
+    g.addColorStop(0, `rgba(${d.rgb || '182,154,118'},${a.toFixed(3)})`);
+    g.addColorStop(1, `rgba(${d.rgb || '182,154,118'},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(d.x, d.y, rad, 0, Math.PI * 2); ctx.fill();
     d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
   }
 
@@ -6743,8 +6850,8 @@ function drawFrame(c, dt) {
   const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
 
   if (h >= 580 && w >= 900) {
-    const baseY = h * 0.70;
-    const sc = 1.18;
+    const baseY = h * 0.72;
+    const sc = 1.24;
     drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.18 + flankShiftX + allyRecoil, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병단', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
     drawUnitRegiment(ctx, w * 0.28 + chargeShift + allyRecoil, baseY + 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병대', fxAction.time, sc, (fxAction.cmd === '돌격' || fxAction.cmd === '방어' || fxAction.cmd === '필살기') ? allyState : 'idle', fxAction.allyHitFlash);
@@ -6781,11 +6888,11 @@ function drawFrame(c, dt) {
     const p = 1 - rg.life / rg.maxLife;
     const radius = rg.r + (rg.maxR - rg.r) * p;
     ctx.save();
-    ctx.globalAlpha = (1 - p) * 0.72;
+    ctx.globalAlpha = (1 - p) * 0.62;
     ctx.strokeStyle = rg.color;
-    ctx.lineWidth = Math.max(1, 5 * (1 - p));
+    ctx.lineWidth = Math.max(1, 4 * (1 - p));
     ctx.beginPath();
-    ctx.ellipse(rg.x, rg.y, radius, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(rg.x, rg.y, radius, radius * 0.36, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
     rg.life -= dt;
@@ -6799,44 +6906,54 @@ function drawFrame(c, dt) {
     ctx.translate(s.x, s.y); ctx.rotate(s.ang);
     ctx.strokeStyle = s.color;
     ctx.lineCap = 'round';
-    ctx.globalAlpha = a * 0.28;
-    ctx.lineWidth = 14 * a + 4;
+    ctx.globalAlpha = a * 0.24;
+    ctx.lineWidth = 12 * a + 3;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
-    ctx.globalAlpha = a;
-    ctx.lineWidth = 5 * a + 1.4;
+    ctx.globalAlpha = a * 0.92;
+    ctx.lineWidth = 4 * a + 1.2;
     ctx.beginPath(); ctx.moveTo(-s.len / 2, 0); ctx.quadraticCurveTo(0, -18 * (1 - a + 0.3), s.len / 2, 0); ctx.stroke();
     ctx.restore();
     s.life -= dt;
   }
 
-  // Projectiles, flames, sparks, rubble (no shadowBlur for crisp 60fps on phones)
+  // Projectiles, flames, sparks, rubble (sleek tapered arrows with staggered release)
   fxParticles = fxParticles.filter((p) => p.life > 0);
   for (const p of fxParticles) {
+    if (p.delay && p.delay > 0) { p.delay -= dt; continue; }
     const alpha = Math.max(0, p.life / p.maxLife);
     ctx.save();
     ctx.globalAlpha = alpha;
     if (p.kind === 'arrow') {
       ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx));
-      ctx.strokeStyle = p.color; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(-p.len, 0); ctx.lineTo(0, 0); ctx.stroke();
-      ctx.fillStyle = '#fff3d6';
-      ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fill();
+      const trail = ctx.createLinearGradient(-p.len * 1.9, 0, 2, 0);
+      trail.addColorStop(0, 'rgba(255,244,210,0)');
+      trail.addColorStop(1, p.color);
+      ctx.strokeStyle = trail; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-p.len * 1.9, 0); ctx.lineTo(0, 0); ctx.stroke();
+      ctx.strokeStyle = '#3a2d20'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-p.len, 0); ctx.lineTo(2, 0); ctx.stroke();
+      ctx.fillStyle = '#efe5d0';
+      ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(0, -1.7); ctx.lineTo(0, 1.7); ctx.closePath(); ctx.fill();
     } else if (p.kind === 'flame') {
-      const r = p.r * alpha + 1.5;
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = alpha * 0.32;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha;
+      const r = (p.r * (0.75 + (1 - alpha) * 0.9) + 4) * 1.45;
+      const g = ctx.createRadialGradient(p.x, p.y, r * 0.08, p.x, p.y, r);
+      g.addColorStop(0, '#fff4cc');
+      g.addColorStop(0.28, p.color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
     } else if (p.kind === 'rubble') {
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     } else {
       const r = p.r * alpha + 0.8;
       ctx.fillStyle = p.color;
-      ctx.globalAlpha = alpha * 0.30;
+      ctx.globalAlpha = alpha * 0.26;
       ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = alpha * 0.92;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -7380,7 +7497,10 @@ function renderBattleView(s) {
 
       <div class="battle-arena">
         <div class="army-col ally">
-          <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
+          <div class="army-name-row">
+            ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" loading="lazy" decoding="async" style="--av-c:${pn.color}" />` : ''}
+            <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
+          </div>
           <div class="unit-grid">
             ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>
@@ -7398,20 +7518,32 @@ function renderBattleView(s) {
           ` : ''}
           ${isDuel ? `
             <div class="duel-vs-banner ${last.duelWon ? 'won' : 'lost'}">
+              ${window.ASSETS?.rulers?.[s.playerNation] || window.ASSETS?.rulers?.[b.enemyNationId] ? `
+                <div class="duel-portraits">
+                  ${window.ASSETS?.rulers?.[s.playerNation] ? `<img src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" style="--av-c:${pn.color}" />` : ''}
+                  <span>VS</span>
+                  ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" style="--av-c:${en.color}" />` : ''}
+                </div>` : ''}
               <div class="vs-names">${esc(b.allyGeneral)} <span>VS</span> ${esc(b.enemyGeneral)}</div>
               <strong>${last.duelWon ? '일기토 압승! 적 사기 붕괴!' : '일기토 패배!'}</strong>
             </div>
           ` : ''}
           ${last?.cmd === '필살기' ? `
             <div class="ult-cutin">
-              <span>${esc(b.allyGeneral)} · 비기 해방</span>
-              <strong>「${esc(last.ultName || ult.name)}」</strong>
+              ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="ult-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" style="--av-c:${pn.color}" />` : ''}
+              <div>
+                <span>${esc(b.allyGeneral)} · 비기 해방</span>
+                <strong>「${esc(last.ultName || ult.name)}」</strong>
+              </div>
             </div>
           ` : ''}
         </div>
 
         <div class="army-col foe">
-          <div class="army-name">${esc(b.enemyGeneral)} <span class="muted">(${esc(en.name)})</span></div>
+          <div class="army-name-row foe">
+            <div class="army-name">${esc(b.enemyGeneral)} <span class="muted">(${esc(en.name)})</span></div>
+            ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
+          </div>
           <div class="unit-grid">
             ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>
@@ -7646,7 +7778,9 @@ function renderCourtView(s) {
               ${ownedGifts.map(({ relic, cnt }) => {
                 const fav = relic.favFor === h.id;
                 const rm = RARITY_META[relic.rarity];
+                const gIco = window.ASSETS?.relics?.[relic.id];
                 return `<button class="gift-chip ${fav ? 'fav' : ''}" style="--rc:${rm.color}" data-act="gift" data-hid="${h.id}" data-rid="${relic.id}" ${!h.open || h.estranged ? 'disabled' : ''}>
+                  ${gIco ? `<img class="wp-mini-ico" src="${gIco}" alt="${esc(relic.name)}" loading="lazy" decoding="async" />` : ''}
                   <span>${esc(relic.name)} ×${cnt}</span>
                   ${fav ? `<b class="fav-tag">취향 저격!</b>` : `<small>${rm.label}</small>`}
                 </button>`;
@@ -7736,7 +7870,10 @@ function renderDynastyView(s) {
   <section class="dynasty-view">
     <div class="panel-card glass-2">
       <div class="panel-head-row">
-        <h3>${ico('dynasty', 17)} 황실 혈통 가계도 (제${s.era}대 · ${esc(s.ruler.name)} ${Math.floor(s.ruler.age)}세)</h3>
+        <div class="dyn-ruler-head">
+          ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="ruler-crest-img" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(s.ruler.name)}" loading="lazy" decoding="async" />` : ''}
+          <h3>${ico('dynasty', 17)} 황실 혈통 가계도 (제${s.era}대 · ${esc(s.ruler.name)} ${Math.floor(s.ruler.age)}세)</h3>
+        </div>
         <div class="ph-right">
           <span class="pill-soft">가보 정통성 +${hl.claim} / 세수 +${Math.round(hl.tax * 100)}%</span>
           <button class="btn ghost sm" data-act="fast-forward">${ico('arrow', 13)} 다음 사건까지 도약</button>
@@ -8755,11 +8892,29 @@ let toastTimer = null;
 let typeTimer = null;
 let apTimer = null;
 let apPaused = false;
+let lastWatchCaption = '';
 let activeTypeText = '';
 let activeTypeEl = null;
 
 function stopApTimer() {
   if (apTimer) { clearTimeout(apTimer); apTimer = null; }
+}
+
+function getAutopilotDelayMs(ap) {
+  const isWatch = ap.mode === 'watch';
+  const hasStoryModal = !!(S?.modal && ['cine_banter', 'cine_arc', 'night', 'capture', 'capture_reunion', 'capital_fall', 'scandal', 'general_fate', 'unbox', 'event', 'heir_youth', 'throne', 'gate_choice', 'victory', 'coronation', 'incoming_siege'].includes(S.modal.type));
+  const inBattle = !!(S?.battle && S.activeTab === 'battle');
+  if (isWatch) {
+    // Cinematic drama pacing: generous reading time for dialogue/modals, full animation time for battles
+    const base = hasStoryModal ? 3800 : inBattle ? 2200 : 1450;
+    const mult = ap.speed === 4 ? 0.34 : ap.speed === 2 ? 0.58 : 1;
+    const typingExtra = activeTypeEl && activeTypeText ? Math.min(2200, Math.round(activeTypeText.length * 14 * mult)) : 0;
+    return Math.round(base * mult) + typingExtra;
+  }
+  // Decree semi-auto pacing: brisk yet readable
+  if (hasStoryModal) return ap.speed === 4 ? 650 : ap.speed === 2 ? 1200 : 2100;
+  if (inBattle) return ap.speed === 4 ? 520 : ap.speed === 2 ? 920 : 1600;
+  return ap.speed === 4 ? 340 : ap.speed === 2 ? 700 : 1250;
 }
 
 function scheduleAutopilot() {
@@ -8769,20 +8924,22 @@ function scheduleAutopilot() {
   const ap = ensureAutopilot(S);
   if (ap.mode === 'manual') return;
   if (S.modal?.type === 'decree' || S.modal?.type === 'help' || S.modal?.type === 'diplomacy' || S.modal?.type === 'meta_gallery') return;
-  const ms = ap.speed === 4 ? 260 : ap.speed === 2 ? 560 : 1050;
+  const ms = getAutopilotDelayMs(ap);
   apTimer = setTimeout(() => {
     if (!S || apPaused) return;
     const res = stepAutopilot(S);
     if (res.paused || !res.acted) {
       apPaused = true;
       if (res.vibrate) haptic([40, 30, 60]);
+      lastWatchCaption = res.reason || '일시 정지';
       renderApp();
-      toast(`⏸ 반자동 정지 · ${res.reason}`);
+      toast(`⏸ 정지 · ${res.reason}`);
       return;
     }
+    if (res.reason) lastWatchCaption = res.reason;
     renderApp();
     if (res.fxCmd && S.battle && S.activeTab === 'battle') triggerBattleFx(res.fxCmd, res.fxInfo || {});
-    else if (res.reason && !conquest) toast(`칙령 · ${res.reason}`);
+    else if (res.reason && !conquest && ap.mode !== 'watch') toast(`칙령 · ${res.reason}`);
     scheduleAutopilot();
   }, ms);
 }
@@ -8969,6 +9126,20 @@ function renderApp() {
     </header>
 
     ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
+    ${(() => {
+      const ap = ensureAutopilot(S);
+      if (ap.mode !== 'watch') return '';
+      const modeTxt = apPaused ? '일시 정지' : '감상 중';
+      return `<div class="drama-bar glass-3 ${apPaused ? 'paused' : ''}">
+        <span class="db-dot"></span>
+        <span class="db-txt"><b>${modeTxt}</b>${lastWatchCaption ? ` · ${esc(lastWatchCaption)}` : ''}</span>
+        <div class="db-btns">
+          <button class="mini-pill" data-act="ap-cycle-speed">${ap.speed}×</button>
+          <button class="mini-pill" data-act="ap-toggle-pause">${apPaused ? '▶ 재개' : '⏸ 정지'}</button>
+          <button class="mini-pill" data-act="ap-manual">직접 조작</button>
+        </div>
+      </div>`;
+    })()}
 
     <main class="workspace">${body}</main>
 
@@ -9149,13 +9320,35 @@ function handleAction(el) {
     const ap = ensureAutopilot(S);
     ap.mode = el.dataset.v;
     apPaused = false;
+    lastWatchCaption = ap.mode === 'watch' ? '드라마 감상 시작' : '';
     saveWarn(autoSave(S));
-    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 오토 가동! (언제든 개입 가능)');
+    toast(ap.mode === 'manual' ? '수동 지휘 모드' : ap.mode === 'decree' ? '칙령 반자동 가동! (P 정지/재개)' : '감상 모드 가동! (상단 바에서 정지/배속 조절)');
     renderApp(); return;
   }
   if (act === 'ap-speed') {
     ensureAutopilot(S).speed = Number(el.dataset.v);
     saveWarn(autoSave(S)); renderApp(); return;
+  }
+  if (act === 'ap-cycle-speed') {
+    const ap = ensureAutopilot(S);
+    ap.speed = ap.speed === 1 ? 2 : ap.speed === 2 ? 4 : 1;
+    saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return;
+  }
+  if (act === 'ap-toggle-pause') {
+    apPaused = !apPaused;
+    if (apPaused) stopApTimer();
+    renderApp();
+    if (!apPaused) scheduleAutopilot();
+    return;
+  }
+  if (act === 'ap-manual') {
+    stopApTimer();
+    apPaused = false;
+    lastWatchCaption = '';
+    ensureAutopilot(S).mode = 'manual';
+    saveWarn(autoSave(S));
+    toast('직접 조작 모드로 전환했습니다.');
+    renderApp(); return;
   }
   if (act === 'ap-set') {
     ensureAutopilot(S)[el.dataset.k] = el.dataset.v;

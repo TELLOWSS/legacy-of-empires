@@ -200,9 +200,21 @@ export function stepAutopilot(s) {
     const cmd = pickBattleTactic(s);
     const r = executeTactic(s, cmd);
     if (!r.ok) return { acted: false, paused: true, reason: r.msg || '전술 확인 필요' };
-    const fxInfo = s.battle?.last ? { greekFire: !!s.battle.last.greekFire, duelWon: !!s.battle.last.duelWon, speed: s.battleSpeed || 2 } : {};
-    return { acted: !!r.ok, reason: `자동 전술 [${cmd}]`, fxCmd: cmd, fxInfo };
+    const fxInfo = s.battle?.last ? {
+      greekFire: !!s.battle.last.greekFire,
+      duelWon: !!s.battle.last.duelWon,
+      speed: s.battleSpeed || (ap.speed >= 2 ? 2 : 1),
+      equippedWeapon: s.equippedWeapon || null,
+      terrain: s.battle.terrain,
+      combo: s.battle.combo || 0,
+      allyNationId: s.playerNation,
+      foeNationId: s.battle.enemyNationId,
+    } : {};
+    return { acted: !!r.ok, reason: `전술 지휘 · [${cmd}]`, fxCmd: cmd, fxInfo };
   }
+
+  // 전투가 종료된 직후에는 절대 빈 전투 탭에 머무르지 않도록 전략 지도로 복귀
+  if (s.activeTab === 'battle') s.activeTab = 'map';
 
   // 3. 내정·방어·확장 (낮 AP)
   const owned = getOwnedCities(s, s.playerNation);
@@ -210,6 +222,7 @@ export function stepAutopilot(s) {
   if (s.dayAP > 0) {
     // 반격 경보 최우선 처리
     if (s.raidAlert) {
+      s.activeTab = 'map';
       if (s.food >= 320 && resolveRaidDefense(s, 'fortify').ok) return { acted: true, reason: '반격 경보 자동 수비' };
       if (ap.crisis !== 'iron' && s.gold >= 520 && resolveRaidDefense(s, 'truce').ok) return { acted: true, reason: '반격 경보 정전 협상' };
       if (s.gold >= 280 && resolveRaidDefense(s, 'intel').ok) return { acted: true, reason: '반격 경보 첩보 차단' };
@@ -222,15 +235,16 @@ export function stepAutopilot(s) {
         ? resolveYeonhwaPromise(s, ap.crisis === 'iron' ? 'march_zhongdu' : 'return_pows')
         : resolveHeroinePromise(s, pendProm.heroineId, ap.crisis === 'iron' ? 'b' : 'a');
       if (!resolved.ok) {
-        // AP 부족 등으로 현재 계절 처리 불가 시 무리하게 멈추지 않고 다음 행동으로 넘김
         if (s.dayAP <= 0) return { acted: false, paused: true, reason: resolved.msg };
       } else {
+        s.activeTab = 'court';
         return { acted: true, reason: `${pendProm.title} 자동 결단` };
       }
     }
     // 반란 임박 거점 위무
     const hotCity = owned.find((c) => c.revolt >= 62);
     if (hotCity && s.gold >= 380) {
+      s.activeTab = 'map';
       if (s.tax !== 0) setTax(s, 0);
       pacifyCity(s, hotCity.id, 2);
       return { acted: true, reason: `${hotCity.name} 반란 방지 위무` };
@@ -238,16 +252,16 @@ export function stepAutopilot(s) {
     // 세율 자동 조정
     const desiredTax = hotCity ? 0 : (s.gold < 1800 ? 2 : 1);
     if (s.tax !== desiredTax) setTax(s, desiredTax);
-    if (s.food < 1050 && s.gold >= 300 && doFarm(s).ok) return { acted: true, reason: '군량 부족 · 둔전 개간' };
-    if (s.gold < 480 && s.food >= 500 && doTrade(s).ok) return { acted: true, reason: '국고 부족 · 교역' };
+    if (s.food < 1050 && s.gold >= 300 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 부족 · 둔전 개간' }; }
+    if (s.gold < 480 && s.food >= 500 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '국고 부족 · 교역' }; }
 
     // 대연회 / 불가사의 증축 / 용병 고용 (황금 싱크 활용!)
     if (s.gold >= 5200 && (s.scandalHeat >= 35 || s.heroines.some((h) => h.open && h.jealousy >= 48))) {
-      if (doGrandBanquet(s).ok) return { acted: true, reason: '황실 대연회 자동 개최' };
+      if (doGrandBanquet(s).ok) { s.activeTab = 'court'; return { acted: true, reason: '황실 대연회 자동 개최' }; }
     }
     if (ap.war === 'eco' || s.gold >= 8500) {
       const upW = WONDERS.find((w) => s.cities[w.cityId]?.owner === s.playerNation && (s.wonderLevels?.[w.cityId] || 1) < 3 && s.gold >= 2400 * ((s.wonderLevels?.[w.cityId] || 1) + 1));
-      if (upW && doUpgradeWonder(s, upW.cityId).ok) return { acted: true, reason: `${upW.name} 증축!` };
+      if (upW && doUpgradeWonder(s, upW.cityId).ok) { s.activeTab = 'dynasty'; return { acted: true, reason: `${upW.name} 증축!` }; }
     }
 
     // 전쟁 성향별 출정 판단
@@ -265,24 +279,25 @@ export function stepAutopilot(s) {
     // 성곽 방어 / 외교 / 내정
     if (ap.war === 'defend') {
       const weak = owned.find((c) => c.wall < c.maxWall - 10);
-      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) return { acted: true, reason: `${weak.name} 성곽 보수` };
+      if (weak && s.gold >= 380 && doFortify(s, weak.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${weak.name} 성곽 보수` }; }
     }
     if (ap.court === 'diplomacy') {
       const closed = s.nations.find((n) => n.alive && n.id !== s.playerNation && n.relation < 60 && !s.heroines[n.id].open);
-      if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` };
+      if (closed && s.gold >= 450 && doEnvoy(s, closed.id).ok) { s.activeTab = 'map'; return { acted: true, reason: `${NATIONS[closed.id].name} 사절 파견` }; }
     }
-    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) return { acted: true, reason: '외인 용병단 고용' };
-    if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) return { acted: true, reason: '둔전 개간' };
-    if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) return { acted: true, reason: '상단 교역' };
-    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) return { acted: true, reason: '대대적 징병' };
-    if (s.gold >= 320 && doFarm(s).ok) return { acted: true, reason: '군량 비축' };
-    if (s.food >= 520 && doTrade(s).ok) return { acted: true, reason: '세수 확보' };
+    if (s.gold >= 3600 && s.food >= 1100 && pTroops < 12000 && doHireMercenaries(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '외인 용병단 고용' }; }
+    if (s.food < 1300 && s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '둔전 개간' }; }
+    if (s.gold < 1100 && s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '상단 교역' }; }
+    if (targets.length && pTroops < 12000 && s.gold >= 480 && s.food >= 380 && doRecruit(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '대대적 징병' }; }
+    if (s.gold >= 320 && doFarm(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '군량 비축' }; }
+    if (s.food >= 520 && doTrade(s).ok) { s.activeTab = 'map'; return { acted: true, reason: '세수 확보' }; }
   }
 
   // 4. 궁정·밀회 (밤 AP)
   if (s.nightAP > 0) {
     const h = chooseTargetHeroine(s, ap);
     if (h) {
+      s.activeTab = 'court';
       s.selectedHeroine = h.id;
       const [action, label] = {
         arc: [startHeroineArc, '서사 개방'], heir: [conceiveHeir, '후계자 잉태'],
@@ -294,6 +309,7 @@ export function stepAutopilot(s) {
   }
 
   // 5. 계절 자동 전환
+  s.activeTab = 'map';
   nextSeason(s, { limitRecruits: true });
   return { acted: true, reason: '다음 계절 진행' };
 }

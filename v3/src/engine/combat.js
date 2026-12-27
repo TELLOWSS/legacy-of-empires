@@ -322,6 +322,7 @@ function finishBattle(s, win, retreated = false) {
     }
 
     city.owner = s.playerNation; city.wall = Math.max(20, b.wall); city.loyal = 34; city.revolt = 42; city.revoltDue = null; city.occupied = true;
+    s.activeTab = 'map';
     const rivalBonusGold = b.isRival ? 600 : 0;
     s.gold += s.lastBattleReport.lootGold + rivalBonusGold; s.food += 550; s.prestige = clamp(s.prestige + (b.isRival ? 17 : 9));
     s.lastBattleReport.lootGold += rivalBonusGold;
