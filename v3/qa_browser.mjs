@@ -203,6 +203,7 @@ try {
 
   // Return to title & test Persistent Meta-Gallery across sessions!
   await cdp.click('[data-act="retreat"]');
+  await cdp.eval(`document.querySelector('[data-act="close-report"]')?.click()`);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
   await cdp.click('[data-act="go-tab"][data-tab="archive"]');
   await cdp.click('[data-act="archive-sub"][data-sub="system"]');
@@ -217,6 +218,7 @@ try {
   // Play out the final siege turn through the real UI, then resolve exactly one pact.
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await cdp.click('[data-act=start-game]');
+  await cdp.eval('window.__V3_DEBUG__.getState().warFirst = false');
   await cdp.click('[data-act=select-city][data-id="10"]');
   await cdp.click('[data-act=start-battle]');
   await cdp.checkAudio('battle');

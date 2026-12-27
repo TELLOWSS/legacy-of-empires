@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createSaveMirror, resolveAppId } from './steam/saveMirror.cjs';
 import { restoreCloudSaves } from './src/engine/state.js';
-import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION } from './src/engine/state.js';
-import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
-import { startBattle, startDefenseBattle, executeTactic, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall } from './src/engine/combat.js';
+import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION, armyTotal, isCitySupplied, getCityPincerInfo } from './src/engine/state.js';
+import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doRecruitUnit, moveGarrison, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
+import { startBattle, startDefenseBattle, executeTactic, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
 import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
@@ -55,9 +55,10 @@ test('서방 안개 해방 및 도전과제 연동', () => {
   assert.ok(getAttackableTargets(sWest, 9).length >= 1);
 });
 
-// 3. 전투 + 그리스의 불 초록 VFX 플래그 + 승리 + 전리품 상자 언박싱 연결
-test('전투(그리스의 불) + 전후 회담 + 전리품 언박싱 체인', () => {
+// 3. 전투 + 그리스의 불 초록 VFX 플래그 + 승리 + 전리품 상자 언박싱 연결 (레거시 warFirst=false)
+test('전투(그리스의 불) + 전후 회담 + 전리품 언박싱 체인 (warFirst=false)', () => {
   const s = createInitialState(7, 0); // 비잔티움 초보
+  s.warFirst = false;
   s.relics.push('wp_greekfire');
   const eq = equipWeapon(s, 'wp_greekfire');
   assert.equal(eq.ok, true);
@@ -66,10 +67,12 @@ test('전투(그리스의 불) + 전후 회담 + 전리품 언박싱 체인', ()
   s.food = 10000;
   assert.equal(startBattle(s, tgt).ok, true);
   assert.ok(s.battle.nextIntent && s.battle.nextIntent.cmd);
-  executeTactic(s, '공성');
-  assert.ok(s.achievements.includes('ACH_GREEK_FIRE'));
+  if (s.battle.mode === 'siege') {
+    executeTactic(s, '공성');
+    assert.ok(s.achievements.includes('ACH_GREEK_FIRE'));
+  }
   let guard = 0;
-  while (s.battle && guard++ < 25) executeTactic(s, s.battle.wall > 20 ? '공성' : '돌격');
+  while (s.battle && guard++ < 25) executeTactic(s, s.battle.mode === 'siege' && s.battle.wall > 20 ? '공성' : '돌격');
   assert.equal(s.battle, null);
   if (s.modal?.type === 'capital_fall') proceedAfterCapitalFall(s);
   if (s.modal?.type === 'gate_choice') resolveGateChoice(s, 'negotiate');
@@ -82,9 +85,10 @@ test('전투(그리스의 불) + 전후 회담 + 전리품 언박싱 체인', ()
   assert.equal(s.modal?.type, 'unbox');
 });
 
-test('요양 함락 · 성벽 붕괴, 항복, 강행, 협상, 재회 및 저장 복귀', () => {
+test('요양 함락 · 성벽 붕괴, 항복, 강행, 협상, 재회 및 저장 복귀 (warFirst=false)', () => {
   for (const [wall, choice, entry] of [[4,null,'breach'],[35,null,'open'],[85,'breach','force'],[85,'negotiate','negotiate'],[85,'negotiate','reunion']]) {
     const s = createInitialState(0,1);
+    s.warFirst = false;
     if (entry === 'reunion') s.heroines[2].pactStep = 3;
     assert.ok(startBattle(s,10).ok);
     Object.assign(s.battle,{wall, b:301, em:1, spirit:100});
@@ -577,6 +581,77 @@ test('V4.0 전술 연격(Momentum Combo) 투지 가산 및 초기화 검증', ()
   s.battle.nextIntent = { cmd: '화살', countered: true, hint: '' };
   executeTactic(s, '돌격');
   assert.equal(s.battle?.combo || 0, 0);
+});
+
+test('V5.0 주둔군 4병종·징병·0AP 이동·보급 단절·협공·야전/공성·3레인·1장 결산', () => {
+  const s = createInitialState(0, 0);
+  s.gold = 9000; s.food = 18000;
+  const own = getOwnedCities(s, 0);
+  assert.ok(own.length >= 2);
+  const c0 = own[0], c1 = own[1];
+
+  // 1) Targeted unit recruit (inf/cav/arc/siege) updates city army & nation total
+  const beforeInf = c0.army.inf || 0;
+  const beforeTotal = s.nations[0].troops;
+  const rr = doRecruitUnit(s, c0.id, 'inf');
+  assert.equal(rr.ok, true);
+  assert.equal(c0.army.inf, beforeInf + rr.add);
+  assert.equal(s.nations[0].troops, beforeTotal + rr.add);
+
+  // 2) 0 AP garrison movement keeps rear guard
+  const apBefore = s.dayAP;
+  const c1Before = armyTotal(c1.army);
+  const mv = moveGarrison(s, c0.id, c1.id, 0.6);
+  if (mv.ok) {
+    assert.equal(s.dayAP, apBefore);
+    assert.ok(armyTotal(c0.army) >= 150);
+    assert.equal(armyTotal(c1.army), c1Before + mv.moved);
+  }
+
+  // 3) Supply-line cutoff (isolated city far from capital)
+  const isolated = s.cities[39]; // West Europe city given to Goryeo
+  const origOwner = isolated.owner;
+  isolated.owner = 0;
+  assert.equal(isCitySupplied(s, isolated.id), false);
+  isolated.owner = origOwner;
+
+  // 4) Pincer flanking bonus when >=2 adjacent player cities surround target
+  const tgtCity = s.cities[10]; // 요양 (adjacent to 0/1)
+  const adj0 = [0, 1];
+  for (const aid of adj0) s.cities[aid].owner = 0;
+  const pInfo = getCityPincerInfo(s, tgtCity.id, 0);
+  assert.ok(pInfo.count >= 1);
+
+  // 5) Field vs siege mode & 3-lane formation + auto-round + auto-resolve + 1-card battle_report
+  assert.equal(s.warFirst, true);
+  const fieldTarget = getAttackableTargets(s, 0).find((x) => x.city.terrain !== '성곽' && x.city.terrain !== '고딕성' && !(x.city.capital && x.city.wall > 25));
+  if (fieldTarget) {
+    s.dayAP = 4;
+    assert.equal(startBattle(s, fieldTarget.city.id).ok, true);
+    assert.equal(s.battle.mode, 'field');
+    assert.equal(s.battle.wall, 0);
+    assert.equal(s.battle.lanes.length, 3);
+    assert.equal(applyFormation(s, 'wings').ok, true);
+    assert.equal(s.battle.formation, 'wings');
+    setLaneOrder(s, 0, 'flank');
+    assert.equal(s.battle.lanes[0].order, 'flank');
+    assert.equal(executeAutoRound(s).ok, true);
+    if (s.battle) autoResolveBattle(s);
+    assert.equal(s.battle, null);
+    assert.equal(s.activeTab, 'map');
+    assert.equal(s.modal?.type, 'battle_report');
+    assert.ok(s.lastBattleReport && typeof s.lastBattleReport.allyLoss?.inf === 'number');
+    if (s.lastBattleReport.general && !s.lastBattleReport.generalResolved) {
+      resolveGeneralFate(s, 'recruit', { stayOnReport: true });
+      assert.equal(s.modal?.type, 'battle_report');
+      assert.equal(s.lastBattleReport.generalResolved, true);
+    }
+    if (s.lastBattleReport.win && !s.lastBattleReport.isDefense && s.lastBattleReport.heroineName) {
+      openHeroineFromReport(s);
+      assert.equal(s.activeTab, 'map');
+      assert.ok(s.modal?.type === 'capture' || s.modal?.type === 'capture_reunion' || s.modal === null);
+    }
+  }
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);

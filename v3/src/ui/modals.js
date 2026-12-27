@@ -71,6 +71,59 @@ export function renderModalOverlay(s) {
   const m = s.modal;
   if (!m) return '';
 
+  // V5.0 1장 통합 전투 결산 카드 (5연속 모달 대신 즉시 전략 지도 복귀!)
+  if (m.type === 'battle_report') {
+    const r = s.lastBattleReport || {};
+    const al = r.allyLoss || { inf: 0, cav: 0, arc: 0, siege: 0 };
+    const fl = r.foeLoss || { inf: 0, cav: 0, arc: 0, siege: 0 };
+    const aLossSum = (al.inf || 0) + (al.cav || 0) + (al.arc || 0) + (al.siege || 0);
+    const fLossSum = (fl.inf || 0) + (fl.cav || 0) + (fl.arc || 0) + (fl.siege || 0);
+    const relicObj = r.lootRelicId ? RELIC_BY_ID[r.lootRelicId] : null;
+    const relicImg = r.lootRelicId ? window.ASSETS?.relics?.[r.lootRelicId] : null;
+    const gen = r.general && !r.generalResolved ? r.general : null;
+    return `
+    <div class="modal-backdrop">
+      <div class="std-modal battle-report-modal glass-4 ${r.win ? 'win' : 'lose'}">
+        <div class="br-head">
+          <span class="cm-kicker ${r.win ? '' : 'warn'}">${ico('battle', 13)} ${r.mode === 'field' ? '야전' : '공성'} · ${r.round || 0}합${r.pincerBonusPct ? ` · 협공+${r.pincerBonusPct}%` : ''}</span>
+          <h2>${esc(r.cityName || '')} ${r.win ? (r.isDefense ? '수성 승리' : '점령 완료') : (r.retreated ? '철군 완료' : '전투 패배')}</h2>
+        </div>
+        <div class="br-grid">
+          <div class="br-col ally">
+            <span class="br-lbl">아군 손실 <b>−${aLossSum.toLocaleString()}</b></span>
+            <div class="br-units"><span>보−${al.inf || 0}</span><span>기−${al.cav || 0}</span><span>궁−${al.arc || 0}</span><span>공−${al.siege || 0}</span></div>
+          </div>
+          <div class="br-col foe">
+            <span class="br-lbl">${esc(r.enemyName || '적군')} 손실 <b>−${fLossSum.toLocaleString()}</b></span>
+            <div class="br-units"><span>보−${fl.inf || 0}</span><span>기−${fl.cav || 0}</span><span>궁−${fl.arc || 0}</span><span>공−${fl.siege || 0}</span></div>
+          </div>
+        </div>
+        ${r.win ? `
+          <div class="br-loot">
+            <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
+            ${!r.isDefense ? `<span class="badge-ok">식량 +550</span>` : ''}
+            ${r.foeDestroyed ? `<span class="badge-warn">${esc(r.enemyName)} 멸망</span>` : ''}
+            ${relicObj ? `<span class="br-relic">${relicImg ? `<img src="${relicImg}" alt="${esc(relicObj.name)}" />` : ''}${esc(relicObj.name)}</span>` : ''}
+          </div>
+        ` : ''}
+        ${gen ? `
+          <div class="br-gen">
+            <span>생포 적장 <strong>${esc(gen.name)}</strong></span>
+            <div class="br-gen-btns">
+              <button class="mini-pill on" data-act="report-gen" data-choice="recruit">등용(+4%)</button>
+              <button class="mini-pill" data-act="report-gen" data-choice="ransom">석방(+900)</button>
+              <button class="mini-pill danger" data-act="report-gen" data-choice="execute">처형(+명성)</button>
+            </div>
+          </div>
+        ` : ''}
+        <div class="br-actions">
+          <button class="btn gold" data-act="close-report">${ico('map', 14)} 지도 복귀</button>
+          ${r.win && !r.isDefense && r.heroineName ? `<button class="btn ghost sm" data-act="report-heroine">${ico('court', 13)} ${esc(r.heroineName)} 대면 (선택)</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
   // 0.85 수도 함락 풀스크린 클라이맥스 컷신!
   if (m.type === 'capital_fall') {
     const city = s.cities[m.cityId];

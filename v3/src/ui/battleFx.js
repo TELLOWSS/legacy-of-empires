@@ -33,6 +33,8 @@ let fxAction = {
   wallRatio: 1,
   equippedWeapon: null,
   terrain: '성곽',
+  mode: 'siege',
+  lanes: null,
   isUlt: false,
   duelWon: false,
   combo: 0,
@@ -547,43 +549,81 @@ function drawFrame(c, dt) {
     d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt;
   }
 
-  // Regiment formations (desktop full 4v4, mobile compact 2v2!)
+  // 3-lane tactical ground guide lines (subtle cartographic bands — field & siege!)
+  if (h >= 500 && w >= 860 && Array.isArray(fxAction.lanes) && fxAction.lanes.length === 3) {
+    const laneTop = h * 0.25;
+    const laneBot = h * 0.63;
+    const laneH = (laneBot - laneTop) / 3;
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const ln = fxAction.lanes[i];
+      const ly = laneTop + i * laneH;
+      if (ln.flanked) {
+        ctx.fillStyle = 'rgba(242,184,75,0.08)';
+        ctx.fillRect(w * 0.19, ly, w * 0.62, laneH);
+      } else if (ln.broken === 'foe') {
+        ctx.fillStyle = 'rgba(94,201,167,0.06)';
+        ctx.fillRect(w * 0.19, ly, w * 0.62, laneH);
+      } else if (ln.broken === 'ally') {
+        ctx.fillStyle = 'rgba(240,100,100,0.07)';
+        ctx.fillRect(w * 0.19, ly, w * 0.62, laneH);
+      }
+      if (i > 0) {
+        ctx.strokeStyle = 'rgba(226,189,109,0.14)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.moveTo(w * 0.19, ly); ctx.lineTo(w * 0.81, ly); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Regiment formations — real 3-lane sprites matching lane unit composition!
   const norm = fxAction.maxTimer > 0 ? fxAction.timer / fxAction.maxTimer : 0;
   const progress = fxAction.timer > 0 ? Math.sin(norm * Math.PI) : 0;
   const foeRecoil = fxAction.foeHitFlash > 0 ? fxAction.foeHitFlash * 18 : 0;
   const allyRecoil = fxAction.allyHitFlash > 0 ? -fxAction.allyHitFlash * 16 : 0;
-  const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.14 : 0;
-  const flankArcY = fxAction.cmd === '우회' ? -progress * 28 : 0;
-  const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.18 : 0;
-  const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.08 : 0;
+  const chargeShift = (fxAction.cmd === '돌격' || fxAction.cmd === '필살기') ? progress * w * 0.12 : 0;
+  const flankArcY = fxAction.cmd === '우회' ? -progress * 24 : 0;
+  const flankShiftX = fxAction.cmd === '우회' ? progress * w * 0.14 : 0;
+  const siegeShift = fxAction.cmd === '공성' ? progress * w * 0.06 : 0;
   const allyState = fxAction.timer > 0 ? fxAction.state : 'idle';
   const foeState = fxAction.foeHitFlash > 0.06 ? 'recoil' : 'idle';
+  const isField = fxAction.mode === 'field';
 
-  if (h >= 580 && w >= 900) {
-    const baseY = h * 0.72;
-    const sc = 1.24;
-    drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY - 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병대', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.18 + flankShiftX + allyRecoil, baseY + flankArcY - 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병단', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.28 + chargeShift + allyRecoil, baseY + 2, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병대', fxAction.time, sc, (fxAction.cmd === '돌격' || fxAction.cmd === '방어' || fxAction.cmd === '필살기') ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.37 + siegeShift, baseY + 2, '#e2bd6d', fxAction.allyNationId, Math.max(0.3, fxAction.allyRatio), fxAction.allyMorale, true, 'siege', '공성대', fxAction.time, sc, fxAction.cmd === '공성' ? allyState : 'idle', 0);
+  if (h >= 560 && w >= 860 && Array.isArray(fxAction.lanes) && fxAction.lanes.length === 3) {
+    const laneTop = h * 0.31;
+    const laneStep = h * 0.115;
+    fxAction.lanes.forEach((ln, idx) => {
+      const ly = laneTop + idx * laneStep;
+      const sc = 0.72 + idx * 0.08;
+      const aRole = (ln.ally.siege > 0 && idx === 1 && !isField) ? 'siege'
+        : ln.ally.cav >= ln.ally.inf && ln.ally.cav >= ln.ally.arc ? 'cavalry'
+        : ln.ally.arc > ln.ally.inf ? 'archer' : 'infantry';
+      const fRole = ln.foe.cav >= ln.foe.inf && ln.foe.cav >= ln.foe.arc ? 'cavalry'
+        : ln.foe.arc > ln.foe.inf ? 'archer' : 'infantry';
+      const aTot = (ln.ally.inf || 0) + (ln.ally.cav || 0) + (ln.ally.arc || 0) + (ln.ally.siege || 0);
+      const fTot = (ln.foe.inf || 0) + (ln.foe.cav || 0) + (ln.foe.arc || 0) + (ln.foe.siege || 0);
+      const ax = w * (aRole === 'archer' ? 0.23 : aRole === 'siege' ? 0.30 : 0.33) + (ln.order === 'advance' ? chargeShift * 0.6 : ln.order === 'flank' ? flankShiftX * 0.5 : siegeShift * 0.3) + allyRecoil;
+      const fx = w * (isField ? (fRole === 'archer' ? 0.77 : 0.67) : (fRole === 'archer' ? 0.77 : 0.66)) - (ln.order === 'advance' ? chargeShift * 0.22 : 0) + foeRecoil;
+      if (aTot > 0) drawUnitRegiment(ctx, ax, ly + (ln.order === 'flank' ? flankArcY * 0.45 : 0), fxAction.allyColor, fxAction.allyNationId, Math.max(0.25, Math.min(1, aTot / 1200)), fxAction.allyMorale, true, aRole, `${ln.label}`, fxAction.time + idx * 0.45, sc, allyState, fxAction.allyHitFlash);
+      if (aRole !== 'archer' && ln.ally.arc > 60) {
+        drawUnitRegiment(ctx, w * 0.22 + allyRecoil, ly, fxAction.allyColor, fxAction.allyNationId, Math.min(1, ln.ally.arc / 500), fxAction.allyMorale, true, 'archer', '궁병', fxAction.time + idx * 0.8, sc * 0.82, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash * 0.4);
+      }
+      if (fTot > 0) drawUnitRegiment(ctx, fx, ly, fxAction.foeColor, fxAction.foeNationId, Math.max(0.25, Math.min(1, fTot / 1200)), fxAction.foeMorale, false, fRole, `적 ${ln.label}`, fxAction.time + idx * 0.7, sc, foeState, fxAction.foeHitFlash);
+    });
+  } else if (w >= 640 && h >= 410) {
+    const baseY = h * 0.52;
+    const sc = 0.68;
+    drawUnitRegiment(ctx, w * 0.14 + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.24 + flankShiftX * 0.4 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.33 + chargeShift * 0.4 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);
 
-    drawUnitRegiment(ctx, w * 0.63 - siegeShift * 0.18 + foeRecoil, baseY + 2, '#c98863', fxAction.foeNationId, Math.max(0.3, fxAction.wallRatio), fxAction.foeMorale, false, 'infantry', '수성대', fxAction.time + 0.6, sc, foeState, fxAction.foeHitFlash);
-    drawUnitRegiment(ctx, w * 0.72 - chargeShift * 0.25 + foeRecoil, baseY + 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적 보병', fxAction.time + 1.1, sc, foeState, fxAction.foeHitFlash);
-    drawUnitRegiment(ctx, w * 0.82 + foeRecoil * 0.6, baseY - 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적 기병', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.5);
-    drawUnitRegiment(ctx, w * 0.92 + foeRecoil * 0.4, baseY - 2, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적 궁병', fxAction.time + 1.7, sc, 'idle', fxAction.foeHitFlash * 0.4);
-  } else if (w >= 640 && h >= 220) {
-    // Compact tablet/laptop (h>=440) places skirmish in open flanks below army cards; phone landscape keeps upper horizon.
-    const baseY = h >= 440 ? h * 0.65 : h < 300 ? h * 0.48 : h * 0.42;
-    const sc = h >= 440 ? 0.78 : h < 300 ? 0.50 : 0.58;
-    drawUnitRegiment(ctx, w * 0.08 + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.19 + flankShiftX * 0.45 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.30 + chargeShift * 0.45 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);
-
-    drawUnitRegiment(ctx, w * 0.70 - chargeShift * 0.2 + foeRecoil * 0.45, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적보', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
-    drawUnitRegiment(ctx, w * 0.81 + foeRecoil * 0.35, baseY + 4, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적기', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.4);
-    drawUnitRegiment(ctx, w * 0.92, baseY, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
-  } else if (w >= 260 && h >= 220) {
-    // Mobile compact 2v2 skirmish placed cleanly in open flanks beside the fortress wall and above dmg pills.
+    drawUnitRegiment(ctx, w * 0.67 - chargeShift * 0.2 + foeRecoil * 0.45, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적보', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.76 + foeRecoil * 0.35, baseY + 4, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적기', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.4);
+    drawUnitRegiment(ctx, w * 0.86, baseY, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
+  } else if (w < 600 && w >= 260 && h >= 220) {
     const baseY = h * 0.45;
     const sc = 0.56;
     drawUnitRegiment(ctx, w * 0.11 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);

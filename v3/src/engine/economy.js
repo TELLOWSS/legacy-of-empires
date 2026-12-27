@@ -1,8 +1,12 @@
 // 제국의 혈통 V3.0 — 내정 · 외교 · AI 확장 · 계절 진행 · 5턴 롤백 스냅샷 · 5대 대업 엔진
-import { NATIONS } from '../data/world.js';
+import { NATIONS, ADJ } from '../data/world.js';
 import { DIFFICULTIES, SEASON_EVENTS, ERA_GOALS } from '../data/events.js';
 import { computeWonderBonuses } from '../data/wonders.js';
-import { clamp, pushLog, pushChronicle, getOwnedCities, getAttackableTargets, getRulerBonus, grantAchievement, autoSave, pushRollbackSnapshot, unlockGallery } from './state.js';
+import {
+  clamp, pushLog, pushChronicle, getOwnedCities, getAttackableTargets, getRulerBonus, grantAchievement, autoSave,
+  pushRollbackSnapshot, unlockGallery, armyTotal, splitArmyByMix, addArmy, scaleArmy, syncNationTroopsFromCities,
+  reconcileNationArmy, isCitySupplied,
+} from './state.js';
 import { getHeirloomBonus } from './relics.js';
 import { tickRelationships, checkNightDramaTrigger } from './relationship.js';
 import { startDefenseBattle } from './combat.js';
@@ -10,9 +14,25 @@ import { checkSuccessionTrigger, tickHeirs, checkHeirYouthEvent } from './dynast
 import { tickPromises } from './promises.js';
 import { sound } from './audio.js';
 
+export const UNIT_RECRUIT_SPECS = {
+  inf: { label: '보병', gain: 860, gold: 420, food: 340 },
+  cav: { label: '기병', gain: 620, gold: 560, food: 400 },
+  arc: { label: '궁병', gain: 720, gold: 460, food: 320 },
+  siege: { label: '공성', gain: 260, gold: 640, food: 260 },
+};
+
+function targetOwnedCity(s, cid) {
+  const c = s.cities[cid];
+  if (c && c.owner === s.playerNation) return c;
+  const sel = s.cities[s.selectedCity];
+  if (sel && sel.owner === s.playerNation) return sel;
+  const owned = getOwnedCities(s, s.playerNation);
+  return owned.find((x) => x.capital) || owned[0] || null;
+}
+
 export function spendDayAP(s, goldCost = 0, foodCost = 0) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 사용할 수 없습니다.' };
-  if (s.dayAP <= 0) return { ok: false, msg: '낮 행동력 소진! 밤의 궁정으로 이동하거나 다음 계절로 넘기세요.' };
+  if (s.dayAP <= 0) return { ok: false, msg: '행동력 소진 · 다음 계절로 넘기세요.' };
   if (s.gold < goldCost) return { ok: false, msg: `금 ${goldCost.toLocaleString()} 부족` };
   if (s.food < foodCost) return { ok: false, msg: `식량 ${foodCost.toLocaleString()} 부족` };
   s.dayAP--; s.gold -= goldCost; s.food -= foodCost;
@@ -24,13 +44,62 @@ export function getExpectedRecruit(s) {
   return Math.round(920 * pn.econ.recruit * (1 + getRulerBonus(s).atk * 0.4));
 }
 
-export function doRecruit(s) {
+export function doRecruit(s, cityId = null) {
   const res = spendDayAP(s, 480, 380); if (!res.ok) return res;
   const add = getExpectedRecruit(s);
-  s.nations[s.playerNation].troops += add;
-  pushLog(s, `대대적 징병 · 병력 +${add.toLocaleString()}명`);
+  const c = targetOwnedCity(s, cityId);
+  if (c) {
+    reconcileNationArmy(s, s.playerNation);
+    addArmy(c.army, splitArmyByMix(add, NATIONS[s.playerNation].mix));
+    syncNationTroopsFromCities(s, s.playerNation);
+  } else {
+    s.nations[s.playerNation].troops += add;
+  }
+  pushLog(s, `${c ? c.name + ' ' : ''}징병 +${add.toLocaleString()}`);
   sound.sfx('click'); autoSave(s); return { ok: true, add };
 }
+
+export function doRecruitUnit(s, cityId, unitKey) {
+  const spec = UNIT_RECRUIT_SPECS[unitKey];
+  const c = s.cities[cityId];
+  if (!spec || !c || c.owner !== s.playerNation) return { ok: false, msg: '아군 거점에서만 편성 가능' };
+  const res = spendDayAP(s, spec.gold, spec.food); if (!res.ok) return res;
+  const pn = NATIONS[s.playerNation];
+  const add = Math.round(spec.gain * pn.econ.recruit * (1 + getRulerBonus(s).atk * 0.35));
+  reconcileNationArmy(s, s.playerNation);
+  c.army[unitKey] = (c.army[unitKey] || 0) + add;
+  syncNationTroopsFromCities(s, s.playerNation);
+  pushLog(s, `${c.name} ${spec.label} +${add.toLocaleString()}`);
+  sound.sfx('click'); autoSave(s);
+  return { ok: true, add, unitKey, label: spec.label };
+}
+
+export function moveGarrison(s, fromId, toId, ratio = 0.65) {
+  if (s.ended || s.battle) return { ok: false, msg: '전투 중 이동 불가' };
+  const fa = s.cities[fromId];
+  const tb = s.cities[toId];
+  if (!fa || !tb || fa.id === tb.id) return { ok: false, msg: '거점을 다시 선택하세요' };
+  if (fa.owner !== s.playerNation || tb.owner !== s.playerNation) return { ok: false, msg: '아군 거점 간에만 이동 가능' };
+  const adj = (ADJ[fromId] || []).some((e) => e.to === toId);
+  if (!adj) return { ok: false, msg: '인접 거점으로만 이동 가능' };
+  reconcileNationArmy(s, s.playerNation);
+  const avail = armyTotal(fa.army);
+  const minKeep = avail > 320 ? 150 : 0;
+  const maxSend = Math.max(0, avail - minKeep);
+  if (maxSend < 80) return { ok: false, msg: '이동 가능한 병력이 부족합니다(최소 수비 150).' };
+  const effRatio = Math.min(maxSend / avail, Math.max(0.15, ratio));
+  const sent = scaleArmy(fa.army, effRatio);
+  const sentTotal = armyTotal(sent);
+  if (sentTotal < 50) return { ok: false, msg: '이동 병력이 너무 적습니다.' };
+  addArmy(fa.army, { inf: -sent.inf, cav: -sent.cav, arc: -sent.arc, siege: -sent.siege });
+  addArmy(tb.army, sent);
+  syncNationTroopsFromCities(s, s.playerNation);
+  s.selectedCity = tb.id;
+  pushLog(s, `군단 이동: ${fa.name} → ${tb.name} (${sentTotal.toLocaleString()}명)`);
+  sound.sfx('horn'); autoSave(s);
+  return { ok: true, moved: sentTotal };
+}
+
 export function doFarm(s) {
   const res = spendDayAP(s, 300, 0); if (!res.ok) return res;
   const gain = Math.round(1380 * NATIONS[s.playerNation].econ.harvest);
@@ -42,7 +111,7 @@ export function doTrade(s) {
   const res = spendDayAP(s, 0, 500); if (!res.ok) return res;
   const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0)));
   s.gold += gain;
-  pushLog(s, `유라시아 상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
+  pushLog(s, `상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
 }
 export function computeProgressiveUpkeep(troops, cityCount, nationUpkeep = 1, diffId = 1) {
   const t1 = Math.min(troops, 12000);
@@ -70,14 +139,21 @@ export function doGrandBanquet(s) {
   sound.sfx('chime'); autoSave(s); return { ok: true };
 }
 
-export function doHireMercenaries(s) {
+export function doHireMercenaries(s, cityId = null) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 고용할 수 없습니다.' };
   const res = spendDayAP(s, 2200, 600); if (!res.ok) return res;
   const add = 1900;
-  s.nations[s.playerNation].troops += add;
+  const c = targetOwnedCity(s, cityId);
+  if (c) {
+    reconcileNationArmy(s, s.playerNation);
+    addArmy(c.army, { inf: 800, cav: 650, arc: 350, siege: 100 });
+    syncNationTroopsFromCities(s, s.playerNation);
+  } else {
+    s.nations[s.playerNation].troops += add;
+  }
   s.stability = clamp(s.stability - 2);
-  pushChronicle(s, 'war', `유라시아 외인 용병단 +${add.toLocaleString()}명 긴급 편성.`);
-  pushLog(s, `외인 용병단 편성 · 정예 병력 +${add.toLocaleString()} (안정 −2)`);
+  pushChronicle(s, 'war', `외인 용병단 +${add.toLocaleString()}명 (${c ? c.name : '본영'}) 편성.`);
+  pushLog(s, `용병 +${add.toLocaleString()} (${c ? c.name : '본영'}) · 안정 −2`);
   sound.sfx('horn'); autoSave(s); return { ok: true, add };
 }
 
@@ -222,6 +298,7 @@ function tickAI(s, diff) {
   const playerCities = getOwnedCities(s, s.playerNation);
   const pCount = playerCities.length;
   const pTroops = Math.max(1, s.nations[s.playerNation].troops);
+  s.lastSeasonBattles = [];
 
   // 거점 규모 연동 「유라시아 반격 동맹(Coalition)」 발동 (12 / 22 / 30거점, 표준 이상)
   if (s.diffId >= 1) {
@@ -234,12 +311,13 @@ function tickAI(s, diff) {
         if (!n.alive || n.id === s.playerNation || n.ally || n.truceUntil > s.t) continue;
         n.relation = clamp(n.relation - 18);
         n.troops += rally;
+        reconcileNationArmy(s, n.id);
         n.gold += 800 * targetStage;
         joined.push(NATIONS[n.id].name);
       }
       if (joined.length) {
         pushChronicle(s, 'war', `유라시아 제${targetStage}차 반격 동맹 결성! (${joined.slice(0, 4).join(', ')} 등 병력 증강!)`);
-        pushLog(s, `⚔ 제${targetStage}차 반격 동맹 결성! 살아남은 제국들이 병력 +${rally.toLocaleString()}씩 집결!`);
+        pushLog(s, `⚔ 제${targetStage}차 반격 동맹 · 병력 +${rally.toLocaleString()}`);
       }
     }
   }
@@ -253,17 +331,28 @@ function tickAI(s, diff) {
     n.gold = Math.max(0, n.gold + Math.round(owned.reduce((a, c) => a + c.econ, 0) * (1.5 + diff.id * 0.25) * prof.econ.tax) - Math.round(n.troops * 0.035));
     n.food = Math.max(0, n.food + Math.round(owned.reduce((a, c) => a + c.farm, 0) * 2.4 * prof.econ.harvest) - Math.round(n.troops * 0.07));
     if (n.gold >= 400 && n.food >= 300 && n.troops < aiCap) {
-      n.troops += Math.round((360 + diff.id * 160) * prof.econ.recruit * diff.def); n.gold -= 280; n.food -= 180;
+      const add = Math.round((360 + diff.id * 160) * prof.econ.recruit * diff.def);
+      const staging = owned.find((c) => c.capital) || owned[0];
+      if (staging) addArmy(staging.army, splitArmyByMix(add, prof.mix));
+      syncNationTroopsFromCities(s, n.id);
+      n.gold -= 280; n.food -= 180;
     }
-    if (s.t >= 5 && s.t % 6 === n.id % 6 && Math.random() < 0.28) {
+    if (s.t >= 4 && s.t % 4 === n.id % 4 && Math.random() < 0.34) {
       const targets = getAttackableTargets(s, n.id).filter((x) => x.city.owner !== s.playerNation);
-      if (targets.length && n.troops > 2400) {
+      if (targets.length && n.troops > 2200) {
         const tgt = targets[Math.floor(Math.random() * targets.length)].city;
         const foe = s.nations[tgt.owner];
-        if (n.troops > foe.troops * 1.12) {
-          tgt.owner = n.id; n.troops = Math.round(n.troops * 0.85); foe.troops = Math.max(400, Math.round(foe.troops * 0.74));
+        if (n.troops > foe.troops * 1.1) {
+          const prevOwner = tgt.owner;
+          tgt.owner = n.id;
+          tgt.army = splitArmyByMix(Math.round(n.troops * 0.24), prof.mix);
+          n.troops = Math.round(n.troops * 0.85);
+          foe.troops = Math.max(400, Math.round(foe.troops * 0.74));
+          reconcileNationArmy(s, n.id);
+          reconcileNationArmy(s, prevOwner);
           if (!getOwnedCities(s, foe.id).length) foe.alive = false;
-          pushLog(s, `유라시아 소식: ${prof.name}, ${tgt.name} 점령!`);
+          s.lastSeasonBattles.push({ cityId: tgt.id, attackerId: n.id, defenderId: prevOwner, captured: true });
+          pushLog(s, `전선: ${prof.name}, ${tgt.name} 점령`);
         }
       }
     }
@@ -276,17 +365,16 @@ function tickAI(s, diff) {
         s.pendingInvasion = { cityId: tgt.id, cityName: tgt.name, attackerId: n.id, enemyTroops: Math.max(1200, Math.round(n.troops * 0.78)) };
         s.nextInvasionAllowed = s.t + Math.max(5, 8 - diff.id);
         pushChronicle(s, 'war', `긴급! ${prof.name} 대군이 ${tgt.name} 수성전으로 진격 개시!`);
-        pushLog(s, `⚔ 긴급 방어전! ${prof.name}군이 ${tgt.name}을(를) 향해 진군했습니다!`);
+        pushLog(s, `⚔ 방어전: ${prof.name} → ${tgt.name}`);
       }
     }
     // 약소 인접국 조공 제안 또는 대팽창 견제 반응
     if (pCount >= 8 && !n.ally && n.truceUntil <= s.t && s.t % 5 === n.id % 5) {
       if (n.troops < pTroops * 0.42 && n.gold >= 420 && Math.random() < 0.30) {
         n.gold -= 340; s.gold += 340; n.relation = clamp(n.relation + 8);
-        pushLog(s, `${prof.name} 사절이 화친 조공(금 +340)을 바쳐 왔습니다.`);
+        pushLog(s, `조공: ${prof.name} +340금`);
       } else if (pCount >= 12 && n.relation < 55 && Math.random() < 0.35) {
         n.relation = clamp(n.relation - 10);
-        pushLog(s, `첩보: ${prof.name}, ${NATIONS[s.playerNation].name}의 패권 확장을 경계 중!`);
       }
     }
   }
@@ -305,22 +393,28 @@ export function resolveIncomingSiege(s, choice) {
       s.gold -= 1400;
       s.nations[inv.attackerId].truceUntil = s.t + 3;
       s.modal = null;
-      pushLog(s, `${inv.cityName} 포위군에게 화친금 −1,400 지급 · 3계절 휴전!`);
+      pushLog(s, `${inv.cityName} 화친 −1,400금 · 3계절 휴전`);
       sound.sfx('coin'); autoSave(s); return { ok: true, bribed: true };
     }
   }
   // 퇴각/무대응 포기 또는 자금 부족 시 피해·거점 상실 위험
   const city = s.cities[inv.cityId];
   const loss = Math.min(s.nations[s.playerNation].troops - 300, Math.round(inv.enemyTroops * 0.28));
-  if (loss > 0) s.nations[s.playerNation].troops -= loss;
+  if (loss > 0) {
+    s.nations[s.playerNation].troops -= loss;
+    reconcileNationArmy(s, s.playerNation);
+  }
   if (city && getOwnedCities(s, s.playerNation).length > 1) {
     city.owner = inv.attackerId;
     city.revolt = 20; city.loyal = 64;
+    city.army = splitArmyByMix(Math.round(inv.enemyTroops * 0.5), NATIONS[inv.attackerId].mix);
     s.nations[inv.attackerId].alive = true;
+    syncNationTroopsFromCities(s, s.playerNation);
+    syncNationTroopsFromCities(s, inv.attackerId);
     pushChronicle(s, 'war', `방어 실패! ${city.name}이(가) ${NATIONS[inv.attackerId].name}에 함락됨!`);
     pushLog(s, `${city.name} 상실 · 병력 −${loss.toLocaleString()}`);
   } else {
-    pushLog(s, `수도 사수 혈투 · 병력 −${loss.toLocaleString()}`);
+    pushLog(s, `수도 사수 · 병력 −${loss.toLocaleString()}`);
   }
   s.modal = null; sound.sfx('lose'); autoSave(s); return { ok: true, lost: true };
 }
@@ -353,6 +447,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   const pn = NATIONS[s.playerNation], diff = DIFFICULTIES[s.diffId] || DIFFICULTIES[1];
   const rBonus = getRulerBonus(s), hl = getHeirloomBonus(s), wb = computeWonderBonuses(s);
   const owned = getOwnedCities(s, s.playerNation);
+  reconcileNationArmy(s, s.playerNation);
   const taxMult = [0.78, 1.0, 1.28][s.tax];
   const loyalAvg = owned.reduce((a, c) => a + c.loyal, 0) / Math.max(1, owned.length);
   const empireMult = owned.length <= 6 ? 1.0 : Math.max(0.72, 1 - (owned.length - 6) * 0.012);
@@ -371,19 +466,32 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
   }
   s.gold = Math.max(0, s.gold + revenue - upkeep);
   s.food = Math.max(0, s.food + harvest - Math.round(s.nations[s.playerNation].troops * 0.11) - winterPenalty);
-  s.nations[s.playerNation].troops += recruits;
+  if (recruits > 0 && owned.length) {
+    const perCity = Math.floor(recruits / owned.length);
+    const rem = recruits - perCity * owned.length;
+    owned.forEach((c, idx) => {
+      addArmy(c.army, splitArmyByMix(perCity + (idx === 0 ? rem : 0), pn.mix));
+    });
+  }
+  syncNationTroopsFromCities(s, s.playerNation);
   s.lastLedger = { revenue, harvest, upkeep, recruits, winterPenalty };
 
-    // 반란 예고·해소·상실 처리 (초보 난이도는 쾌적하게 완화, 표준 이상은 실제 위무 압박!)
+  // 반란 예고·해소·상실 + 보급 단절(고립) 소모 처리
   for (const c of [...owned]) {
     c.wall = Math.min(c.maxWall, c.wall + 4);
+    const supplied = isCitySupplied(s, c.id);
+    if (!supplied) {
+      c.army = scaleArmy(c.army, 0.9);
+      c.loyal = clamp(c.loyal - 4);
+      pushLog(s, `⚠ 보급 단절: ${c.name} 병력 −10%`);
+    }
     const occDrift = (s.diffId >= 1 && c.occupied && s.tax > 0) ? 7 : 0;
     const baseLoyalDelta = s.tax === 0 ? 6 : s.tax === 2 ? -6 : (s.diffId === 0 ? 2 : (c.occupied ? -2 : 1));
     c.loyal = clamp(c.loyal + baseLoyalDelta);
     c.revolt = (c.loyal < (s.diffId === 0 ? 35 : 48)) ? clamp(c.revolt + (s.diffId === 0 ? 6 : 10) + occDrift) : clamp(c.revolt - (s.tax === 0 ? 10 : 7));
     if (c.revolt >= 70 && c.revoltDue == null) {
       c.revoltDue = s.t + 2;
-      pushLog(s, `⚠ 반란 위험: ${c.name}! 2계절 내 위무·저세율 필요.`);
+      pushLog(s, `⚠ 반란 위험: ${c.name} (2계절 내 위무)`);
     } else if (c.revolt < 58 && c.revoltDue != null) {
       c.revoltDue = null;
     } else if (c.revolt >= 70 && c.revoltDue != null && s.t >= c.revoltDue && owned.length > 1) {
@@ -392,13 +500,14 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
         c.owner = targetOwner; c.revolt = 20; c.revoltDue = null; c.loyal = 62;
         s.nations[targetOwner].alive = true;
         pushChronicle(s, 'war', `반란 폭발! ${c.name}이(가) ${NATIONS[targetOwner].name}로 이탈.`);
-        pushLog(s, `반란 폭발! ${c.name} 상실!`);
+        pushLog(s, `반란: ${c.name} 상실!`);
       }
     }
     if (c.taxHalted && !s.raidAlert) c.taxHalted = false;
   }
+  syncNationTroopsFromCities(s, s.playerNation);
 
-  // 반격 경보 판정 (다음 계절 낮 AP 2를 온전히 준 뒤 판정! 무경고 상실 0건!)
+  // 반격 경보 판정
   if (s.raidAlert && s.t >= s.raidAlert.dueAt) {
     const ra = s.raidAlert;
     const rc = s.cities[ra.cityId];
@@ -406,14 +515,14 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
       s.raidAlert = null;
     } else if (ra.stage === 0) {
       ra.stage = 1; ra.dueAt = s.t + 1; rc.taxHalted = true;
-      pushLog(s, `⚠ 무대응 1차: ${rc.name} 세수 정지! 다음 계절 내 미대응 시 탈환전 발동.`);
+      pushLog(s, `⚠ ${rc.name} 세수 정지 (다음 계절 탈환전)`);
     } else {
       rc.taxHalted = false; s.raidAlert = null;
       const att = s.nations[ra.attackerId];
       const loss = Math.min(s.nations[s.playerNation].troops - 300, Math.round(att.troops * 0.25));
-      if (loss > 0) s.nations[s.playerNation].troops -= loss;
+      if (loss > 0) { s.nations[s.playerNation].troops -= loss; reconcileNationArmy(s, s.playerNation); }
       pushChronicle(s, 'war', `${rc.name} 반격전 발발 · 방어 병력 −${loss}!`);
-      pushLog(s, `${rc.name} 탈환전 방어 완료(병력 −${loss})!`);
+      pushLog(s, `${rc.name} 방어 완료 (−${loss})`);
     }
   } else if (!s.raidAlert && s.diffId >= 1 && owned.length >= 8 && s.t >= (s.nextRaidAllowed || 0)) {
     const foes = getOwnedCities(s, s.playerNation).flatMap((c) => c.origin !== s.playerNation ? [c] : []);
@@ -422,15 +531,15 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
       const tc = foes.find((f) => f.origin === threat.id);
       s.raidAlert = { cityId: tc.id, cityName: tc.name, attackerId: threat.id, stage: 0, issuedAt: s.t, dueAt: s.t + 2, reason: `${NATIONS[threat.id].name}의 반격 예고!` };
       s.nextRaidAllowed = s.t + 4;
-      pushLog(s, `⚠ 반격 예고: ${NATIONS[threat.id].name}이(가) ${tc.name} 공격을 예고했다!`);
+      pushLog(s, `⚠ 반격 예고: ${NATIONS[threat.id].name} → ${tc.name}`);
     }
   }
 
-  s.t++; s.dayAP = 2; s.nightAP = 1; s.ruler.age += 0.25;
+  s.t++; s.dayAP = 3; s.nightAP = 1; s.ruler.age += 0.25;
   if (s.ruler.age >= 50) s.ruler.scarred = true;
   s.stability = clamp(s.stability + (s.tax === 2 ? -2 : s.tax === 0 ? 3 : 1));
   tickPromises(s); tickRelationships(s); tickHeirs(s); tickAI(s, diff);
-  pushLog(s, `새 계절 · 세수 +${revenue.toLocaleString()}, 수확 +${harvest.toLocaleString()}, 유지비 −${upkeep.toLocaleString()}, 충원 +${recruits}`);
+  pushLog(s, `결산: 세수+${revenue.toLocaleString()} 식+${harvest.toLocaleString()} 유지−${upkeep.toLocaleString()} 충원+${recruits}`);
   sound.sfx('season');
 
   const succ = checkSuccessionTrigger(s);
@@ -441,13 +550,27 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
     sound.sfx('horn');
   } else {
     const youth = checkHeirYouthEvent(s);
-    if (youth) { s.modal = { type: 'heir_youth', data: youth }; sound.sfx('chime'); }
-    else {
+    if (youth) {
+      if (s.warFirst) {
+        s.courtUnread = (s.courtUnread || 0) + 1;
+        pushLog(s, `후계자 성장 결단 대기 (혈통 탭 확인)`);
+      } else {
+        s.modal = { type: 'heir_youth', data: youth }; sound.sfx('chime');
+      }
+    } else {
       const drama = checkNightDramaTrigger(s);
-      if (drama) { s.modal = { type: 'scandal', data: drama }; sound.sfx('scandal'); }
-      else {
+      if (drama) {
+        if (s.warFirst) {
+          s.courtUnread = (s.courtUnread || 0) + 1;
+          pushLog(s, `궁정 소식 대기 중 (궁정 탭에서 확인)`);
+        } else {
+          s.modal = { type: 'scandal', data: drama }; sound.sfx('scandal');
+        }
+      } else {
         checkEraGoals(s);
-        if (!s.modal && s.t % 4 === 0) s.modal = { type: 'event', eventId: SEASON_EVENTS[(s.t / 4) % SEASON_EVENTS.length].id };
+        if (!s.modal && s.t % 4 === 0 && !s.warFirst) {
+          s.modal = { type: 'event', eventId: SEASON_EVENTS[(s.t / 4) % SEASON_EVENTS.length].id };
+        }
       }
     }
   }

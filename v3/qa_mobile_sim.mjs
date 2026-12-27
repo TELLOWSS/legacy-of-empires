@@ -316,6 +316,8 @@ try {
   // Retreat to map then test Court + swipe + Banter + Night CG
   await setVP(cdp, 390, 844, 2);
   await cdp.click('[data-act="retreat"]');
+  await cdp.shot('08b_battle_report_390', 220);
+  await cdp.eval(`document.querySelector('[data-act="close-report"]')?.click()`);
   await cdp.click('[data-act="go-tab"][data-tab="court"]');
   await sleep(260);
   await cdp.shot('09_court_390', 260);

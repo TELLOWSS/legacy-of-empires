@@ -118,7 +118,135 @@ export function migrateState(v) {
   if (Array.isArray(v.kids)) {
     v.kids.forEach((k) => { if (!Array.isArray(k.youthEvents)) k.youthEvents = []; });
   }
+  if (typeof v.warFirst !== 'boolean') v.warFirst = true;
+  if (!Array.isArray(v.lastSeasonBattles)) v.lastSeasonBattles = [];
+  if (typeof v.courtUnread !== 'number') v.courtUnread = 0;
+  if (Array.isArray(v.cities) && Array.isArray(v.nations)) {
+    const missingArmy = v.cities.some((c) => !c.army || typeof c.army.inf !== 'number');
+    if (missingArmy) {
+      for (const n of v.nations) {
+        distributeTotalToCities(v, n.id, Math.max(0, n.troops || 0));
+      }
+    }
+  }
   return v;
+}
+
+export function armyTotal(a) {
+  if (!a) return 0;
+  return Math.max(0, (a.inf || 0) + (a.cav || 0) + (a.arc || 0) + (a.siege || 0));
+}
+
+export function splitArmyByMix(total, mix = [0.35, 0.25, 0.28, 0.12]) {
+  const t = Math.max(0, Math.round(total || 0));
+  const inf = Math.floor(t * mix[0]);
+  const cav = Math.floor(t * mix[1]);
+  const arc = Math.floor(t * mix[2]);
+  const siege = Math.max(0, t - inf - cav - arc);
+  return { inf, cav, arc, siege };
+}
+
+export function addArmy(dst, delta) {
+  dst.inf = Math.max(0, Math.round((dst.inf || 0) + (delta.inf || 0)));
+  dst.cav = Math.max(0, Math.round((dst.cav || 0) + (delta.cav || 0)));
+  dst.arc = Math.max(0, Math.round((dst.arc || 0) + (delta.arc || 0)));
+  dst.siege = Math.max(0, Math.round((dst.siege || 0) + (delta.siege || 0)));
+  return dst;
+}
+
+export function scaleArmy(a, ratio) {
+  const r = Math.max(0, ratio);
+  return {
+    inf: Math.max(0, Math.round((a.inf || 0) * r)),
+    cav: Math.max(0, Math.round((a.cav || 0) * r)),
+    arc: Math.max(0, Math.round((a.arc || 0) * r)),
+    siege: Math.max(0, Math.round((a.siege || 0) * r)),
+  };
+}
+
+export function syncNationTroopsFromCities(s, nationId) {
+  const n = s.nations[nationId];
+  if (!n) return 0;
+  let sum = 0;
+  for (const c of s.cities) if (c.owner === nationId) sum += armyTotal(c.army);
+  n.troops = sum;
+  return sum;
+}
+
+export function distributeTotalToCities(s, nationId, total) {
+  const owned = s.cities.filter((c) => c.owner === nationId);
+  if (!owned.length) return;
+  const prof = NATIONS[nationId] || NATIONS[0];
+  const weights = owned.map((c) => {
+    const isCap = c.capital ? 1.65 : 1.0;
+    const isFront = (ADJ[c.id] || []).some((e) => s.cities[e.to] && s.cities[e.to].owner !== nationId) ? 1.3 : 0.85;
+    return isCap * isFront;
+  });
+  const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+  let rem = Math.max(0, Math.round(total));
+  owned.forEach((c, i) => {
+    const share = i === owned.length - 1 ? rem : Math.round((total * weights[i]) / wSum);
+    const take = Math.max(0, Math.min(rem, share));
+    rem -= take;
+    c.army = splitArmyByMix(take, prof.mix);
+  });
+  if (s.nations[nationId]) s.nations[nationId].troops = owned.reduce((acc, c) => acc + armyTotal(c.army), 0);
+}
+
+// Legacy compatibility: if tests/scripts mutate s.nations[i].troops directly, sync delta into city garrisons
+export function reconcileNationArmy(s, nationId) {
+  const n = s.nations[nationId];
+  if (!n) return;
+  const owned = s.cities.filter((c) => c.owner === nationId);
+  if (!owned.length) { n.troops = 0; return; }
+  const cur = owned.reduce((acc, c) => acc + armyTotal(c.army), 0);
+  const diff = Math.round((n.troops || 0) - cur);
+  if (diff === 0) return;
+  if (cur <= 0 || diff < -cur * 0.65 || diff > cur * 0.65) {
+    distributeTotalToCities(s, nationId, Math.max(0, n.troops || 0));
+    return;
+  }
+  const ratio = Math.max(0, (cur + diff) / cur);
+  for (const c of owned) c.army = scaleArmy(c.army, ratio);
+  syncNationTroopsFromCities(s, nationId);
+}
+
+export function isCitySupplied(s, cityId) {
+  const c = s.cities[cityId];
+  if (!c) return false;
+  const owned = s.cities.filter((x) => x.owner === c.owner);
+  if (!owned.length) return false;
+  const hub = owned.find((x) => x.capital) || [...owned].sort((a, b) => b.econ - a.econ)[0];
+  if (!hub) return false;
+  if (hub.id === c.id) return true;
+  const visited = new Set([hub.id]);
+  const q = [hub.id];
+  while (q.length) {
+    const cur = q.shift();
+    for (const e of (ADJ[cur] || [])) {
+      const nb = s.cities[e.to];
+      if (!nb || nb.owner !== c.owner || visited.has(nb.id)) continue;
+      if (nb.id === c.id) return true;
+      visited.add(nb.id);
+      q.push(nb.id);
+    }
+  }
+  return false;
+}
+
+export function getCityPincerInfo(s, targetCityId, nationId = s.playerNation) {
+  const edges = (ADJ[targetCityId] || [])
+    .map((e) => s.cities[e.to])
+    .filter((c) => c && c.owner === nationId);
+  const active = edges.filter((c) => armyTotal(c.army) >= 250).sort((a, b) => armyTotal(b.army) - armyTotal(a.army));
+  const count = active.length;
+  return {
+    count,
+    fromIds: active.map((c) => c.id),
+    primaryId: active[0]?.id ?? edges[0]?.id ?? null,
+    bonusPct: count >= 3 ? 28 : count === 2 ? 20 : 0,
+    moraleHit: count >= 3 ? 20 : count === 2 ? 15 : 0,
+  };
 }
 
 export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
@@ -129,6 +257,7 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     id: c.id, name: c.name, origin: c.origin, region: c.region, owner: c.origin,
     capital: c.capital, terrain: c.terrain, wall: c.baseWall, maxWall: c.baseWall,
     econ: c.econ, farm: c.farm, pop: c.pop,
+    army: { inf: 0, cav: 0, arc: 0, siege: 0 },
     loyal: c.origin === nationId ? 82 : 76, revolt: 0, revoltDue: null, occupied: false, rule: 0, taxHalted: false,
   }));
 
@@ -138,6 +267,10 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     gold: n.startGold, food: n.startFood,
     relation: n.id === nationId ? 100 : 38, ally: false, truceUntil: -1,
   }));
+
+  // Distribute real starting armies across each nation's 4 cities (capitals + frontiers weighted)
+  const tmpState = { cities, nations };
+  for (const n of nations) distributeTotalToCities(tmpState, n.id, n.troops);
 
   const heroines = HEROINES.map((h) => ({
     id: h.id, uid: `g1_h${h.id}`, era: 1, name: h.name, title: h.title, age: h.age, origin: h.nation,
@@ -173,8 +306,11 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     playerNation: nationId,
     diffId,
     t: 0,
-    dayAP: 2,
+    dayAP: 3,
     nightAP: 1,
+    warFirst: true,
+    courtUnread: 0,
+    lastSeasonBattles: [],
     era: 1,
     ruler: {
       name: (rulerName || nation.defaultRuler).slice(0, 14),
@@ -230,7 +366,7 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     gallery: { heroinesMet: [nationId], nightCgs: [] },
     bloodlineHistory: [{ era: 1, name: (rulerName || nation.defaultRuler).slice(0, 14), spouse: '—', trait: HEIR_TRAITS[nationId % HEIR_TRAITS.length].key }],
     rollbackStack: [],
-    log: [nation.prologue],
+    log: [`${nation.name} 패업 개시 · 전선 거점을 클릭해 군단을 이동하거나 출정하십시오.`],
     ended: false,
     endReason: '',
     nextKidId: 1,
@@ -262,9 +398,12 @@ export function getOwnedCities(s, nationId) {
   return s.cities.filter((c) => c.owner === nationId);
 }
 export function getAttackableTargets(s, nationId) {
-  const ownedSet = new Set(s.cities.filter((c) => c.owner === nationId).map((c) => c.id));
+  const ownedIds = s.cities.filter((c) => c.owner === nationId).map((c) => c.id);
+  const ownedSet = new Set(ownedIds);
   const out = new Map();
-  for (const cid of ownedSet) {
+  // Sort candidate launching cities so strongest staging garrison becomes default fromId!
+  const sortedFrom = [...ownedIds].sort((a, b) => armyTotal(s.cities[b].army) - armyTotal(s.cities[a].army));
+  for (const cid of sortedFrom) {
     for (const edge of ADJ[cid]) {
       if (!ownedSet.has(edge.to)) {
         const tc = s.cities[edge.to];

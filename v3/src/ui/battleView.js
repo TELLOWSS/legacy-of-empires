@@ -1,10 +1,12 @@
 // 제국의 혈통 V3.0 — 키네틱 전술 전투 UI (적 의도 텔레그래프 · 12블록 붕괴 성벽 · 그리스의 불 초록 VFX!)
 import { NATIONS, TERRAIN_MOD } from '../data/world.js';
 import { RELIC_BY_ID } from '../data/relics.js';
-import { TACTICS, FACTION_ULTS } from '../engine/combat.js';
+import { TACTICS, FACTION_ULTS, FORMATIONS } from '../engine/combat.js';
 import { esc } from '../engine/state.js';
 import { t } from '../data/i18n.js';
 import { ico } from './icons.js';
+
+const ORDER_LABEL = { advance: '돌격', flank: '우회', volley: '사격', siege: '공성', hold: '방진' };
 
 function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
   const ratio = Math.max(0, Math.min(1, wall / Math.max(1, maxWall)));
@@ -156,9 +158,11 @@ export function renderBattleView(s) {
   const battleBgUrl = (fieldKey && window.ASSETS?.fields?.[fieldKey]) || window.ASSETS?.bg?.field || '';
   const wpIcon = wp && window.ASSETS?.relics?.[wp.id];
   const comboCnt = b.combo || 0;
+  const isField = b.mode === 'field';
+  const lanes = Array.isArray(b.lanes) ? b.lanes : [];
 
   return `
-  <section class="battle-view ${fxClass} speed-${s.battleSpeed || 1}">
+  <section class="battle-view ${fxClass} mode-${b.mode || 'siege'} speed-${s.battleSpeed || 1}">
     <div class="battle-stage">
       <div class="battle-bg" style="background-image:url('${battleBgUrl}')"></div>
       <div class="battle-weather ${weatherClass}"></div>
@@ -167,30 +171,34 @@ export function renderBattleView(s) {
 
       <div class="battle-topbar glass-3">
         <div class="bt-left">
-          <span class="badge-war">제${b.round + 1}합</span>
-          <strong>${esc(b.cityName)} 공방전</strong>
-          <span class="pill-soft">${esc(b.terrain)}</span>
+          <span class="badge-war">${b.round + 1}합</span>
+          <strong>${esc(b.cityName)}</strong>
+          <span class="pill-soft">${isField ? '야전' : '공성'}·${esc(b.terrain)}</span>
           <span class="pill-soft">${esc(b.weather.name)}</span>
+          ${b.pincerBonusPct > 0 ? `<span class="badge-gold">협공+${b.pincerBonusPct}%</span>` : ''}
+          ${b.foeSupplied === false ? `<span class="badge-ok">적 고립</span>` : ''}
           ${wp ? `<span class="pill-wp">${wpIcon ? `<img class="wp-mini-ico" src="${wpIcon}" alt="${esc(wp.name)}" />` : ico('battle', 12)} ${esc(wp.name)}</span>` : ''}
-          ${comboCnt > 0 ? `<span class="badge-gold">⚡ ${comboCnt}연격</span>` : ''}
-          ${genCount ? `<span class="badge-gold">등용 명장 +${genCount * 4}%</span>` : ''}
-          ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} ${esc(t('rivalBadge'))} ${b.rivalCount}차전!</span>` : ''}
+          ${comboCnt > 0 ? `<span class="badge-gold">⚡${comboCnt}연격</span>` : ''}
+          ${b.isRival ? `<span class="badge-warn">${ico('skull', 12)} 숙적${b.rivalCount}차</span>` : ''}
+          ${genCount ? `<span class="badge-gold desk-only">장수+${Math.min(2, genCount) * 4}%</span>` : ''}
         </div>
         <div class="bt-right">
           <div class="spirit-pill" title="${esc(ult.name)}: ${esc(ult.desc)}">
             <span>투지 ${b.spirit || 0}%</span>
             <div class="spirit-track"><div class="spirit-fill ${ultReady ? 'full' : ''}" style="width:${Math.min(100, b.spirit || 0)}%"></div></div>
           </div>
-          <button class="btn ghost sm" data-act="battle-speed">${esc(t('speedBtn'))} ${s.battleSpeed === 2 ? '2×' : '1×'}</button>
+          <button class="btn ghost sm" data-act="auto-round" title="AI 최적 1합 실행">자동 1합</button>
+          <button class="btn gold sm" data-act="auto-resolve" title="전투 즉시 결산">즉시 결산</button>
+          <button class="btn ghost sm" data-act="battle-speed">${s.battleSpeed === 2 ? '2×' : '1×'}</button>
           <button class="btn danger sm" data-act="retreat">${esc(t('retreatBtn'))}</button>
         </div>
       </div>
 
       <div class="tug-wrap glass-2">
         <div class="tug-labels">
-          <span style="color:${pn.color}">${esc(pn.name)} · ${b.a.toLocaleString()}명 (사기 ${b.m})</span>
-          <span class="muted xs">보급 ${b.supply}%</span>
-          <span style="color:${en.color}">${esc(en.name)} · ${b.b.toLocaleString()}명 (사기 ${b.em})</span>
+          <span style="color:${pn.color}">${esc(pn.name)} ${b.a.toLocaleString()} (사기 ${b.m})</span>
+          <span class="muted xs">보급 ${b.supply}% · ${esc(intent.hint)}</span>
+          <span style="color:${en.color}">${esc(en.name)} ${b.b.toLocaleString()} (사기 ${b.em})</span>
         </div>
         <div class="tug-bar">
           <div class="tug-ally" style="width:${aPct}%;background:${pn.color}"></div>
@@ -198,11 +206,12 @@ export function renderBattleView(s) {
         </div>
       </div>
 
-      <div class="intent-banner glass-3 ${intent.countered ? 'danger' : ''}">
-        ${ico(intent.countered ? 'skull' : 'compass', 15)}
-        <strong>${esc(intent.hint)}</strong>
-        <span class="muted xs">예고 진형: <b>${esc(intent.cmd)}</b></span>
-      </div>
+      ${b.round === 0 && lanes.length ? `
+        <div class="formation-bar glass-3" aria-label="진형 배치">
+          <span class="fb-lbl">진형</span>
+          ${FORMATIONS.map((f) => `<button class="mini-pill ${(b.formation || 'balance') === f.id ? 'on' : ''}" data-act="set-formation" data-preset="${f.id}">${esc(f.label)}</button>`).join('')}
+        </div>
+      ` : ''}
 
       <div class="battle-arena">
         <div class="army-col ally">
@@ -211,18 +220,25 @@ export function renderBattleView(s) {
             <div class="army-name">${esc(b.allyGeneral)} <span class="muted">(${esc(pn.doctrine)})</span></div>
           </div>
           <div class="unit-grid">
-            ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
+            ${pn.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.aUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>
         </div>
 
         <div class="wall-center">
-          <div class="wall-label">성벽 ${b.wall} / ${b.maxWall}</div>
-          ${renderCastleFortressSvg(b.wall, b.maxWall, en.color, b.wall <= 35)}
+          ${isField ? `
+            <div class="field-center-badge glass-3">
+              <span>${ico('compass', 14)} <strong>야전 · ${esc(b.terrain)}</strong></span>
+              <small>${esc(intent.cmd)} 대비</small>
+            </div>
+          ` : `
+            <div class="wall-label">성벽 ${b.wall} / ${b.maxWall}</div>
+            ${renderCastleFortressSvg(b.wall, b.maxWall, en.color, b.wall <= 35)}
+          `}
           ${last && !isDuel ? `
             <div class="dmg-pop-wrap">
               ${last.d > 0 ? `<div class="dmg-pop foe">적 −${last.d.toLocaleString()}</div>` : ''}
-              ${last.l > 0 ? `<div class="dmg-pop ally">아군 −${last.l.toLocaleString()}</div>` : ''}
-              ${last.wallDmg > 0 ? `<div class="dmg-pop wall ${isGreen ? 'green' : ''}">${isGreen ? '그리스의 불 ' : '성벽 '}−${last.wallDmg}</div>` : ''}
+              ${last.l > 0 ? `<div class="dmg-pop ally">아 −${last.l.toLocaleString()}</div>` : ''}
+              ${last.wallDmg > 0 ? `<div class="dmg-pop wall ${isGreen ? 'green' : ''}">${isGreen ? '그리스불 ' : '벽 '}−${last.wallDmg}</div>` : ''}
             </div>
           ` : ''}
           ${isDuel ? `
@@ -234,16 +250,13 @@ export function renderBattleView(s) {
                   ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" style="--av-c:${en.color}" />` : ''}
                 </div>` : ''}
               <div class="vs-names">${esc(b.allyGeneral)} <span>VS</span> ${esc(b.enemyGeneral)}</div>
-              <strong>${last.duelWon ? '일기토 압승! 적 사기 붕괴!' : '일기토 패배!'}</strong>
+              <strong>${last.duelWon ? '일기토 압승!' : '일기토 패배!'}</strong>
             </div>
           ` : ''}
           ${last?.cmd === '필살기' ? `
             <div class="ult-cutin">
               ${window.ASSETS?.rulers?.[s.playerNation] ? `<img class="ult-avatar" src="${window.ASSETS.rulers[s.playerNation]}" alt="${esc(pn.name)}" style="--av-c:${pn.color}" />` : ''}
-              <div>
-                <span>${esc(b.allyGeneral)} · 비기 해방</span>
-                <strong>「${esc(last.ultName || ult.name)}」</strong>
-              </div>
+              <div><span>${esc(b.allyGeneral)}</span><strong>「${esc(last.ultName || ult.name)}」</strong></div>
             </div>
           ` : ''}
         </div>
@@ -254,36 +267,51 @@ export function renderBattleView(s) {
             ${window.ASSETS?.rulers?.[b.enemyNationId] ? `<img class="cmdr-avatar" src="${window.ASSETS.rulers[b.enemyNationId]}" alt="${esc(en.name)}" loading="lazy" decoding="async" style="--av-c:${en.color}" />` : ''}
           </div>
           <div class="unit-grid">
-            ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u)}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
+            ${en.units.map((u, idx) => `<div class="unit-chip glass-2"><span>${esc(u.slice(0, 4))}</span><strong>${(b.bUnits[idx] || 0).toLocaleString()}</strong></div>`).join('')}
           </div>
         </div>
       </div>
 
+      ${lanes.length ? `
+        <div class="lane-strip" aria-label="3레인 전술 상황">
+          ${lanes.map((ln, idx) => {
+            const aT = (ln.ally.inf || 0) + (ln.ally.cav || 0) + (ln.ally.arc || 0) + (ln.ally.siege || 0);
+            const fT = (ln.foe.inf || 0) + (ln.foe.cav || 0) + (ln.foe.arc || 0) + (ln.foe.siege || 0);
+            const pct = Math.max(8, Math.min(92, Math.round((aT / Math.max(1, aT + fT)) * 100)));
+            return `
+              <button class="lane-card glass-2 ${ln.broken === 'foe' ? 'won' : ln.broken === 'ally' ? 'lost' : ''} ${ln.flanked ? 'flank' : ''}" data-act="cycle-lane" data-idx="${idx}" title="탭해 레인 지시 변경">
+                <div class="lc-top"><strong>${esc(ln.label)}</strong><small>${esc(ln.feature)}</small><span class="lc-ord">${esc(ORDER_LABEL[ln.order] || '돌격')}</span></div>
+                <div class="lc-bar"><i style="width:${pct}%;background:${pn.color}"></i></div>
+                <div class="lc-num"><span>${aT.toLocaleString()}</span><span>${ln.flanked ? '포위!' : (ln.broken === 'foe' ? '돌파' : ln.broken === 'ally' ? '붕괴' : 'vs')}</span><span>${fT.toLocaleString()}</span></div>
+              </button>`;
+          }).join('')}
+        </div>
+      ` : ''}
+
       ${last ? `<div class="battle-note glass-3 ${isGreen ? 'green' : last.countered ? 'warn' : ''}">${esc(last.note)}</div>` : ''}
 
       <div class="tactics-bar glass-4">
-        ${TACTICS.map((t) => {
-          const isBonus = t.id === pn.bonusCmd;
-          const disabled = (t.id === '일기토' && b.duelUsed) || (t.id === '보급' && s.food < 260);
-          // 적 예고 진형 대비 실시간 상성 뱃지 (반복 전술 경고 포함!)
-          const spamWarn = b.prevCmd === t.id && b.spamCount >= 0 && ['돌격', '우회', '화살', '공성', '방어'].includes(t.id);
+        ${TACTICS.map((tc) => {
+          const isBonus = tc.id === pn.bonusCmd;
+          const disabled = (tc.id === '일기토' && b.duelUsed) || (tc.id === '보급' && s.food < 260) || (tc.id === '공성' && isField);
+          const spamWarn = b.prevCmd === tc.id && b.spamCount >= 0 && ['돌격', '우회', '화살', '공성', '방어'].includes(tc.id);
           let matchCls = '', matchLbl = '';
-          if (['돌격', '우회', '화살'].includes(t.id)) {
-            if (spamWarn) { matchCls = 't-warn'; matchLbl = '<span class="match-tag warn">반복!</span>'; }
-            else if ((t.id === '돌격' && intent.cmd === '공성') || (t.id === '우회' && intent.cmd === '화살') || (t.id === '화살' && intent.cmd === '돌격')) {
-              matchCls = 't-win'; matchLbl = '<span class="match-tag win">유리 ▲</span>';
-            } else if ((t.id === '돌격' && intent.cmd === '방어') || (t.id === '우회' && intent.cmd === '방어') || (t.id === '화살' && intent.cmd === '우회')) {
-              matchCls = 't-lose'; matchLbl = '<span class="match-tag lose">불리 ▼</span>';
+          if (['돌격', '우회', '화살'].includes(tc.id)) {
+            if (spamWarn) { matchCls = 't-warn'; matchLbl = '<span class="match-tag warn">반복</span>'; }
+            else if ((tc.id === '돌격' && intent.cmd === '공성') || (tc.id === '우회' && intent.cmd === '화살') || (tc.id === '화살' && intent.cmd === '돌격')) {
+              matchCls = 't-win'; matchLbl = '<span class="match-tag win">유리▲</span>';
+            } else if ((tc.id === '돌격' && intent.cmd === '방어') || (tc.id === '우회' && intent.cmd === '방어') || (tc.id === '화살' && intent.cmd === '우회')) {
+              matchCls = 't-lose'; matchLbl = '<span class="match-tag lose">불리▼</span>';
             }
-          } else if (t.id === '공성' && b.wall > 20) {
-            matchCls = 't-win'; matchLbl = '<span class="match-tag win">성벽!</span>';
+          } else if (tc.id === '공성' && !isField && b.wall > 20) {
+            matchCls = 't-win'; matchLbl = '<span class="match-tag win">성벽</span>';
           }
           return `
-            <button class="tactic-btn ${isBonus ? 'bonus' : ''} ${t.id === '공성' && wp?.effect?.greekFire ? 'greek' : ''} ${matchCls}" data-act="tactic" data-cmd="${t.id}" ${disabled ? 'disabled' : ''}>
+            <button class="tactic-btn ${isBonus ? 'bonus' : ''} ${tc.id === '공성' && wp?.effect?.greekFire ? 'greek' : ''} ${matchCls}" data-act="tactic" data-cmd="${tc.id}" ${disabled ? 'disabled' : ''}>
               ${matchLbl}
-              <div class="tb-top"><kbd>${t.key}</kbd><strong>${esc(t.label)}</strong></div>
-              <span class="tb-sub">${esc(t.sub)}</span>
-              ${isBonus ? `<span class="bonus-tag">주력 ×${pn.bonusMult.toFixed(2)}</span>` : ''}
+              <div class="tb-top"><kbd>${tc.key}</kbd><strong>${esc(tc.label)}</strong></div>
+              <span class="tb-sub">${esc(tc.sub)}</span>
+              ${isBonus ? `<span class="bonus-tag">×${pn.bonusMult.toFixed(2)}</span>` : ''}
             </button>`;
         }).join('')}
         <button class="tactic-btn ult-btn ${ultReady ? 'ready pulse-btn' : ''}" data-act="tactic" data-cmd="필살기" ${ultReady ? '' : 'disabled'}>

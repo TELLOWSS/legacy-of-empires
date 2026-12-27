@@ -106,6 +106,20 @@ export function stepAutopilot(s) {
       if (isWatch && type === 'coronation') { s.modal = null; return { acted: true, reason: '황제 즉위식 통과' }; }
       return { acted: false, paused: true, reason: '대업·즉위 순간', vibrate: true };
     }
+    if (type === 'battle_report') {
+      const rpt = s.lastBattleReport;
+      if (rpt?.general && !rpt.generalResolved) {
+        if (shouldPause('general')) return { acted: false, paused: true, reason: `적장 ${rpt.general.name} 처분`, vibrate: true };
+        resolveGeneralFate(s, 'recruit', { stayOnReport: true });
+        return { acted: true, reason: `${rpt.general.name} 등용` };
+      }
+      if (isWatch || !shouldPause('capital')) {
+        s.modal = null;
+        s.activeTab = 'map';
+        return { acted: true, reason: rpt?.win ? `${rpt.cityName} 점령 · 진격 계속` : '전선 재정비' };
+      }
+      return { acted: false, paused: true, reason: '전투 결산 확인' };
+    }
     if (type === 'capital_fall') {
       if (shouldPause('capital')) return { acted: false, paused: true, reason: '수도 함락 클라이맥스!', vibrate: true };
       proceedAfterCapitalFall(s); return { acted: true, reason: '수도 함락 계속' };
