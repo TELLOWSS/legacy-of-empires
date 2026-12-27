@@ -1029,7 +1029,7 @@ kbd {
   .hero-crest-row svg { width: 22px; height: 22px; flex-shrink: 0; }
   .hero-crest-row h2 { font-size: 19px; line-height: 1.1; }
   .hero-crest-row .muted { font-size: 10.5px; }
-  .hero-fantasy { font-size: 11.5px; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-fantasy { font-size: 11px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .hero-meta-grid { gap: 4px 8px; }
   .hero-meta-grid .k { font-size: 10px; }
   .hero-meta-grid strong { font-size: 11.5px; }
@@ -1094,11 +1094,15 @@ kbd {
   .reg-label { display: none; }
   .map-inspector {
     top: auto; left: max(6px, var(--sal)); right: max(6px, var(--sar)); bottom: 92px; width: auto;
-    padding: 0 8px 6px; gap: 4px; max-height: min(44dvh, calc(100% - 178px));
+    padding: 0 8px 8px; gap: 4px; max-height: min(50dvh, calc(100% - 148px));
     overflow-y: auto; -webkit-overflow-scrolling: touch;
-    background: rgba(12,14,20,0.95);
+    background: rgba(12,14,20,0.96);
   }
-  .ins-banner { margin: 0 -8px 0; min-height: 42px; padding: 5px 8px 4px; border-radius: 10px 10px 0 0; }
+  .map-inspector::before {
+    content: ''; display: block; width: 34px; height: 3px; border-radius: 999px;
+    background: rgba(226,189,109,0.52); margin: 4px auto 0; flex-shrink: 0; position: relative; z-index: 3;
+  }
+  .ins-banner { margin: -7px -8px 0; min-height: 44px; padding: 9px 8px 4px; border-radius: 10px 10px 0 0; }
   .map-inspector.mob-compact .ins-detail-body,
   .map-inspector.mob-compact .ins-odds,
   .map-inspector.mob-compact .ins-log,
@@ -1126,24 +1130,27 @@ kbd {
   .dock-tax .mini-pill { padding: 5px 6px; min-height: 34px; min-width: 28px; }
 
   .battle-topbar { padding: 4px 7px; gap: 4px; font-size: 11px; }
-  .battle-topbar .btn.sm { min-height: 34px; padding: 4px 8px; }
+  .battle-topbar .btn.sm { min-height: 32px; padding: 3px 7px; }
   .tug-wrap { padding: 4px 8px; }
-  .tug-labels { font-size: 11px; margin-bottom: 2px; }
+  .tug-labels { font-size: 11px; margin-bottom: 2px; gap: 4px; }
   .intent-banner { padding: 4px 8px; font-size: 11px; gap: 5px; }
-  .battle-arena { grid-template-columns: 1fr; gap: 4px; flex: 1; min-height: 0; align-content: space-between; }
-  .army-col { gap: 3px; }
+  .battle-arena {
+    grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 6px;
+    flex: 1 0 auto; min-height: min-content; align-content: center;
+  }
+  .army-col { gap: 3px; position: relative; z-index: 5; }
   .army-name { font-size: 12px; }
   .army-col.foe { text-align: left; }
   .unit-grid { grid-template-columns: repeat(4, 1fr); gap: 3px; }
   .unit-chip { padding: 3px 4px; flex-direction: column; align-items: flex-start; gap: 0; font-size: 10px; line-height: 1.15; }
   .unit-chip strong { font-size: 10.5px; }
-  .wall-center { min-height: 60px; gap: 3px; }
+  .wall-center { min-height: 76px; gap: 3px; position: relative; z-index: 5; flex-shrink: 0; }
   .wall-blocks { max-width: 196px; gap: 3px; }
   .wb { height: 14px; }
   .dmg-pop { padding: 2px 6px; font-size: 10.5px; }
   .battle-note { padding: 3px 8px; font-size: 10.5px; }
   .tactics-bar { grid-template-columns: repeat(4, 1fr); gap: 6px 4px; padding: 10px 4px 4px; flex-shrink: 0; margin-top: auto; }
-  .tactic-btn { min-height: 44px; padding: 4px 5px; align-items: center; text-align: center; justify-content: center; overflow: visible; }
+  .tactic-btn { min-height: 42px; padding: 4px 5px; align-items: center; text-align: center; justify-content: center; overflow: visible; }
   .tactic-btn .tb-sub { display: none; }
   .tb-top { gap: 2px; flex-direction: column; }
   .tb-top strong { font-size: 11px; }
@@ -1154,7 +1161,8 @@ kbd {
   .court-stage .btn.sm, .dynasty-view .btn.sm, .archive-view .btn.sm, .archive-view .subtab { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
   .dynasty-view .btn.sm, .modal-card .btn.sm, .dr-btns .mini-pill, .decree-pills .mini-pill { min-height: 36px; }
   .voice-preview-grid .btn { min-height: 38px; font-size: 11.5px; }
-  .portrait-wrap { max-width: 196px; margin: 0 auto; touch-action: pan-y; }
+  .portrait-wrap { max-width: 172px; margin: 0 auto; touch-action: pan-y; }
+  .rc-info span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
   .night-cg-wrap { height: min(38dvh, 300px); }
   .night-caption { padding: 12px 14px 14px; gap: 8px; }
   .cp-top-grid { grid-template-columns: 1fr; }
@@ -1173,31 +1181,56 @@ kbd {
   .map-legend { display: none; }
 
   .dynasty-view, .archive-view { padding: 12px max(12px, var(--sar)) calc(86px + var(--sab)) max(12px, var(--sal)); }
+  .archive-view .subtab-bar { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; align-self: stretch; gap: 4px; padding: 4px; }
+  .archive-view .subtab { padding: 7px 4px; font-size: 11px; white-space: nowrap; gap: 3px; }
   .archive-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
   .mobile-nav {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: rgba(10,12,17,0.985); border-top: 1px solid var(--border);
+    background: #0a0c11; border-top: 1px solid var(--border);
     padding: 4px max(4px, var(--sar)) max(4px, var(--sab)) max(4px, var(--sal));
   }
   .mnav-btn {
+    position: relative;
     display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; justify-content: center;
     background: transparent; border: 0; color: var(--muted); font-size: 10.5px; padding: 3px 2px;
   }
   .mnav-btn.on { color: var(--gold-soft); }
-  .toast { top: calc(var(--sat) + 68px); z-index: 140; max-width: calc(100% - var(--sal) - var(--sar) - 16px); text-align: center; font-size: 11px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mnav-btn.on::before {
+    content: ''; position: absolute; top: -4px; left: 22%; right: 22%; height: 2px;
+    border-radius: 999px; background: var(--gold);
+  }
+  .toast {
+    top: calc(var(--sat) + 5px); right: max(8px, var(--sar)); left: auto; transform: none; z-index: 200;
+    max-width: calc(100% - 148px - var(--sal) - var(--sar)); text-align: right;
+    font-size: 10.5px; padding: 3px 9px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 }
 
 @media (max-width: 820px) and (min-height: 521px) and (max-height: 770px) {
+  .topbar { padding: max(3px, var(--sat)) max(8px, var(--sar)) 3px max(8px, var(--sal)); gap: 2px; }
+  .coach-bar { padding: 2px max(8px, var(--sar)) 2px max(8px, var(--sal)); font-size: 10px; }
+  .coach-bar .mini-pill { min-height: 22px; padding: 1px 8px; font-size: 10px; }
   .battle-stage { gap: 3px; padding: 4px max(6px, var(--sar)) calc(56px + var(--sab)) max(6px, var(--sal)); }
-  .battle-topbar { padding: 3px 6px; font-size: 10.5px; }
-  .battle-topbar .btn.sm { min-height: 32px; font-size: 10.5px; padding: 3px 7px; }
+  .battle-topbar { padding: 3px 6px; font-size: 10.5px; gap: 3px; }
+  .battle-topbar .btn.sm { min-height: 28px; font-size: 10px; padding: 2px 6px; }
   .tug-wrap { padding: 3px 7px; }
-  .intent-banner { padding: 3px 7px; font-size: 10.5px; }
-  .fortress-art-wrap { width: min(122px, 44%) !important; }
+  .intent-banner { padding: 2px 7px; font-size: 10px; }
+  .fortress-art-wrap { width: min(104px, 38%) !important; }
+  .wall-center { min-height: 62px; }
   .battle-note { padding: 2px 7px; font-size: 10px; }
-  .tactic-btn { min-height: 40px; padding: 3px 4px; }
-  .map-top-stack { gap: 3px; }
-  .map-inspector { max-height: min(40dvh, calc(100% - 178px)); }
+  .tactics-bar { padding: 8px 3px 3px; gap: 5px 3px; }
+  .tactic-btn { min-height: 36px; padding: 2px 3px; }
+  .map-top-stack { gap: 2px; top: 3px; }
+  .map-top-left { padding: 2px 6px; gap: 4px; }
+  .mrj-btn { min-height: 26px; padding: 2px 4px; font-size: 10.5px; }
+  .target-strip { padding: 2px 4px; gap: 3px; }
+  .tgt-chip { min-height: 24px; padding: 1px 6px; font-size: 10px; }
+  .map-bottom-dock { padding: 3px; gap: 2px; }
+  .dock-btn { min-height: 32px; padding: 3px 4px; font-size: 10.5px; }
+  .dock-tax .mini-pill { min-height: 30px; min-width: 26px; padding: 3px 5px; }
+  .map-inspector { bottom: 80px; max-height: min(46dvh, calc(100% - 146px)); padding: 0 7px 6px; gap: 3px; }
+  .map-inspector.mob-compact .ins-actions .btn { min-height: 31px; padding: 3px 4px; font-size: 10px; }
+  .map-pan-layer { padding-top: 112px; padding-bottom: 214px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1270,21 +1303,32 @@ kbd {
   .topbar .ap-pill { padding: 3px 7px; font-size: 10.5px; }
   .topbar .icon-btn { width: 28px; height: 28px; }
   .coach-bar { display: none; }
-  .map-pan-layer { left: var(--sal); right: calc(214px + var(--sar)); }
+  .map-pan-layer { left: var(--sal); right: calc(214px + var(--sar)); padding-top: 28px; padding-bottom: 46px; }
   .map-canvas-box { width: 100%; height: auto; max-height: 100%; max-width: 100%; margin: 0 auto; }
-  .map-top-stack { top: 6px; left: max(8px, var(--sal)); right: auto; max-width: calc(100% - 232px - var(--sal) - var(--sar)); gap: 4px; }
-  .map-top-left { padding: 4px 8px; font-size: 11px; gap: 6px; background: rgba(11,13,19,0.92); }
+  .map-top-stack { top: 5px; left: max(8px, var(--sal)); right: auto; max-width: calc(100% - 228px - var(--sal) - var(--sar)); gap: 3px; }
+  .map-top-left {
+    padding: 3px 7px; font-size: 10.5px; gap: 4px; background: rgba(11,13,19,0.92);
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%;
+  }
+  .map-top-left::-webkit-scrollbar { display: none; }
+  .map-top-left > * { flex-shrink: 0; white-space: nowrap; }
+  .map-top-left .conq-mini-bar { width: 32px; }
+  .map-top-left .btn.sm { padding: 2px 6px; font-size: 10px; min-height: 24px; }
+  .map-top-left .mrj-btn { padding: 2px 5px; font-size: 10px; min-height: 22px; }
   .map-zoom-controls, .map-legend { display: none !important; }
   .map-inspector {
-    top: 6px; right: max(8px, var(--sar)); left: auto; bottom: auto; width: 204px;
-    padding: 0 7px 7px; gap: 5px; max-height: calc(100% - 54px - var(--sab)); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    top: 5px; right: max(8px, var(--sar)); left: auto; bottom: auto; width: 204px;
+    padding: 0 7px 7px; gap: 4px; max-height: calc(100% - 54px - var(--sab)); overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
-  .ins-banner { margin: 0 -7px 0; min-height: 48px; padding: 6px 7px 5px; border-radius: 10px 10px 0 0; }
-  .ins-portrait-slot { width: 34px; height: 34px; }
-  .ins-seal-badge { width: 15px; height: 15px; right: -3px; bottom: -2px; }
+  .ins-banner { order: 0; margin: 0 -7px 0; min-height: 40px; padding: 5px 7px 4px; border-radius: 10px 10px 0 0; }
+  .map-inspector .ins-actions { order: 1; gap: 4px; }
+  .map-inspector .ins-detail-body { order: 2; gap: 5px; }
+  .map-inspector .ledger-mini { order: 3; }
+  .ins-portrait-slot { width: 30px; height: 30px; }
+  .ins-seal-badge { width: 14px; height: 14px; right: -3px; bottom: -2px; }
   .map-inspector.mob-compact .ins-detail-body { display: flex; }
-  .ins-head h3 { font-size: 15px; }
-  .ins-stats strong { white-space: nowrap; font-size: 11.5px; }
+  .ins-head h3 { font-size: 14.5px; }
+  .ins-stats strong { white-space: nowrap; font-size: 11px; }
   .map-bottom-dock {
     bottom: max(5px, var(--sab)); left: 50%; right: auto; transform: translateX(-50%);
     flex-direction: row; width: auto; max-width: calc(100% - var(--sal) - var(--sar) - 16px);
@@ -1298,14 +1342,14 @@ kbd {
   .tug-wrap { padding: 3px 8px; }
   .tug-labels { font-size: 10.5px; margin-bottom: 2px; }
   .intent-banner { padding: 2px 8px; font-size: 10.5px; }
-  .battle-arena { grid-template-columns: 1fr 158px 1fr; gap: 8px; align-items: end; padding: 10px 0 2px; min-height: 0; }
-  .army-col { gap: 3px; background: rgba(9,11,17,0.72); padding: 4px 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); }
+  .battle-arena { grid-template-columns: 174px 1fr 174px; gap: 6px; align-items: start; padding: 4px 0 2px; min-height: 0; }
+  .army-col { gap: 3px; background: rgba(9,11,17,0.74); padding: 4px 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); }
   .army-name { font-size: 11.5px; }
   .unit-grid { gap: 3px; }
   .unit-chip { padding: 2px 5px; font-size: 10px; }
   .wall-center { gap: 2px; min-height: 0; }
   .wall-label { font-size: 11px; }
-  .fortress-art-wrap { width: 122px; }
+  .fortress-art-wrap { width: 110px; }
   .battle-note { display: none; }
   .battle-feed { display: none; }
   .tactics-bar { grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 10px 3px 3px; flex-shrink: 0; }
@@ -1317,13 +1361,22 @@ kbd {
   .match-tag.lose { background: #2e1518; }
   .match-tag.warn { background: #2e2512; }
   .bonus-tag { font-size: 10px; }
-  .court-stage { padding: 6px max(10px, var(--sar)) max(12px, var(--sab)) max(10px, var(--sal)); gap: 8px; }
-  .court-roster { margin: 6px max(10px, var(--sar)) 0 max(10px, var(--sal)); padding: 6px 8px; }
+  .court-stage { grid-template-columns: 158px 1fr; align-items: start; padding: 6px max(10px, var(--sar)) max(14px, var(--sab)) max(10px, var(--sal)); gap: 10px; }
+  .court-roster { margin: 6px max(10px, var(--sar)) 0 max(10px, var(--sal)); padding: 5px 8px; }
+  .court-panel { padding: 10px 12px; gap: 7px; }
+  .cp-head h2 { font-size: 20px; }
+  .cp-top-grid { grid-template-columns: 154px 1fr; gap: 8px; }
+  .tension-diamond { width: 148px; height: 106px; }
+  .cp-quote { font-size: 12.5px; line-height: 1.42; }
+  .cp-meta-line { font-size: 11px; gap: 8px; }
+  .court-actions { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .court-actions .btn { min-height: 36px; padding: 4px 6px; font-size: 11px; }
   .dynasty-view, .archive-view { padding: 10px max(12px, var(--sar)) max(16px, var(--sab)) max(12px, var(--sal)); }
-  .roster-card { min-width: 112px; padding: 5px 6px; }
-  .portrait-wrap { max-width: 168px; }
+  .roster-card { min-width: 116px; padding: 4px 6px; }
+  .rc-info span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 78px; font-size: 10px; }
+  .portrait-wrap { max-width: 158px; }
   .night-cg-wrap { height: min(44dvh, 210px); }
-  .toast { top: calc(var(--sat) + 40px); z-index: 140; font-size: 11px; padding: 4px 10px; max-width: calc(100% - var(--sal) - var(--sar) - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast { top: auto; bottom: calc(var(--sab) + 52px); z-index: 200; font-size: 11px; padding: 4px 10px; max-width: calc(100% - var(--sal) - var(--sar) - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 720px) and (max-height: 520px) {
@@ -1358,16 +1411,25 @@ kbd {
 
 /* 태블릿/소형 노트북 가로(예: 1024×600) 전술바·유닛 카드 겹침 및 잘림 방지 */
 @media (min-width: 821px) and (min-height: 521px) and (max-height: 700px) {
+  .topbar { flex-wrap: nowrap; gap: 6px; padding: max(5px, var(--sat)) max(10px, var(--sar)) 5px max(10px, var(--sal)); }
+  .tb-brand strong { font-size: 13.5px; white-space: nowrap; }
+  .tb-brand span { font-size: 10.5px; white-space: nowrap; }
+  .nav-btn { padding: 5px 8px; font-size: 11.5px; white-space: nowrap; }
+  .nav-btn kbd { display: none; }
+  .hud-stats { gap: 7px; font-size: 11.5px; }
   .app-shell.tab-battle .coach-bar { display: none; }
   .battle-stage { padding: 6px max(14px, var(--sar)) max(8px, var(--sab)) max(14px, var(--sal)); gap: 5px; overflow-y: auto; }
   .battle-topbar { padding: 5px 10px; font-size: 12px; }
-  .tug-wrap { padding: 5px 10px; }
+  .tug-wrap { padding: 4px 10px; }
   .intent-banner { padding: 4px 10px; font-size: 11.5px; }
-  .battle-arena { gap: 10px; align-items: start; padding-top: 6px; }
+  .battle-arena { gap: 10px; align-items: start; padding-top: 4px; }
   .army-col { gap: 4px; }
-  .unit-chip { padding: 5px 8px; font-size: 11px; }
-  .fortress-art-wrap { width: min(176px, 82%); }
-  .tactic-btn { min-height: 46px; padding: 6px 8px; }
+  .unit-chip { padding: 4px 7px; font-size: 11px; }
+  .fortress-art-wrap { width: min(148px, 76%); }
+  .tactics-bar { grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 6px 5px; flex-shrink: 0; }
+  .tactic-btn { min-height: 44px; padding: 4px 5px; align-items: center; text-align: center; justify-content: center; overflow: visible; }
+  .tactic-btn .tb-sub, .tactic-btn kbd { display: none; }
+  .tb-top strong { font-size: 11.5px; }
   .battle-feed { display: none; }
 }
 
@@ -1747,8 +1809,8 @@ kbd {
 .br-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .br-actions .btn { flex: 1; min-width: 128px; justify-content: center; }
 
-@media (max-width: 820px) and (min-height: 521px) {
-  .map-pan-layer { padding-bottom: 132px; }
+@media (max-width: 820px) and (min-height: 771px) {
+  .map-pan-layer { padding-top: 108px; padding-bottom: 222px; }
 }
 @media (max-width: 820px) {
   .map-inspector.mob-compact .ins-actions {
@@ -1783,7 +1845,7 @@ kbd {
   .battle-topbar .bt-right { width: auto; flex-wrap: nowrap; gap: 4px; flex-shrink: 0; margin-left: auto; }
   .battle-topbar .spirit-pill { flex: 0 0 auto; width: 112px; min-width: 0; padding: 2px 6px; gap: 4px; font-size: 10px; }
   .battle-topbar .bt-right .btn.sm { min-height: 24px; padding: 2px 6px; font-size: 10px; white-space: nowrap; }
-  .battle-arena { grid-template-columns: 186px 1fr 186px; align-items: center; padding: 5px 0 2px; gap: 6px; }
+  .battle-arena { grid-template-columns: 174px 1fr 174px; align-items: start; padding: 4px 0 2px; gap: 6px; }
   .battle-arena .army-col { padding: 3px 5px; gap: 2px; }
   .battle-arena .army-name { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .battle-arena .unit-grid { grid-template-columns: 1fr 1fr; gap: 2px; }
@@ -1966,7 +2028,7 @@ kbd {
   .dm-head h2 { font-size: 17px; }
   .doc-grid { grid-template-columns: 1fr; gap: 6px; }
   .gen-grid { grid-template-columns: repeat(2, 1fr); }
-  .formation-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: center; gap: 3px; padding: 3px 4px; scrollbar-width: none; }
+  .formation-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; gap: 3px; padding: 3px 4px; scrollbar-width: none; }
   .formation-bar::-webkit-scrollbar { display: none; }
   .formation-bar .fb-lbl { font-size: 10px; flex-shrink: 0; margin-right: 0; }
   .formation-bar .mini-pill { flex-shrink: 0; min-height: 25px; padding: 2px 6px; font-size: 10px; }
@@ -2059,8 +2121,105 @@ kbd {
   .btn-row.btn-row-3 .btn.sm { font-size: 10px; padding: 3px 3px; }
 }
 
-
-
+/* ================= V7.1 Anti-Clipping, Sticky Modal Heads & UI/UX Polish ================= */
+.formation-bar .locked-form {
+  cursor: default; opacity: 0.94;
+  border-color: rgba(226,189,109,0.48); color: var(--gold-soft); background: rgba(226,189,109,0.12);
+}
+.rank-chip { min-height: 24px; padding: 2px 8px; }
+.doctrine-modal .dm-head,
+.diplo-modal .mg-head,
+.decree-modal .mg-head,
+.meta-gallery-modal .mg-head {
+  position: sticky; top: 0; z-index: 6;
+  background: rgba(12,14,20,0.98);
+  margin: -18px -20px 0; padding: 13px 20px 9px;
+  border-bottom: 1px solid rgba(226,189,109,0.2);
+}
+.diplo-modal .mg-head, .decree-modal .mg-head, .meta-gallery-modal .mg-head { margin: -20px -20px 0; padding: 14px 20px 10px; }
+@media (max-width: 820px) {
+  .doctrine-modal .dm-head { margin: -13px -12px 0; padding: 10px 12px 8px; }
+  .diplo-modal .mg-head, .decree-modal .mg-head, .meta-gallery-modal .mg-head { margin: -16px -14px 0; padding: 11px 14px 8px; }
+  .diplo-modal, .decree-modal, .meta-gallery-modal { padding: 16px 14px; }
+  .diplo-list { max-height: 58dvh; }
+  .battle-arena .wall-center { padding: 2px 0; }
+}
+@media (min-width: 821px) and (min-height: 521px) and (max-height: 700px) {
+  .fortress-art-wrap { width: min(148px, 76%); }
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  .fortress-art-wrap { width: 92px; }
+  .doctrine-modal { padding: 12px 14px; gap: 7px; }
+  .doctrine-modal .dm-head { margin: -12px -14px 0; padding: 8px 14px 6px; }
+  .doctrine-modal .dm-head h2 { font-size: 16px; }
+  .diplo-modal .mg-head, .decree-modal .mg-head, .meta-gallery-modal .mg-head { margin: -14px -14px 0; padding: 9px 14px 6px; }
+  .diplo-modal, .decree-modal, .meta-gallery-modal { padding: 14px; gap: 8px; }
+  .diplo-modal .mg-head h2, .decree-modal .mg-head h2 { font-size: 17px; }
+  .diplo-list { max-height: 54dvh; }
+  .battle-arena { flex: 1 0 auto; min-height: min-content; }
+  .map-inspector .map-ins-hint { display: none; }
+}
+@media (max-width: 820px) and (min-height: 521px) and (max-height: 700px) {
+  .app-shell.tab-battle .battle-stage { gap: 2px; padding: 3px max(5px, var(--sar)) calc(52px + var(--sab)) max(5px, var(--sal)); }
+  .battle-topbar { padding: 2px 5px; gap: 3px; }
+  .battle-topbar .bt-left .pill-soft { display: none; }
+  .battle-topbar .bt-right .btn.sm { min-height: 24px; padding: 1px 6px; font-size: 10px; }
+  .tug-wrap { padding: 2px 6px; }
+  .tug-labels { font-size: 10px; margin-bottom: 1px; }
+  .tug-bar { height: 7px; }
+  .formation-bar { padding: 2px 4px; gap: 3px; }
+  .formation-bar .mini-pill { min-height: 21px; padding: 1px 6px; font-size: 10px; }
+  .battle-arena { flex: 0 1 auto; gap: 3px; }
+  .wall-center { min-height: 50px; gap: 1px; }
+  .fortress-art-wrap { width: 82px !important; }
+  .wall-label { font-size: 10px; line-height: 1.05; }
+  .unit-chip { padding: 1px 3px; }
+  .lane-strip { gap: 3px; }
+  .lane-card { padding: 2px 4px; gap: 1px; }
+  .lc-bar { height: 3px; }
+  .tactics-bar { padding: 6px 3px 2px; gap: 4px 3px; margin-top: 0; }
+  .tactic-btn { min-height: 32px; padding: 2px 3px; }
+}
+@media (max-width: 820px) and (min-height: 521px) and (max-height: 625px) {
+  .app-shell.tab-battle .topbar { padding: max(2px, var(--sat)) max(6px, var(--sar)) 2px max(6px, var(--sal)); gap: 1px; }
+  .app-shell.tab-battle .tb-brand span { display: none; }
+  .app-shell.tab-battle .tb-brand strong { font-size: 13px; }
+  .app-shell.tab-battle .topbar .icon-btn { min-width: 26px; min-height: 26px; }
+  .app-shell.tab-battle .battle-stage { gap: 2px; padding: 2px max(4px, var(--sar)) calc(46px + var(--sab)) max(4px, var(--sal)); }
+  .app-shell.tab-battle .battle-topbar .bt-left .badge-gold,
+  .app-shell.tab-battle .battle-topbar .bt-left .pill-wp,
+  .app-shell.tab-battle .battle-note { display: none; }
+  .app-shell.tab-battle .wall-center { min-height: 40px; }
+  .app-shell.tab-battle .fortress-art-wrap { width: 66px !important; }
+  .app-shell.tab-battle .army-name { font-size: 11px; }
+  .app-shell.tab-battle .cmdr-avatar { width: 20px; height: 20px; }
+  .app-shell.tab-battle .tactic-btn { min-height: 29px; padding: 1px 2px; }
+  .app-shell.tab-battle .tb-top strong { font-size: 10px; }
+  .app-shell.tab-battle .mobile-nav { padding: 2px max(4px, var(--sar)) max(2px, var(--sab)) max(4px, var(--sal)); }
+  .app-shell.tab-battle .mnav-btn { min-height: 40px; gap: 1px; font-size: 10px; }
+}
+@media (max-width: 345px) {
+  .title-top-actions { gap: 2px; }
+  .title-top-actions .btn.sm { padding: 2px 5px; font-size: 9.5px; min-height: 26px; }
+  .title-hero .icon-btn { min-width: 26px; min-height: 26px; }
+  .hero-faction-card { grid-template-columns: 92px 1fr; }
+  .hero-faction-info { padding: 7px 8px; gap: 3px; }
+  .hero-crest-row h2 { font-size: 16px; }
+  .title-deck { gap: 4px; }
+  .deck-card { padding: 4px 5px; }
+  .topbar .hud-stats { gap: 3px; font-size: 10px; }
+  .topbar .icon-btn { min-width: 26px; min-height: 26px; }
+  .map-top-left { gap: 3px; padding: 2px 5px; font-size: 10px; }
+  .rank-chip { padding: 1px 6px; min-height: 22px; }
+  .mrj-btn { font-size: 10px; padding: 2px 3px; }
+  .coach-bar { white-space: normal; line-height: 1.2; font-size: 10px; }
+  .archive-view .subtab { font-size: 10px; padding: 6px 2px; }
+  .unit-chip { padding: 2px 2px; font-size: 9.5px; }
+  .unit-chip strong { font-size: 10px; }
+  .btn-row.btn-row-3 .btn.sm { font-size: 9.5px; padding: 3px 2px; }
+  .map-inspector.mob-compact .ins-actions .btn { font-size: 9.5px; }
+  .dock-btn { font-size: 10px; }
+}
 
 .conquest {
   position:fixed; inset:0; overflow:hidden; isolation:isolate; color:#f9efdf;
@@ -9401,11 +9560,13 @@ function drawFrame(c, dt) {
   const isField = fxAction.mode === 'field';
 
   if (h >= 560 && w >= 860 && Array.isArray(fxAction.lanes) && fxAction.lanes.length === 3) {
-    const laneTop = h * 0.31;
-    const laneStep = h * 0.115;
+    const laneTop = h * 0.34;
+    const laneStep = h * 0.11;
+    const leftSafe = Math.max(0.28, 268 / w);
+    const rightSafe = 1 - leftSafe;
     fxAction.lanes.forEach((ln, idx) => {
       const ly = laneTop + idx * laneStep;
-      const sc = 0.72 + idx * 0.08;
+      const sc = 0.68 + idx * 0.07;
       const aRole = (ln.ally.siege > 0 && idx === 1 && !isField) ? 'siege'
         : ln.ally.cav >= ln.ally.inf && ln.ally.cav >= ln.ally.arc ? 'cavalry'
         : ln.ally.arc > ln.ally.inf ? 'archer' : 'infantry';
@@ -9413,11 +9574,11 @@ function drawFrame(c, dt) {
         : ln.foe.arc > ln.foe.inf ? 'archer' : 'infantry';
       const aTot = (ln.ally.inf || 0) + (ln.ally.cav || 0) + (ln.ally.arc || 0) + (ln.ally.siege || 0);
       const fTot = (ln.foe.inf || 0) + (ln.foe.cav || 0) + (ln.foe.arc || 0) + (ln.foe.siege || 0);
-      const ax = w * (aRole === 'archer' ? 0.23 : aRole === 'siege' ? 0.30 : 0.33) + (ln.order === 'advance' ? chargeShift * 0.6 : ln.order === 'flank' ? flankShiftX * 0.5 : siegeShift * 0.3) + allyRecoil;
-      const fx = w * (isField ? (fRole === 'archer' ? 0.77 : 0.67) : (fRole === 'archer' ? 0.77 : 0.66)) - (ln.order === 'advance' ? chargeShift * 0.22 : 0) + foeRecoil;
+      const ax = w * (aRole === 'archer' ? leftSafe : aRole === 'siege' ? leftSafe + 0.05 : leftSafe + 0.07) + (ln.order === 'advance' ? chargeShift * 0.45 : ln.order === 'flank' ? flankShiftX * 0.35 : siegeShift * 0.25) + allyRecoil;
+      const fx = w * (fRole === 'archer' ? rightSafe : rightSafe - 0.07) - (ln.order === 'advance' ? chargeShift * 0.2 : 0) + foeRecoil;
       if (aTot > 0) drawUnitRegiment(ctx, ax, ly + (ln.order === 'flank' ? flankArcY * 0.45 : 0), fxAction.allyColor, fxAction.allyNationId, Math.max(0.25, Math.min(1, aTot / 1200)), fxAction.allyMorale, true, aRole, `${ln.label}`, fxAction.time + idx * 0.45, sc, allyState, fxAction.allyHitFlash);
       if (aRole !== 'archer' && ln.ally.arc > 60) {
-        drawUnitRegiment(ctx, w * 0.22 + allyRecoil, ly, fxAction.allyColor, fxAction.allyNationId, Math.min(1, ln.ally.arc / 500), fxAction.allyMorale, true, 'archer', '궁병', fxAction.time + idx * 0.8, sc * 0.82, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash * 0.4);
+        drawUnitRegiment(ctx, w * (leftSafe - 0.01) + allyRecoil, ly, fxAction.allyColor, fxAction.allyNationId, Math.min(1, ln.ally.arc / 500), fxAction.allyMorale, true, 'archer', '궁병', fxAction.time + idx * 0.8, sc * 0.78, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash * 0.4);
       }
       if (fTot > 0) drawUnitRegiment(ctx, fx, ly, fxAction.foeColor, fxAction.foeNationId, Math.max(0.25, Math.min(1, fTot / 1200)), fxAction.foeMorale, false, fRole, `적 ${ln.label}`, fxAction.time + idx * 0.7, sc, foeState, fxAction.foeHitFlash);
       if (ln.flanked && fTot > 0) {
@@ -9446,21 +9607,37 @@ function drawFrame(c, dt) {
       }
     });
   } else if (w >= 640 && h >= 410) {
-    const baseY = h * 0.52;
-    const sc = 0.68;
-    drawUnitRegiment(ctx, w * 0.14 + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.24 + flankShiftX * 0.4 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.33 + chargeShift * 0.4 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);
+    // Place regiments below side army-col cards and flanking the central fortress
+    const baseY = h * 0.62;
+    const sc = 0.62;
+    const safeL = Math.max(0.16, Math.min(0.28, 250 / w));
+    drawUnitRegiment(ctx, w * safeL + allyRecoil, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc * 0.92, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * (safeL + 0.085) + flankShiftX * 0.3 + allyRecoil, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'cavalry', '기병', fxAction.time, sc, (fxAction.cmd === '우회' || fxAction.cmd === '돌격') ? allyState : 'idle', fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * (safeL + 0.16) + chargeShift * 0.3 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '보병', fxAction.time, sc, allyState, fxAction.allyHitFlash);
 
-    drawUnitRegiment(ctx, w * 0.67 - chargeShift * 0.2 + foeRecoil * 0.45, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적보', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
-    drawUnitRegiment(ctx, w * 0.76 + foeRecoil * 0.35, baseY + 4, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적기', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.4);
-    drawUnitRegiment(ctx, w * 0.86, baseY, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
-  } else if (w < 600 && w >= 260 && h >= 220) {
-    const baseY = h * 0.45;
-    const sc = 0.56;
+    drawUnitRegiment(ctx, w * (1 - safeL - 0.16) - chargeShift * 0.15 + foeRecoil * 0.45, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적보', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * (1 - safeL - 0.085) + foeRecoil * 0.35, baseY + 4, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'cavalry', '적기', fxAction.time + 0.4, sc, 'idle', fxAction.foeHitFlash * 0.4);
+    drawUnitRegiment(ctx, w * (1 - safeL), baseY, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc * 0.92, 'idle', fxAction.foeHitFlash * 0.5);
+  } else if (w >= 560 && h >= 215 && h < 410) {
+    // Compact mobile landscape (667x375, 747x365, 844x320, 844x390): flank fortress cleanly inside open gap!
+    const baseY = h * 0.57;
+    const sc = 0.48;
+    const ax1 = w * 0.31 + allyRecoil;
+    const ax2 = w * 0.375 + chargeShift * 0.25 + allyRecoil;
+    const fx1 = w * 0.625 - chargeShift * 0.12 + foeRecoil * 0.4;
+    const fx2 = w * 0.69 + foeRecoil * 0.3;
+    if (w >= 720) {
+      drawUnitRegiment(ctx, ax1, baseY, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
+      drawUnitRegiment(ctx, fx2, baseY, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적', fxAction.time + 1.1, sc, 'idle', fxAction.foeHitFlash * 0.5);
+    }
+    drawUnitRegiment(ctx, ax2, baseY + 4, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '아군', fxAction.time, sc, allyState, fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, fx1, baseY + 4, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적군', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+  } else if (w < 600 && w >= 260 && h >= 260) {
+    const baseY = h * 0.47;
+    const sc = 0.52;
     drawUnitRegiment(ctx, w * 0.11 + allyRecoil, baseY + 6, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'archer', '궁병', fxAction.time, sc, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.23 + chargeShift * 0.4, baseY + 10, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '아군', fxAction.time, sc, allyState, fxAction.allyHitFlash);
-    drawUnitRegiment(ctx, w * 0.77 + foeRecoil * 0.45, baseY + 10, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적군', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
+    drawUnitRegiment(ctx, w * 0.23 + chargeShift * 0.3, baseY + 10, fxAction.allyColor, fxAction.allyNationId, fxAction.allyRatio, fxAction.allyMorale, true, 'infantry', '아군', fxAction.time, sc, allyState, fxAction.allyHitFlash);
+    drawUnitRegiment(ctx, w * 0.77 + foeRecoil * 0.4, baseY + 10, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'infantry', '적군', fxAction.time + 0.8, sc, foeState, fxAction.foeHitFlash);
     drawUnitRegiment(ctx, w * 0.89, baseY + 6, fxAction.foeColor, fxAction.foeNationId, fxAction.foeRatio, fxAction.foeMorale, false, 'archer', '적궁', fxAction.time + 1.3, sc, 'idle', fxAction.foeHitFlash * 0.5);
   }
 
@@ -10086,14 +10263,17 @@ function renderBattleView(s) {
         </div>
       </div>
 
-      ${(b.round === 0 && lanes.length) || gambits.length ? `
+      ${(b.round === 0 && lanes.length) || lanes.length || gambits.length ? `
         <div class="formation-bar glass-3" aria-label="진형 및 계략">
           ${b.round === 0 && lanes.length ? `
             <span class="fb-lbl">진형</span>
             ${FORMATIONS.map((f) => `<button class="mini-pill ${(b.formation || 'balance') === f.id ? 'on' : ''}" data-act="set-formation" data-preset="${f.id}">${esc(f.label)}</button>`).join('')}
-          ` : ''}
+          ` : (lanes.length ? `
+            <span class="fb-lbl">진형</span>
+            <span class="mini-pill locked-form">${esc((FORMATIONS.find((f) => f.id === (b.formation || 'balance')) || FORMATIONS[0]).label)}</span>
+          ` : '')}
           ${gambits.length ? `
-            <span class="fb-lbl gambit-lbl">계략</span>
+            <span class="fb-lbl ${lanes.length ? 'gambit-lbl' : ''}">계략</span>
             ${gambits.map((gb) => `<button class="mini-pill gambit-pill ${gb.ok ? 'ready' : ''}" data-act="use-gambit" data-id="${gb.id}" title="${esc(gb.desc)}" ${gb.ok ? '' : 'disabled'}>${esc(gb.label)}</button>`).join('')}
           ` : ''}
         </div>
@@ -10661,9 +10841,9 @@ function renderArchiveView(s) {
   return `
   <section class="archive-view">
     <div class="subtab-bar glass-2">
-      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} ${esc(t('tabGallery'))} (${cgSet.size}/10)</button>
-      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} ${esc(t('tabMuseum'))} (${relicSet.size}/${RELICS.length})</button>
-      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} ${esc(t('tabSystem'))}</button>
+      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} <span class="desk-only">${esc(t('tabGallery'))}</span><span class="mob-only-inline">갤러리</span> (${cgSet.size}/10)</button>
+      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} <span class="desk-only">${esc(t('tabMuseum'))}</span><span class="mob-only-inline">유물</span> (${relicSet.size}/${RELICS.length})</button>
+      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} <span class="desk-only">${esc(t('tabSystem'))}</span><span class="mob-only-inline">설정·저장</span></button>
     </div>
 
     ${sub === 'gallery' ? `
@@ -11812,9 +11992,9 @@ function coachText() {
   const prom = getActivePromiseSummary(S);
   if (S.activeTab === 'court' && prom) return prom;
   if (S.coachStep >= 3) return '';
-  if (S.coachStep === 0) return '가이드 1/3 · 지도 상단 전선 칩 또는 붉은 화살표 거점을 눌러 [출정]해 보십시오!';
-  if (S.coachStep === 1) return '가이드 2/3 · 인접 거점을 확보하면 협공(+20%)과 보급 차단으로 유리해집니다!';
-  return '가이드 3/3 · 병종 징병·군단 이동으로 전선을 강화하고 [다음 계절]로 진행하십시오!';
+  if (S.coachStep === 0) return '가이드 1/3 · 전선 칩·붉은 거점 탭 → [출정]!';
+  if (S.coachStep === 1) return '가이드 2/3 · 인접 거점 확보 → 협공(+20%)·보급 차단!';
+  return '가이드 3/3 · 징병·이동 후 [다음 계절] 진행!';
 }
 
 function toggleHelpModal() {
@@ -11890,18 +12070,22 @@ function renderApp() {
       : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : '');
     document.body.style.overflow = titleModal ? 'hidden' : '';
     document.documentElement.style.overflow = titleModal ? 'hidden' : '';
+    document.body.classList.toggle('has-modal', Boolean(titleModal));
+    document.body.classList.add('in-title');
     root.innerHTML = renderTitleView(UI) + titleModal;
     startTypewriter();
     return;
   }
 
+  document.body.classList.remove('in-title');
+  document.body.classList.toggle('has-modal', Boolean(S.modal));
   const pn = NATIONS[S.playerNation];
   const pnState = S.nations[S.playerNation];
   const nightMode = S.activeTab === 'court' || S.modal?.type === 'night';
   const coach = coachText();
   const courtReady = S.nightAP > 0 && S.heroines.some((h) => h.open && !h.estranged && (h.desire >= 52 || h.jealousy >= 55));
   const hasUnequippedWp = !S.equippedWeapon && S.relics.some((id) => id.startsWith('wp_'));
-  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night')) tEl.textContent = ''; }
+  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine')) tEl.textContent = ''; }
 
   const body = S.activeTab === 'map' ? renderMapView(S, UI.mapVT, UI.mobileInsOpen, UI.moveFromCity)
     : S.activeTab === 'battle' ? renderBattleView(S)

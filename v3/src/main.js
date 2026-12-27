@@ -155,9 +155,9 @@ function coachText() {
   const prom = getActivePromiseSummary(S);
   if (S.activeTab === 'court' && prom) return prom;
   if (S.coachStep >= 3) return '';
-  if (S.coachStep === 0) return '가이드 1/3 · 지도 상단 전선 칩 또는 붉은 화살표 거점을 눌러 [출정]해 보십시오!';
-  if (S.coachStep === 1) return '가이드 2/3 · 인접 거점을 확보하면 협공(+20%)과 보급 차단으로 유리해집니다!';
-  return '가이드 3/3 · 병종 징병·군단 이동으로 전선을 강화하고 [다음 계절]로 진행하십시오!';
+  if (S.coachStep === 0) return '가이드 1/3 · 전선 칩·붉은 거점 탭 → [출정]!';
+  if (S.coachStep === 1) return '가이드 2/3 · 인접 거점 확보 → 협공(+20%)·보급 차단!';
+  return '가이드 3/3 · 징병·이동 후 [다음 계절] 진행!';
 }
 
 function toggleHelpModal() {
@@ -233,18 +233,22 @@ function renderApp() {
       : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : '');
     document.body.style.overflow = titleModal ? 'hidden' : '';
     document.documentElement.style.overflow = titleModal ? 'hidden' : '';
+    document.body.classList.toggle('has-modal', Boolean(titleModal));
+    document.body.classList.add('in-title');
     root.innerHTML = renderTitleView(UI) + titleModal;
     startTypewriter();
     return;
   }
 
+  document.body.classList.remove('in-title');
+  document.body.classList.toggle('has-modal', Boolean(S.modal));
   const pn = NATIONS[S.playerNation];
   const pnState = S.nations[S.playerNation];
   const nightMode = S.activeTab === 'court' || S.modal?.type === 'night';
   const coach = coachText();
   const courtReady = S.nightAP > 0 && S.heroines.some((h) => h.open && !h.estranged && (h.desire >= 52 || h.jealousy >= 55));
   const hasUnequippedWp = !S.equippedWeapon && S.relics.some((id) => id.startsWith('wp_'));
-  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night')) tEl.textContent = ''; }
+  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine')) tEl.textContent = ''; }
 
   const body = S.activeTab === 'map' ? renderMapView(S, UI.mapVT, UI.mobileInsOpen, UI.moveFromCity)
     : S.activeTab === 'battle' ? renderBattleView(S)

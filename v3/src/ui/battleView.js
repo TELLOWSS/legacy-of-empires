@@ -213,14 +213,17 @@ export function renderBattleView(s) {
         </div>
       </div>
 
-      ${(b.round === 0 && lanes.length) || gambits.length ? `
+      ${(b.round === 0 && lanes.length) || lanes.length || gambits.length ? `
         <div class="formation-bar glass-3" aria-label="진형 및 계략">
           ${b.round === 0 && lanes.length ? `
             <span class="fb-lbl">진형</span>
             ${FORMATIONS.map((f) => `<button class="mini-pill ${(b.formation || 'balance') === f.id ? 'on' : ''}" data-act="set-formation" data-preset="${f.id}">${esc(f.label)}</button>`).join('')}
-          ` : ''}
+          ` : (lanes.length ? `
+            <span class="fb-lbl">진형</span>
+            <span class="mini-pill locked-form">${esc((FORMATIONS.find((f) => f.id === (b.formation || 'balance')) || FORMATIONS[0]).label)}</span>
+          ` : '')}
           ${gambits.length ? `
-            <span class="fb-lbl gambit-lbl">계략</span>
+            <span class="fb-lbl ${lanes.length ? 'gambit-lbl' : ''}">계략</span>
             ${gambits.map((gb) => `<button class="mini-pill gambit-pill ${gb.ok ? 'ready' : ''}" data-act="use-gambit" data-id="${gb.id}" title="${esc(gb.desc)}" ${gb.ok ? '' : 'disabled'}>${esc(gb.label)}</button>`).join('')}
           ` : ''}
         </div>

@@ -20,9 +20,9 @@ export function renderArchiveView(s) {
   return `
   <section class="archive-view">
     <div class="subtab-bar glass-2">
-      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} ${esc(t('tabGallery'))} (${cgSet.size}/10)</button>
-      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} ${esc(t('tabMuseum'))} (${relicSet.size}/${RELICS.length})</button>
-      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} ${esc(t('tabSystem'))}</button>
+      <button class="subtab ${sub === 'gallery' ? 'on' : ''}" data-act="archive-sub" data-sub="gallery">${ico('court', 14)} <span class="desk-only">${esc(t('tabGallery'))}</span><span class="mob-only-inline">갤러리</span> (${cgSet.size}/10)</button>
+      <button class="subtab ${sub === 'museum' ? 'on' : ''}" data-act="archive-sub" data-sub="museum">${ico('chest', 14)} <span class="desk-only">${esc(t('tabMuseum'))}</span><span class="mob-only-inline">유물</span> (${relicSet.size}/${RELICS.length})</button>
+      <button class="subtab ${sub === 'system' ? 'on' : ''}" data-act="archive-sub" data-sub="system">${ico('volume', 14)} <span class="desk-only">${esc(t('tabSystem'))}</span><span class="mob-only-inline">설정·저장</span></button>
     </div>
 
     ${sub === 'gallery' ? `

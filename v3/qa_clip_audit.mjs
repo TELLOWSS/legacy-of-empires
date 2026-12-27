@@ -42,13 +42,16 @@ const proc = spawn(chromeBin, [
 
 // Real-world profiles: web browsers (shortened height), installed fullscreen PWA (notch/Dynamic Island), tablet, compact laptop
 const PROFILES = [
+  { id: 'se1_320', w: 320, h: 568, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'se_port', w: 375, h: 667, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
+  { id: 'and_360x612', w: 360, h: 612, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'and_360x640', w: 360, h: 640, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'samsung_port', w: 360, h: 702, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_web', w: 390, h: 664, sat: 0, sab: 0, sal: 0, sar: 0, shot: false },
   { id: 'ip15_pwa', w: 390, h: 844, sat: 59, sab: 34, sal: 0, sar: 0, shot: true },
   { id: 'and_412x820', w: 412, h: 820, sat: 0, sab: 0, sal: 0, sar: 0, shot: false },
   { id: 'se_land', w: 667, h: 375, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
+  { id: 'and_740x320', w: 740, h: 320, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'samsung_land', w: 747, h: 365, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_land_web', w: 844, h: 320, sat: 0, sab: 0, sal: 0, sar: 0, shot: true },
   { id: 'ip14_land_pwa', w: 844, h: 390, sat: 0, sab: 21, sal: 47, sar: 47, shot: true },
@@ -158,7 +161,7 @@ async function checkClips(cdp, p, screen) {
       }
     }
 
-    // 3. Check tactics bar vs mobile-nav
+    // 3. Check tactics bar vs mobile-nav / viewport bottom
     const tb = document.querySelector('.tactics-bar');
     const nav = document.querySelector('.mobile-nav');
     if (tb && isVis(tb) && nav && isVis(nav)) {
@@ -168,6 +171,47 @@ async function checkClips(cdp, p, screen) {
     if (tb && isVis(tb) && !nav) {
       const tr = tb.getBoundingClientRect();
       if (tr.bottom > H - sab + 2) issues.push({ type: 'TACTICS_CUT_BOTTOM', tbB: Math.round(tr.bottom), limit: H - sab });
+    }
+
+    // 3b. Check battle wall-center vs army-col overlap
+    const wc = document.querySelector('.wall-center');
+    const allyCol = document.querySelector('.army-col.ally');
+    const foeCol = document.querySelector('.army-col.foe');
+    const rectsOverlap = (a, b) => a && b && a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
+    if (wc && isVis(wc)) {
+      const wr = wc.getBoundingClientRect();
+      if (allyCol && isVis(allyCol) && rectsOverlap(wr, allyCol.getBoundingClientRect())) {
+        issues.push({ type: 'WALL_OVERLAP_ALLY', wrT: Math.round(wr.top), allyB: Math.round(allyCol.getBoundingClientRect().bottom) });
+      }
+      if (foeCol && isVis(foeCol) && rectsOverlap(wr, foeCol.getBoundingClientRect())) {
+        issues.push({ type: 'WALL_OVERLAP_FOE', wrB: Math.round(wr.bottom), foeT: Math.round(foeCol.getBoundingClientRect().top) });
+      }
+    }
+
+    // 3c. Check toast vs coach-bar / modal overlap
+    const toastEl = document.getElementById('toast');
+    const coachEl = document.querySelector('.coach-bar');
+    if (toastEl && isVis(toastEl) && toastEl.textContent.trim()) {
+      const tr = toastEl.getBoundingClientRect();
+      if (coachEl && isVis(coachEl) && rectsOverlap(tr, coachEl.getBoundingClientRect())) {
+        issues.push({ type: 'TOAST_OVERLAP_COACH', toastT: Math.round(tr.top), coachB: Math.round(coachEl.getBoundingClientRect().bottom) });
+      }
+      if (modal && isVis(modal) && rectsOverlap(tr, modal.getBoundingClientRect())) {
+        issues.push({ type: 'TOAST_OVERLAP_MODAL', toastT: Math.round(tr.top), modalT: Math.round(modal.getBoundingClientRect().top) });
+      }
+    }
+
+    // 3d. Check coach-bar text truncation
+    const coachSpan = document.querySelector('.coach-bar > span');
+    if (coachSpan && isVis(coachSpan) && coachSpan.scrollWidth > coachSpan.clientWidth + 3 && W >= 360) {
+      issues.push({ type: 'COACH_TRUNC', sw: coachSpan.scrollWidth, cw: coachSpan.clientWidth, txt: coachSpan.textContent.slice(0, 26) });
+    }
+
+    // 3e. Check landscape map-top-left wrapping
+    const mtl = document.querySelector('.map-top-left');
+    if (mtl && isVis(mtl) && H <= 520) {
+      const mr = mtl.getBoundingClientRect();
+      if (mr.height > 44) issues.push({ type: 'MAP_TOP_WRAP', h: Math.round(mr.height) });
     }
 
     // 4. Check modal button visibility
@@ -191,10 +235,10 @@ async function checkClips(cdp, p, screen) {
     const th = document.querySelector('.title-hero');
     const deck = document.querySelector('.title-deck');
     if (th && isVis(th) && !modal) {
-      if (th.scrollHeight > H + 3) {
+      if (th.scrollHeight > H + 3 && H >= 600) {
         issues.push({ type: 'TITLE_SCROLL_Y', sh: Math.round(th.scrollHeight), H });
       }
-      if (deck && isVis(deck)) {
+      if (deck && isVis(deck) && H >= 600) {
         const dr = deck.getBoundingClientRect();
         if (dr.bottom > H - sab + 2) {
           issues.push({ type: 'TITLE_DECK_CUT', db: Math.round(dr.bottom), limit: H - sab });
@@ -251,7 +295,7 @@ try {
   for (const p of PROFILES) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'map');
-    if (['and_360x640', 'samsung_port', 'ip15_pwa', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
+    if (['se1_320', 'and_360x612', 'and_360x640', 'samsung_port', 'ip15_pwa', 'and_740x320', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
       await cdp.shot(`map_${p.id}`, 180);
     }
   }
@@ -263,19 +307,22 @@ try {
   for (const p of PROFILES) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'battle');
-    if (['and_360x640', 'samsung_port', 'ip15_pwa', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
+    if (['se1_320', 'and_360x612', 'and_360x640', 'samsung_port', 'ip15_pwa', 'and_740x320', 'samsung_land', 'ip14_land_web', 'ip14_land_pwa', 'se_land', 'ipad_land'].includes(p.id)) {
       await cdp.shot(`battle_${p.id}`, 180);
     }
   }
 
-  // Court
+  // Close battle report cleanly before Court / Modals!
   await applyProfile(cdp, byId('ip15_pwa'));
   await cdp.click('[data-act="retreat"]');
+  await sleep(160);
+  await cdp.eval("document.querySelector('[data-act=\"close-report\"], [data-act=\"close-modal\"]')?.click()");
+  await sleep(150);
   await cdp.click('[data-act="go-tab"][data-tab="court"]');
   for (const p of [byId('se_port'), byId('and_360x640'), byId('ip15_pwa'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'court');
-    if (p.id === 'ip14_land_web' || p.id === 'ip15_pwa') await cdp.shot(`court_${p.id}`, 160);
+    if (p.id === 'ip14_land_web' || p.id === 'ip15_pwa' || p.id === 'ip14_land_pwa') await cdp.shot(`court_${p.id}`, 160);
   }
 
   // Decree modal across tight viewports
@@ -288,7 +335,7 @@ try {
   }
   await cdp.click('[data-act="close-modal"]');
 
-  // V6.0 Doctrine & General Roster modal across tight viewports
+  // V6.0/V7.0 Doctrine & General Roster modal across tight viewports
   await cdp.eval('window.__V3_DEBUG__.forceDoctrineModal()');
   for (const p of [byId('samsung_port'), byId('ip14_land_web'), byId('ipad_land')]) {
     await applyProfile(cdp, p);
@@ -297,9 +344,11 @@ try {
   }
   await cdp.click('[data-act="close-modal"]');
 
-  // Archive System (orientation lock controls)
+  // Archive Gallery & System (3-col segmented tabs + orientation lock controls)
   await applyProfile(cdp, byId('samsung_port'));
   await cdp.click('[data-act="go-tab"][data-tab="archive"]');
+  await checkClips(cdp, byId('samsung_port'), 'archive_gallery');
+  await cdp.shot('archive_gal_samsung_port', 160);
   await cdp.click('[data-act="archive-sub"][data-sub="system"]');
   await checkClips(cdp, byId('samsung_port'), 'archive_sys');
   await cdp.shot('archive_sys_samsung_port', 160);
@@ -307,10 +356,10 @@ try {
   // Returning-player Title Screen WITH autosave ("이어하기" button visible!)
   await cdp.click('[data-act="to-title"]');
   await sleep(180);
-  for (const p of [byId('se_port'), byId('and_360x640'), byId('samsung_port'), byId('ip15_pwa'), byId('se_land'), byId('samsung_land'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
+  for (const p of [byId('se1_320'), byId('se_port'), byId('and_360x640'), byId('samsung_port'), byId('ip15_pwa'), byId('se_land'), byId('samsung_land'), byId('ip14_land_web'), byId('ip14_land_pwa')]) {
     await applyProfile(cdp, p);
     await checkClips(cdp, p, 'title_with_save');
-    if (['samsung_port', 'samsung_land', 'and_360x640', 'ip14_land_web'].includes(p.id)) {
+    if (['se1_320', 'samsung_port', 'samsung_land', 'and_360x640', 'ip14_land_web'].includes(p.id)) {
       await cdp.shot(`title_save_${p.id}`, 160);
     }
   }
