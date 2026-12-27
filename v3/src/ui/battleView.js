@@ -273,16 +273,28 @@ export function renderBattleView(s) {
       </div>
 
       ${lanes.length ? `
+        ${b.customLanes ? `
+          <div class="custom-lane-bar glass-2">
+            <span>개별 레인 지시 활성</span>
+            <div class="cl-btns">
+              <button class="mini-pill on" data-act="exec-lanes">레인대로 실행</button>
+              <button class="mini-pill" data-act="unify-lanes">전군 통일</button>
+            </div>
+          </div>
+        ` : ''}
         <div class="lane-strip" aria-label="3레인 전술 상황">
           ${lanes.map((ln, idx) => {
             const aT = (ln.ally.inf || 0) + (ln.ally.cav || 0) + (ln.ally.arc || 0) + (ln.ally.siege || 0);
             const fT = (ln.foe.inf || 0) + (ln.foe.cav || 0) + (ln.foe.arc || 0) + (ln.foe.siege || 0);
             const pct = Math.max(8, Math.min(92, Math.round((aT / Math.max(1, aT + fT)) * 100)));
+            const lossTxt = (ln.lastFoeLoss > 0 || ln.lastAllyLoss > 0)
+              ? `<span class="lc-loss">적−${ln.lastFoeLoss || 0} / 아−${ln.lastAllyLoss || 0}</span>`
+              : '';
             return `
               <button class="lane-card glass-2 ${ln.broken === 'foe' ? 'won' : ln.broken === 'ally' ? 'lost' : ''} ${ln.flanked ? 'flank' : ''}" data-act="cycle-lane" data-idx="${idx}" title="탭해 레인 지시 변경">
                 <div class="lc-top"><strong>${esc(ln.label)}</strong><small>${esc(ln.feature)}</small><span class="lc-ord">${esc(ORDER_LABEL[ln.order] || '돌격')}</span></div>
                 <div class="lc-bar"><i style="width:${pct}%;background:${pn.color}"></i></div>
-                <div class="lc-num"><span>${aT.toLocaleString()}</span><span>${ln.flanked ? '포위!' : (ln.broken === 'foe' ? '돌파' : ln.broken === 'ally' ? '붕괴' : 'vs')}</span><span>${fT.toLocaleString()}</span></div>
+                <div class="lc-num"><span>${aT.toLocaleString()}</span><span>${ln.flanked ? '포위!' : (ln.broken === 'foe' ? '돌파' : ln.broken === 'ally' ? '붕괴' : (lossTxt || 'vs'))}</span><span>${fT.toLocaleString()}</span></div>
               </button>`;
           }).join('')}
         </div>

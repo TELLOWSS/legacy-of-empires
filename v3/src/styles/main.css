@@ -515,7 +515,7 @@ kbd {
   75% { transform: translate(-3px, 2px); }
 }
 
-.battle-topbar, .tug-wrap, .intent-banner, .formation-bar, .battle-arena, .lane-strip, .battle-note, .tactics-bar, .battle-feed { position: relative; z-index: 4; }
+.battle-topbar, .tug-wrap, .intent-banner, .formation-bar, .battle-arena, .custom-lane-bar, .lane-strip, .battle-note, .tactics-bar, .battle-feed { position: relative; z-index: 4; }
 .battle-topbar { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; gap: 10px; flex-wrap: wrap; }
 .bt-left, .bt-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tug-wrap { padding: 8px 14px; }
@@ -1792,3 +1792,31 @@ kbd {
   .fortress-art-wrap { width: 82px; }
 }
 
+/* V5.1 Converging Pincer Ribbons, Custom Lane Controls, Skirmish Chip & Lane Report Chips */
+.march-ribbon.pincer { stroke: #f9e097; stroke-width: 3.1; }
+.skirmish-pill {
+  display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  color: #ffd399; border: 1px solid rgba(255,159,67,0.45); background: rgba(34,20,10,0.88);
+  cursor: pointer;
+}
+.skirmish-pill:hover { border-color: #ffbd69; color: #fff; }
+.custom-lane-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 3px 9px; border-radius: 8px; border: 1px solid rgba(226,189,109,0.48);
+  background: rgba(24,20,12,0.92); font-size: 10.5px; font-weight: 700; color: var(--gold-soft);
+}
+.custom-lane-bar .cl-btns { display: inline-flex; gap: 4px; }
+.custom-lane-bar .mini-pill { min-height: 24px; padding: 2px 9px; font-size: 10px; }
+.lc-loss { font-size: 10px; color: #ffe0a3; font-weight: 700; white-space: nowrap; }
+.br-lanes { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.br-lane-chip {
+  font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #e2d7c2;
+}
+.br-lane-chip.win { border-color: rgba(94,201,167,0.55); color: #8ef0cf; background: rgba(14,38,30,0.85); }
+.br-lane-chip.lose { border-color: rgba(224,106,114,0.55); color: #ffadb4; background: rgba(42,16,20,0.85); }
+@media (max-width: 820px) {
+  .lc-loss { display: none; }
+  .custom-lane-bar { padding: 2px 6px; font-size: 10px; }
+}

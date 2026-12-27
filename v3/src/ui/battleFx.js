@@ -612,6 +612,30 @@ function drawFrame(c, dt) {
         drawUnitRegiment(ctx, w * 0.22 + allyRecoil, ly, fxAction.allyColor, fxAction.allyNationId, Math.min(1, ln.ally.arc / 500), fxAction.allyMorale, true, 'archer', '궁병', fxAction.time + idx * 0.8, sc * 0.82, fxAction.cmd === '화살' ? allyState : 'idle', fxAction.allyHitFlash * 0.4);
       }
       if (fTot > 0) drawUnitRegiment(ctx, fx, ly, fxAction.foeColor, fxAction.foeNationId, Math.max(0.25, Math.min(1, fTot / 1200)), fxAction.foeMorale, false, fRole, `적 ${ln.label}`, fxAction.time + idx * 0.7, sc, foeState, fxAction.foeHitFlash);
+      if (ln.flanked && fTot > 0) {
+        ctx.save();
+        ctx.font = '800 13px sans-serif';
+        ctx.fillStyle = `rgba(242,197,94,${(0.55 + Math.sin(fxAction.time * 6) * 0.25).toFixed(2)})`;
+        ctx.textAlign = 'center';
+        ctx.fillText('포위 »', (ax + fx) * 0.5, ly - 16);
+        ctx.restore();
+      }
+      if (fxAction.timer > 0.12 && (ln.lastFoeLoss > 0 || ln.lastAllyLoss > 0)) {
+        const rise = (1 - norm) * 14;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fxAction.timer * 2.2);
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'center';
+        if (ln.lastFoeLoss > 0) {
+          ctx.fillStyle = '#79e6c4';
+          ctx.fillText(`−${ln.lastFoeLoss}`, fx, ly - 22 - rise);
+        }
+        if (ln.lastAllyLoss > 0) {
+          ctx.fillStyle = '#ff98a0';
+          ctx.fillText(`−${ln.lastAllyLoss}`, ax, ly - 22 - rise);
+        }
+        ctx.restore();
+      }
     });
   } else if (w >= 640 && h >= 410) {
     const baseY = h * 0.52;

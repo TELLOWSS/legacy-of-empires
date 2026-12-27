@@ -554,6 +554,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
       if (s.warFirst) {
         s.courtUnread = (s.courtUnread || 0) + 1;
         pushLog(s, `후계자 성장 결단 대기 (혈통 탭 확인)`);
+        checkEraGoals(s);
       } else {
         s.modal = { type: 'heir_youth', data: youth }; sound.sfx('chime');
       }
@@ -563,6 +564,7 @@ export function nextSeason(s, { limitRecruits = false } = {}) {
         if (s.warFirst) {
           s.courtUnread = (s.courtUnread || 0) + 1;
           pushLog(s, `궁정 소식 대기 중 (궁정 탭에서 확인)`);
+          checkEraGoals(s);
         } else {
           s.modal = { type: 'scandal', data: drama }; sound.sfx('scandal');
         }

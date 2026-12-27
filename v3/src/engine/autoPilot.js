@@ -1,6 +1,6 @@
 // 제국의 혈통 V3.6 — 「군주 칙령 반자동 & 감상 오토」 의사결정 엔진
 import { NATIONS } from '../data/world.js';
-import { getAttackableTargets, getOwnedCities, defaultAutopilot } from './state.js';
+import { getAttackableTargets, getOwnedCities, defaultAutopilot, armyTotal, getCityPincerInfo } from './state.js';
 import { doRecruit, doFarm, doTrade, doFortify, doEnvoy, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, pacifyCity, setTax, applySeasonEventChoice, nextSeason } from './economy.js';
 import { startBattle, executeTactic, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall } from './combat.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './relationship.js';
@@ -23,6 +23,7 @@ export function pickBattleTactic(s) {
   const b = s.battle;
   if (!b) return '돌격';
   const ap = ensureAutopilot(s);
+  const isField = b.mode === 'field';
   const intent = b.nextIntent?.cmd || '방어';
   const ultReady = !b.ultUsed && (b.spirit || 0) >= 100;
   if (ultReady) return '필살기';
@@ -32,20 +33,23 @@ export function pickBattleTactic(s) {
     if (b.m < 55 || b.a < b.startA * 0.55) {
       if (b.prevCmd !== '방어') return '방어';
     }
-    if (b.wall > 40 && b.prevCmd !== '공성') return '공성';
+    if (!isField && b.wall > 40 && b.prevCmd !== '공성') return '공성';
   } else if (ap.tactic === 'rush') {
     if (!b.duelUsed && b.em > 45 && b.a >= b.b * 0.9 && Math.random() < 0.35) return '일기토';
-    if (b.wall > 55 && b.prevCmd !== '공성') return '공성';
+    if (!isField && b.wall > 55 && b.prevCmd !== '공성') return '공성';
     if (b.prevCmd !== '우회' && intent === '화살') return '우회';
     if (b.prevCmd !== '돌격') return '돌격';
   }
 
-  // 기본 신중 공성 + 적 예고 상성 카운터
-  if (b.wall > 40 && b.prevCmd !== '공성') return '공성';
-  const counterMap = { 돌격: '화살', 우회: '방어', 화살: '우회', 공성: '돌격', 방어: '공성' };
+  // 기본 신중 공성(공성전 한정) + 적 예고 상성 카운터
+  if (!isField && b.wall > 40 && b.prevCmd !== '공성') return '공성';
+  const counterMap = isField
+    ? { 돌격: '화살', 우회: '방어', 화살: '우회', 공성: '돌격', 방어: '돌격' }
+    : { 돌격: '화살', 우회: '방어', 화살: '우회', 공성: '돌격', 방어: '공성' };
   const preferred = counterMap[intent] || '돌격';
   if (b.prevCmd !== preferred) return preferred;
-  const fallback = ['우회', '화살', '돌격', '공성', '방어'].find((c) => c !== b.prevCmd);
+  const pool = isField ? ['우회', '화살', '돌격', '방어'] : ['우회', '화살', '돌격', '공성', '방어'];
+  const fallback = pool.find((c) => c !== b.prevCmd);
   return fallback || '돌격';
 }
 
@@ -223,6 +227,8 @@ export function stepAutopilot(s) {
       combo: s.battle.combo || 0,
       allyNationId: s.playerNation,
       foeNationId: s.battle.enemyNationId,
+      mode: s.battle.mode || 'siege',
+      lanes: s.battle.lanes || null,
     } : {};
     return { acted: !!r.ok, reason: `전술 지휘 · [${cmd}]`, fxCmd: cmd, fxInfo };
   }
@@ -278,13 +284,20 @@ export function stepAutopilot(s) {
       if (upW && doUpgradeWonder(s, upW.cityId).ok) { s.activeTab = 'dynasty'; return { acted: true, reason: `${upW.name} 증축!` }; }
     }
 
-    // 전쟁 성향별 출정 판단
+    // 전쟁 성향별 출정 판단 (실제 주둔 병력·협공 보너스 기반)
     const targets = getAttackableTargets(s, s.playerNation);
     const ratioReq = ap.war === 'expand' ? 0.72 : (ap.war === 'defend' ? 1.25 : 1.55);
     if (targets.length && s.food >= 1050 && pTroops >= 1400) {
-      const best = [...targets].sort((a, b) => (s.nations[a.city.owner].troops + a.city.wall * 10) - (s.nations[b.city.owner].troops + b.city.wall * 10))[0];
-      const foePower = Math.max(900, Math.round(s.nations[best.city.owner].troops * 0.72 + best.city.wall * 10));
-      if (pTroops >= foePower * ratioReq) {
+      const estFoe = (c) => {
+        const isSiege = c.terrain === '성곽' || c.terrain === '고딕성' || (c.capital && c.wall > 25);
+        return Math.max(700, Math.round(armyTotal(c.army) * 0.95 + s.nations[c.owner].troops * 0.35 + (isSiege ? c.wall * 6 : 0)));
+      };
+      const effAtk = (c) => {
+        const p = getCityPincerInfo(s, c.id, s.playerNation);
+        return pTroops * (p.count >= 2 ? 1 + p.bonusPct / 100 : 1);
+      };
+      const best = [...targets].sort((a, b) => (estFoe(a.city) / Math.max(1, effAtk(a.city))) - (estFoe(b.city) / Math.max(1, effAtk(b.city))))[0];
+      if (effAtk(best.city) >= estFoe(best.city) * ratioReq) {
         s.selectedCity = best.city.id;
         if (startBattle(s, best.city.id).ok) return { acted: true, reason: `${best.city.name} 자동 출정!` };
       }

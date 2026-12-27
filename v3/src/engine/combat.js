@@ -191,6 +191,19 @@ export function setLaneOrder(s, laneIdx, order) {
   if (!b || !b.lanes?.[laneIdx]) return { ok: false };
   if (!['advance', 'flank', 'volley', 'siege', 'hold'].includes(order)) return { ok: false };
   b.lanes[laneIdx].order = order;
+  b.customLanes = true;
+  sound.sfx('click');
+  autoSave(s);
+  return { ok: true };
+}
+
+export function unifyLanes(s, order = null) {
+  const b = s.battle;
+  if (!b || !Array.isArray(b.lanes)) return { ok: false };
+  b.customLanes = false;
+  if (order && ['advance', 'flank', 'volley', 'siege', 'hold'].includes(order)) {
+    for (const ln of b.lanes) ln.order = order;
+  }
   sound.sfx('click');
   autoSave(s);
   return { ok: true };
@@ -233,15 +246,18 @@ export function startBattle(s, cityId) {
 
   const aTotal = armyTotal(aArmy);
   const bTotal = armyTotal(bArmy);
+  const fromCity = s.cities[chk.edge.fromId];
   s.battle = {
-    mode, formation: 'balance',
-    cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, originNation: city.origin,
+    mode, formation: 'balance', customLanes: false,
+    cityId: city.id, cityName: city.name, fromId: chk.edge.fromId, fromName: fromCity?.name || '', originNation: city.origin,
     pincerCount: pincer.count, pincerBonusPct: pincer.bonusPct, foeSupplied,
     enemyNationId: city.owner,
     enemyGeneral: enemyGen,
     isRival, rivalCount,
     allyGeneral: pn.generals[s.t % pn.generals.length],
-    terrain: city.terrain, weather, wall: mode === 'siege' ? startWall : 0, maxWall: mode === 'siege' ? city.maxWall : 0, watergateApplied: siegeBonus > 0,
+    terrain: city.terrain, weather,
+    wall: mode === 'siege' ? startWall : 0, wallStart: mode === 'siege' ? startWall : 0, maxWall: mode === 'siege' ? city.maxWall : 0,
+    watergateApplied: siegeBonus > 0,
     startArmy: { ...aArmy }, startFoeArmy: { ...bArmy },
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: [aArmy.inf, aArmy.cav, aArmy.arc, aArmy.siege],
@@ -270,9 +286,15 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
   reconcileNationArmy(s, s.playerNation);
   reconcileNationArmy(s, attackerId);
   const weather = city.terrain === '설원' ? WEATHERS[3] : WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
-  const aTotal = Math.max(400, s.nations[s.playerNation].troops);
+  const adjDefs = (ADJ[cityId] || []).map((e) => s.cities[e.to]).filter((c) => c && c.owner === s.playerNation);
+  const aArmy = { inf: 0, cav: 0, arc: 0, siege: 0 };
+  addArmy(aArmy, city.army || {});
+  for (const nc of adjDefs) addArmy(aArmy, scaleArmy(nc.army, 0.5));
+  if (armyTotal(aArmy) < Math.min(s.nations[s.playerNation].troops, 500)) {
+    Object.assign(aArmy, splitArmyByMix(Math.max(400, s.nations[s.playerNation].troops), pn.mix));
+  }
+  const aTotal = Math.max(300, armyTotal(aArmy));
   const bTotal = Math.max(1200, enemyTroopsOverride || Math.round(enemy.troops * 0.8));
-  const aArmy = splitArmyByMix(aTotal, pn.mix);
   const bArmy = splitArmyByMix(bTotal, en.mix);
   const mode = (city.terrain === '성곽' || city.terrain === '고딕성' || city.wall > 25) ? 'siege' : 'field';
 
@@ -289,11 +311,13 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
   }
 
   s.battle = {
-    isDefense: true, mode, formation: 'turtle',
-    cityId: city.id, cityName: city.name, fromId: city.id, originNation: city.origin,
+    isDefense: true, mode, formation: 'turtle', customLanes: false,
+    cityId: city.id, cityName: city.name, fromId: city.id, fromName: city.name, originNation: city.origin,
     pincerCount: 1, pincerBonusPct: 0, foeSupplied: true,
     enemyNationId: attackerId, enemyGeneral: enemyGen, isRival, rivalCount, allyGeneral: pn.generals[s.t % pn.generals.length],
-    terrain: city.terrain, weather, wall: mode === 'siege' ? city.wall : 0, maxWall: mode === 'siege' ? city.maxWall : 0, watergateApplied: false,
+    terrain: city.terrain, weather,
+    wall: mode === 'siege' ? city.wall : 0, wallStart: mode === 'siege' ? city.wall : 0, maxWall: mode === 'siege' ? city.maxWall : 0,
+    watergateApplied: false,
     startArmy: { ...aArmy }, startFoeArmy: { ...bArmy },
     a: aTotal, b: bTotal, startA: aTotal, startB: bTotal,
     aUnits: [aArmy.inf, aArmy.cav, aArmy.arc, aArmy.siege],
@@ -301,7 +325,7 @@ export function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 
     lanes: buildLanes(aArmy, bArmy, mode, city.terrain, 'turtle'),
     m: 94, em: 88, supply: 96, spirit: 55, round: 0, duelUsed: false, ultUsed: false, prevCmd: null, spamCount: 0, combo: 0,
     last: null, nextIntent: null,
-    feed: [`[수성전] ${en.name} → ${city.name} (성벽 ${city.wall})`],
+    feed: [`[수성전] ${en.name} → ${city.name} (${mode === 'siege' ? `성벽 ${city.wall}` : '야전'})`],
   };
   s.battle.nextIntent = predictIntent(s.battle);
   s.activeTab = 'battle';
@@ -390,7 +414,9 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
     const foeFlankBonus = (b.lanes[idx - 1]?.broken === 'ally' || b.lanes[idx + 1]?.broken === 'ally') ? 1.35 : 1.0;
     if (allyFlankBonus > 1 && fCnt > 0) lane.flanked = true;
 
-    let lAtk = globalAtk * allyFlankBonus;
+    const focusOrder = ORDER_MAP[cmd];
+    const focusMult = (b.customLanes && focusOrder && order === focusOrder) ? 1.12 : 1.0;
+    let lAtk = globalAtk * allyFlankBonus * focusMult;
     let lDef = globalDef * foeFlankBonus;
     if (order === 'advance') {
       lAtk *= tm.charge * (1 + (wBonus.charge || 0) + wonders.charge) * (ai.cmd === '공성' ? 1.25 : ai.cmd === '방어' ? 0.72 : 1.0);
@@ -547,7 +573,24 @@ export function executeTactic(s, cmd) {
     return { ok: true };
   }
 
-  return resolveTacticalRound(s, cmd, null);
+  if (cmd === '공성' && b.mode === 'field') return { ok: false, msg: '야전에서는 공성 명령 불가' };
+  const customOrders = b.customLanes && Array.isArray(b.lanes)
+    ? b.lanes.map((ln) => (b.mode === 'field' && ln.order === 'siege' ? 'advance' : ln.order))
+    : null;
+  return resolveTacticalRound(s, cmd, customOrders);
+}
+
+export function executeCustomLanes(s) {
+  const b = s.battle; if (!b || !Array.isArray(b.lanes)) return { ok: false };
+  const rev = { advance: '돌격', flank: '우회', volley: '화살', siege: '공성', hold: '방어' };
+  const counts = {};
+  for (const ln of b.lanes) {
+    const o = (b.mode === 'field' && ln.order === 'siege') ? 'advance' : (ln.order || 'advance');
+    counts[o] = (counts[o] || 0) + 1;
+  }
+  const domOrder = Object.entries(counts).sort((a, c) => c[1] - a[1])[0]?.[0] || 'advance';
+  const domCmd = rev[domOrder] || '돌격';
+  return resolveTacticalRound(s, domCmd, b.lanes.map((ln) => (b.mode === 'field' && ln.order === 'siege' ? 'advance' : ln.order)));
 }
 
 export function executeAutoRound(s) {
@@ -579,14 +622,32 @@ export function autoResolveBattle(s) {
 
 export function retreatBattle(s) { if (s.battle) finishBattle(s, false, true); }
 
-function applyRealBattleLossesToCities(s, city, allyLoss, foeLoss, win) {
-  // Apply attacker losses back across nation (primarily staging city)
+function applyLossToCityPool(cities, primaryCity, lossAmount, primaryShare, minKeep) {
+  let rem = Math.max(0, Math.round(lossAmount));
+  if (rem <= 0 || !cities.length) return;
+  if (primaryCity && cities.includes(primaryCity)) {
+    const avail = armyTotal(primaryCity.army);
+    const maxTake = Math.max(0, avail - minKeep);
+    const take = Math.min(maxTake, Math.round(rem * primaryShare));
+    if (take > 0 && avail > 0) {
+      primaryCity.army = scaleArmy(primaryCity.army, (avail - take) / avail);
+      rem -= take;
+    }
+  }
+  if (rem <= 0) return;
+  const others = cities.filter((c) => c !== primaryCity);
+  const pool = others.length ? others : cities;
+  const totalP = Math.max(1, pool.reduce((acc, c) => acc + armyTotal(c.army), 0));
+  const ratio = Math.max(0.15, (totalP - rem) / totalP);
+  for (const c of pool) c.army = scaleArmy(c.army, ratio);
+}
+
+function applyRealBattleLossesToCities(s, city, allyLoss, foeLoss, win, fromId = null) {
   const pLossTotal = armyTotal(allyLoss);
   if (pLossTotal > 0) {
     const owned = getOwnedCities(s, s.playerNation);
-    const totalP = Math.max(1, owned.reduce((acc, c) => acc + armyTotal(c.army), 0));
-    const ratio = Math.max(0.15, (totalP - pLossTotal) / totalP);
-    for (const c of owned) c.army = scaleArmy(c.army, ratio);
+    const staging = fromId != null ? s.cities[fromId] : null;
+    applyLossToCityPool(owned, staging && staging.owner === s.playerNation ? staging : null, pLossTotal, 0.70, 80);
     syncNationTroopsFromCities(s, s.playerNation);
     if (s.nations[s.playerNation].troops < 300) {
       const cap = owned.find((c) => c.capital) || owned[0];
@@ -598,9 +659,7 @@ function applyRealBattleLossesToCities(s, city, allyLoss, foeLoss, win) {
   const foeId = city.owner;
   if (fLossTotal > 0 && foeId !== s.playerNation) {
     const fOwned = getOwnedCities(s, foeId);
-    const totalF = Math.max(1, fOwned.reduce((acc, c) => acc + armyTotal(c.army), 0));
-    const ratio = Math.max(0.2, (totalF - fLossTotal) / totalF);
-    for (const c of fOwned) c.army = scaleArmy(c.army, ratio);
+    applyLossToCityPool(fOwned, city, fLossTotal, 0.80, 60);
     syncNationTroopsFromCities(s, foeId);
     if (s.nations[foeId].troops < 250 && fOwned.length && !win) {
       addArmy(fOwned[0].army, splitArmyByMix(250 - s.nations[foeId].troops, NATIONS[foeId].mix));
@@ -615,14 +674,25 @@ function finishBattle(s, win, retreated = false) {
   const pn = NATIONS[s.playerNation], en = NATIONS[b.enemyNationId];
   const allyLoss = armyDiff(b.startArmy, b.aUnits);
   const foeLoss = armyDiff(b.startFoeArmy, b.bUnits);
-  applyRealBattleLossesToCities(s, city, allyLoss, foeLoss, win);
+  applyRealBattleLossesToCities(s, city, allyLoss, foeLoss, win, b.fromId);
   enemy.relation = clamp(enemy.relation - 16);
+
+  const laneSummaries = Array.isArray(b.lanes) ? b.lanes.map((ln) => ({
+    label: ln.label,
+    feature: ln.feature,
+    status: ln.broken === 'foe' ? '돌파' : ln.broken === 'ally' ? '붕괴' : (armyTotal(ln.ally) >= armyTotal(ln.foe) ? '우세' : '열세'),
+    allyLeft: armyTotal(ln.ally),
+    foeLeft: armyTotal(ln.foe),
+  })) : [];
 
   const lootGold = win ? (b.isDefense ? 720 : 680 + (city.capital ? 420 : 0) + (b.isRival ? 600 : 0)) : 0;
   s.lastBattleReport = {
     win, retreated, isDefense: !!b.isDefense, mode: b.mode,
-    cityId: city.id, cityName: city.name, enemyName: en.name, enemyNationId: b.enemyNationId,
+    cityId: city.id, cityName: city.name, fromName: b.fromName || '',
+    enemyName: en.name, enemyNationId: b.enemyNationId,
     round: b.round, startA: b.startA, endA: b.a, startB: b.startB, endB: b.b,
+    wallStart: b.wallStart || 0, wallEnd: b.wall || 0,
+    laneSummaries,
     allyLoss, foeLoss, lootGold, pincerBonusPct: b.pincerBonusPct || 0, foeSupplied: b.foeSupplied !== false,
     rivalDefeated: !!b.isRival && win,
   };

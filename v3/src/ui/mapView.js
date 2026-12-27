@@ -371,26 +371,30 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
     </g>
   `;
 
-  // 3) 곡선 진군 리본 화살표 (흐르는 전진 대시 + 이중 명암)
-  const marchArrowSvg = targets.map(({ city, fromId }) => {
-    if (!westOpen && city.region === 'west') return '';
-    const fa = CITIES[fromId], tb = CITIES[city.id];
-    const mx = (fa.x + tb.x) / 2, my = (fa.y + tb.y) / 2;
-    const dx = tb.x - fa.x, dy = tb.y - fa.y;
-    const len = Math.max(1, Math.hypot(dx, dy));
-    const pad = city.capital ? 20 : 15.5;
-    const endX = tb.x - (dx / len) * pad, endY = tb.y - (dy / len) * pad;
-    const startX = fa.x + (dx / len) * (fa.capital ? 16 : 12.5), startY = fa.y + (dy / len) * (fa.capital ? 16 : 12.5);
-    const nx = -dy / len, ny = dx / len;
-    const curve = Math.min(22, len * 0.16);
-    const cx = mx + nx * curve, cy = my + ny * curve;
+  // 3) 곡선 진군 리본 화살표 (선택 거점이 협공 대상이면 모든 인접 아군 거점에서 수렴하는 포위 화살표!)
+  const marchArrowSvg = targets.flatMap(({ city, fromId }) => {
+    if (!westOpen && city.region === 'west') return [];
     const isSelTgt = city.id === sel.id;
-    const d = `M${startX.toFixed(1)},${startY.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`;
-    return `
-      <path d="${d}" class="march-ribbon-bg ${isSelTgt ? 'active' : ''}" />
-      <path d="${d}" class="march-ribbon ${isSelTgt ? 'active' : ''}" marker-end="url(#${isSelTgt ? 'marchHeadGold' : 'marchHeadRed'})" />
-      <path d="${d}" class="march-ribbon-flow ${isSelTgt ? 'active' : ''}" />
-    `;
+    const sources = isSelTgt ? (getCityPincerInfo(s, city.id, s.playerNation).fromIds || [fromId]) : [fromId];
+    return sources.map((sid, sIdx) => {
+      const fa = CITIES[sid], tb = CITIES[city.id];
+      if (!fa || !tb) return '';
+      const mx = (fa.x + tb.x) / 2, my = (fa.y + tb.y) / 2;
+      const dx = tb.x - fa.x, dy = tb.y - fa.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const pad = city.capital ? 20 : 15.5;
+      const endX = tb.x - (dx / len) * pad, endY = tb.y - (dy / len) * pad;
+      const startX = fa.x + (dx / len) * (fa.capital ? 16 : 12.5), startY = fa.y + (dy / len) * (fa.capital ? 16 : 12.5);
+      const nx = -dy / len, ny = dx / len;
+      const curve = Math.min(24, len * 0.17) * (sIdx % 2 === 1 ? -1 : 1);
+      const cx = mx + nx * curve, cy = my + ny * curve;
+      const d = `M${startX.toFixed(1)},${startY.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`;
+      return `
+        <path d="${d}" class="march-ribbon-bg ${isSelTgt ? 'active' : ''}" />
+        <path d="${d}" class="march-ribbon ${isSelTgt ? 'active' : ''} ${sources.length >= 2 && isSelTgt ? 'pincer' : ''}" marker-end="url(#${isSelTgt ? 'marchHeadGold' : 'marchHeadRed'})" />
+        <path d="${d}" class="march-ribbon-flow ${isSelTgt ? 'active' : ''}" />
+      `;
+    });
   }).join('');
 
   const moveArrowSvg = moveTargets.map((tc) => {
@@ -620,6 +624,11 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
           </div>
         ` : ''}
 
+        ${s.lastSeasonBattles?.length ? `
+          <button class="skirmish-pill glass-2" data-act="select-city" data-id="${s.lastSeasonBattles[0].cityId}" title="최근 AI 교전 거점으로 이동">
+            ${ico('battle', 12)} 지난 계절 교전 ${s.lastSeasonBattles.length}건 · ${esc(s.cities[s.lastSeasonBattles[0].cityId]?.name || '')}
+          </button>
+        ` : ''}
         ${s.raidAlert ? `
           <div class="raid-alert-bar glass-4">
             <span>${ico('skull', 13)} <strong>반격</strong> ${esc(s.raidAlert.cityName)} (${Math.max(0, s.raidAlert.dueAt - s.t)}턴)</span>
@@ -720,7 +729,7 @@ export function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOp
                 <div class="odds-bar"><i style="width:${oddsBarW}%;background:${pn.color}"></i></div>
               </div>
               <button class="btn crimson" data-act="start-battle" data-id="${sel.id}" ${atkChk.ok ? '' : 'disabled'}>${ico('battle', 15)} 출정 — ${esc(sel.name)}</button>
-              ${!atkChk.ok ? `<span class="warn-xs">${esc(atkChk.msg)}</span>` : `<span class="muted xs">군량 850 · AP 1${selPincer.count >= 2 ? ` · 협공+${selPincer.bonusPct}%` : ''}</span>`}
+              ${!atkChk.ok ? `<span class="warn-xs">${esc(atkChk.msg)}</span>` : `<span class="muted xs">${esc(s.cities[selPincer.primaryId ?? targetMap.get(sel.id)?.fromId]?.name || '')} 출발${selPincer.count >= 2 ? ` · ${selPincer.count}방면 협공+${selPincer.bonusPct}%` : ''} · 군량 850</span>`}
             ` : `<span class="muted xs">인접 거점 확보 시 출정 가능</span>`}
             ${selOwnerState.alive ? `
               <div class="btn-row">

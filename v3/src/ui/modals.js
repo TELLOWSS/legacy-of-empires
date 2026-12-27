@@ -7,7 +7,7 @@ import { RELIC_BY_ID, RARITY_META } from '../data/relics.js';
 import { SCANDAL_TEMPLATES, SEASON_EVENTS } from '../data/events.js';
 import { NATIONS } from '../data/world.js';
 import { t } from '../data/i18n.js';
-import { esc } from '../engine/state.js';
+import { esc, getAttackableTargets } from '../engine/state.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
 import { ico } from './icons.js';
 
@@ -81,11 +81,15 @@ export function renderModalOverlay(s) {
     const relicObj = r.lootRelicId ? RELIC_BY_ID[r.lootRelicId] : null;
     const relicImg = r.lootRelicId ? window.ASSETS?.relics?.[r.lootRelicId] : null;
     const gen = r.general && !r.generalResolved ? r.general : null;
+    const lanes = Array.isArray(r.laneSummaries) ? r.laneSummaries : [];
+    const nextTargets = (r.win && s.dayAP > 0 && s.cities?.length) ? getAttackableTargets(s, s.playerNation) : [];
+    const wallTxt = r.mode === 'siege' && r.wallStart > 0 ? ` · 성벽 ${r.wallStart}→${r.wallEnd}` : '';
+    const routeTxt = r.fromName && r.fromName !== r.cityName ? `${r.fromName}→${r.cityName} · ` : '';
     return `
     <div class="modal-backdrop">
       <div class="std-modal battle-report-modal glass-4 ${r.win ? 'win' : 'lose'}">
         <div class="br-head">
-          <span class="cm-kicker ${r.win ? '' : 'warn'}">${ico('battle', 13)} ${r.mode === 'field' ? '야전' : '공성'} · ${r.round || 0}합${r.pincerBonusPct ? ` · 협공+${r.pincerBonusPct}%` : ''}</span>
+          <span class="cm-kicker ${r.win ? '' : 'warn'}">${ico('battle', 13)} ${esc(routeTxt)}${r.mode === 'field' ? '야전' : '공성'} ${r.round || 0}합${wallTxt}${r.pincerBonusPct ? ` · 협공+${r.pincerBonusPct}%` : ''}</span>
           <h2>${esc(r.cityName || '')} ${r.win ? (r.isDefense ? '수성 승리' : '점령 완료') : (r.retreated ? '철군 완료' : '전투 패배')}</h2>
         </div>
         <div class="br-grid">
@@ -98,6 +102,11 @@ export function renderModalOverlay(s) {
             <div class="br-units"><span>보−${fl.inf || 0}</span><span>기−${fl.cav || 0}</span><span>궁−${fl.arc || 0}</span><span>공−${fl.siege || 0}</span></div>
           </div>
         </div>
+        ${lanes.length ? `
+          <div class="br-lanes">
+            ${lanes.map((ln) => `<span class="br-lane-chip ${ln.status === '돌파' || ln.status === '우세' ? 'win' : 'lose'}">${esc(ln.label)} ${esc(ln.status)}</span>`).join('')}
+          </div>
+        ` : ''}
         ${r.win ? `
           <div class="br-loot">
             <span class="badge-gold">금 +${(r.lootGold || 0).toLocaleString()}</span>
@@ -118,7 +127,8 @@ export function renderModalOverlay(s) {
         ` : ''}
         <div class="br-actions">
           <button class="btn gold" data-act="close-report">${ico('map', 14)} 지도 복귀</button>
-          ${r.win && !r.isDefense && r.heroineName ? `<button class="btn ghost sm" data-act="report-heroine">${ico('court', 13)} ${esc(r.heroineName)} 대면 (선택)</button>` : ''}
+          ${nextTargets.length ? `<button class="btn crimson sm" data-act="report-next-front">${ico('arrow', 13)} 다음 전선 (${esc(nextTargets[0].city.name)})</button>` : ''}
+          ${r.win && !r.isDefense && r.heroineName ? `<button class="btn ghost sm" data-act="report-heroine">${ico('court', 13)} ${esc(r.heroineName)} 대면</button>` : ''}
         </div>
       </div>
     </div>`;

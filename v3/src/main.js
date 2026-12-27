@@ -3,12 +3,12 @@ import { NATIONS } from './data/world.js';
 import { getBanterScene } from './data/heroines.js';
 import {
   createInitialState, yearSeason, pushLog, loadFromKey, saveToSlot, deleteSlotKey,
-  autoSave, backupAutoSave, validateState, migrateState, serializeState, rollbackTurn, getOwnedCities,
+  autoSave, backupAutoSave, validateState, migrateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets,
   loadMeta, syncMetaFromState, setFavoriteTitleCg, restoreCloudSaves,
 } from './engine/state.js';
 import { sound } from './engine/audio.js';
 import { doRecruit, doRecruitUnit, moveGarrison, doFarm, doTrade, doFortify, doEnvoy, doAlliance, doBreakAlliance, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, resolveRaidDefense, resolveIncomingSiege, revealWestFrontier, setTax, pacifyCity, applySeasonEventChoice, nextSeason } from './engine/economy.js';
-import { startBattle, executeTactic, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall, openHeroineFromReport } from './engine/combat.js';
+import { startBattle, executeTactic, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, retreatBattle, resolveGateChoice, resolveGeneralFate, proceedAfterCapitalFall, openHeroineFromReport } from './engine/combat.js';
 import { resolveCapturePact, talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveScandal, startHeroineArc, resolveHeroineArc } from './engine/relationship.js';
 import { resolveYeonhwaPromise, resolveHeroinePromise, getActivePromiseSummary } from './engine/promises.js';
 import { getLang, setLang, t } from './data/i18n.js';
@@ -641,6 +641,18 @@ function handleAction(el) {
     }
     return;
   }
+  if (act === 'exec-lanes') {
+    const r = executeCustomLanes(S);
+    if (!r.ok && r.msg) toast(r.msg);
+    const cmd = S.battle?.last?.cmd || '돌격';
+    renderApp();
+    triggerCurrentBattleFx(cmd);
+    return;
+  }
+  if (act === 'unify-lanes') {
+    unifyLanes(S);
+    renderApp(); return;
+  }
   if (act === 'auto-round') {
     const r = executeAutoRound(S);
     if (!r.ok && r.msg) toast(r.msg);
@@ -668,6 +680,13 @@ function handleAction(el) {
   if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); renderApp(); return; }
   if (act === 'report-gen') { resolveGeneralFate(S, el.dataset.choice, { stayOnReport: true }); renderApp(); return; }
   if (act === 'report-heroine') { openHeroineFromReport(S); renderApp(); return; }
+  if (act === 'report-next-front') {
+    S.modal = null;
+    S.activeTab = 'map';
+    const next = getAttackableTargets(S, S.playerNation)[0];
+    if (next) { S.selectedCity = next.city.id; toast(`다음 전선: ${next.city.name}`); }
+    saveWarn(autoSave(S)); renderApp(); return;
+  }
   if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
   if (act === 'next-season') {
     UI.moveFromCity = null;

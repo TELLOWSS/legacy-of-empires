@@ -7,13 +7,13 @@ import { createSaveMirror, resolveAppId } from './steam/saveMirror.cjs';
 import { restoreCloudSaves } from './src/engine/state.js';
 import { createInitialState, validateState, serializeState, rollbackTurn, getOwnedCities, getAttackableTargets, listSaves, saveToSlot, loadFromKey, loadMeta, setFavoriteTitleCg, SLOT_KEYS, AUTOSAVE_KEY, APP_VERSION, armyTotal, isCitySupplied, getCityPincerInfo } from './src/engine/state.js';
 import { nextSeason, revealWestFrontier, doEnvoy, doRecruit, doRecruitUnit, moveGarrison, doTrade, doSowDiscord, doTruce, doGrandBanquet, doHireMercenaries, doUpgradeWonder, computeProgressiveUpkeep, resolveRaidDefense, resolveIncomingSiege } from './src/engine/economy.js';
-import { startBattle, startDefenseBattle, executeTactic, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
+import { startBattle, startDefenseBattle, executeTactic, executeCustomLanes, executeAutoRound, autoResolveBattle, applyFormation, setLaneOrder, unifyLanes, resolveGeneralFate, resolveGateChoice, proceedAfterCapitalFall, openHeroineFromReport } from './src/engine/combat.js';
 import { talkHeroine, feastHeroine, resolveBanterChoice, bribeHeroine, enterNightChamber, chooseNightOutcome, marryHeroine, conceiveHeir, resolveCapturePact, resolveScandal, startHeroineArc, resolveHeroineArc, checkNightDramaTrigger } from './src/engine/relationship.js';
 import { resolveYeonhwaPromise, offerYeonhwaPowPromise, offerHeroinePromise, resolveHeroinePromise, getPendingHeroinePromise, getActivePromiseSummary, HEROINE_PROMISE_SPECS, tickPromises } from './src/engine/promises.js';
 import { getLang, setLang, t } from './src/data/i18n.js';
 import { equipWeapon, giftHeroine, useTool, FAV_GIFT_MULT } from './src/engine/relics.js';
 import { appointHeir, executeSuccession, fastForwardToEvent, checkHeirYouthEvent, resolveHeirYouthEvent } from './src/engine/dynasty.js';
-import { ensureAutopilot, stepAutopilot } from './src/engine/autoPilot.js';
+import { ensureAutopilot, stepAutopilot, pickBattleTactic } from './src/engine/autoPilot.js';
 import { CUSTOM_BANTER } from './src/data/heroines.js';
 import { WONDERS, computeWonderBonuses } from './src/data/wonders.js';
 
@@ -652,6 +652,65 @@ test('V5.0 주둔군 4병종·징병·0AP 이동·보급 단절·협공·야전/
       assert.ok(s.modal?.type === 'capture' || s.modal?.type === 'capture_reunion' || s.modal === null);
     }
   }
+});
+
+test('V5.1 개별 3레인 보존·실행 · 야전 공성 차단 · 출발 거점 손실 · 결산 요약 검증', () => {
+  const s = createInitialState(0, 1);
+  s.food = 18000; s.dayAP = 4;
+  const fieldTarget = getAttackableTargets(s, 0).find((x) => x.city.terrain !== '성곽' && x.city.terrain !== '고딕성' && !(x.city.capital && x.city.wall > 25));
+  const tgtId = fieldTarget ? fieldTarget.city.id : getAttackableTargets(s, 0)[0].city.id;
+  assert.equal(startBattle(s, tgtId).ok, true);
+  const fromId = s.battle.fromId;
+  const stagingBefore = armyTotal(s.cities[fromId].army);
+  const rearCity = getOwnedCities(s, 0).find((c) => c.id !== fromId);
+  const rearBefore = rearCity ? armyTotal(rearCity.army) : 0;
+
+  // Custom 3-lane orders stay intact on executeTactic & executeCustomLanes
+  setLaneOrder(s, 0, 'flank');
+  setLaneOrder(s, 1, 'hold');
+  setLaneOrder(s, 2, 'volley');
+  assert.equal(s.battle.customLanes, true);
+  executeCustomLanes(s);
+  if (s.battle) {
+    assert.equal(s.battle.lanes[0].order, 'flank');
+    assert.equal(s.battle.lanes[1].order, 'hold');
+    assert.equal(s.battle.lanes[2].order, 'volley');
+    executeTactic(s, '돌격');
+    if (s.battle) {
+      assert.equal(s.battle.lanes[0].order, 'flank');
+      assert.equal(s.battle.lanes[1].order, 'hold');
+      unifyLanes(s, 'advance');
+      assert.equal(s.battle.customLanes, false);
+      assert.equal(s.battle.lanes[0].order, 'advance');
+    }
+  }
+
+  // Field mode rejects siege and autopilot never selects siege
+  if (s.battle && s.battle.mode === 'field') {
+    assert.equal(executeTactic(s, '공성').ok, false);
+    for (let i = 0; i < 8; i++) {
+      s.battle.nextIntent = { cmd: i % 2 === 0 ? '방어' : '화살', countered: false, hint: '' };
+      assert.notEqual(pickBattleTactic(s), '공성');
+    }
+  }
+
+  if (s.battle) autoResolveBattle(s);
+  assert.equal(s.battle, null);
+  assert.ok(s.lastBattleReport?.laneSummaries?.length === 3);
+  assert.ok(typeof s.lastBattleReport?.fromName === 'string');
+  if (s.cities[fromId].owner === 0 && rearCity && rearBefore > 200 && stagingBefore > 200) {
+    const stagingDrop = Math.max(0, stagingBefore - armyTotal(s.cities[fromId].army));
+    const rearDrop = Math.max(0, rearBefore - armyTotal(rearCity.army));
+    assert.ok(stagingDrop >= rearDrop, `Expected stagingDrop(${stagingDrop}) >= rearDrop(${rearDrop})`);
+  }
+
+  // warFirst deferred youth/drama must NOT swallow coronation/victory check
+  const s2 = createInitialState(0, 1);
+  s2.warFirst = true;
+  for (let i = 0; i < 23; i++) s2.cities[i].owner = 0;
+  s2.scandalHeat = 99;
+  nextSeason(s2);
+  assert.ok(s2.modal?.type === 'coronation' || s2.awards.includes(0));
 });
 
 console.log(`\nALL ${passed} ${APP_VERSION} LOGIC TESTS PASSED!`);
