@@ -68,7 +68,7 @@ try {
   await cdp.click('[data-act="title-region"][data-region="east"]');
   await cdp.click('[data-act="pick-nation"][data-id="0"]');
   await cdp.click('[data-act="start-game"]');
-  assert.equal(await cdp.eval('!!document.querySelector(".tut-strip") && !!document.querySelector(".tut-target-glow")'), true, 'Tutorial strip + spotlight missing on new game');
+  assert.equal(await cdp.eval('!!document.querySelector(".tut-strip") && !!document.querySelector(".tut-spot-ring") && !!document.querySelector(".tut-bubble")'), true, 'Tutorial spotlight ring + bubble missing on new game');
   await cdp.shot('03_map_fog');
   await cdp.checkAudio('map');
 

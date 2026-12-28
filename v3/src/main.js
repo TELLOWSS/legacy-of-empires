@@ -27,7 +27,7 @@ import { renderCourtView } from './ui/courtView.js';
 import { renderDynastyView } from './ui/dynastyView.js';
 import { renderArchiveView } from './ui/archiveView.js';
 import { renderModalOverlay } from './ui/modals.js';
-import { renderTutorialStrip, applyTutorialSpotlight, locateTutorialTarget, onTutAction, resetTutorial } from './ui/tutorial.js';
+import { renderTutorialStrip, applyTutorialSpotlight, clearTutorialOverlay, locateTutorialTarget, onTutAction, resetTutorial } from './ui/tutorial.js';
 import { showConquest } from './ui/conquest.js';
 
 let S = null;
@@ -202,6 +202,7 @@ function enterConquest(modal, preview = false) {
   stopBattleFx();
   stopCineFx();
   stopTypewriter();
+  clearTutorialOverlay();
   toast('');
   conquest = showConquest(document.getElementById('app'), S, modal, preview, () => {
     if (preview) return;
@@ -231,6 +232,7 @@ function renderApp() {
   }
   syncAudio();
   if (!S) {
+    clearTutorialOverlay();
     const titleModal = UI.metaReplay
       ? renderModalOverlay({ modal: { type: 'night', heroineId: UI.metaReplay.heroineId, step: UI.metaReplay.step, style: UI.metaReplay.style, replay: true }, heroines: Array.from({ length: 10 }, (_, i) => ({ id: i })), cities: [] })
       : (UI.showQuickGuide ? renderModalOverlay({ modal: { type: 'quick_guide', isTitle: true }, heroines: [], cities: [] })
