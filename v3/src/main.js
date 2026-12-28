@@ -27,6 +27,7 @@ import { renderCourtView } from './ui/courtView.js';
 import { renderDynastyView } from './ui/dynastyView.js';
 import { renderArchiveView } from './ui/archiveView.js';
 import { renderModalOverlay } from './ui/modals.js';
+import { renderTutorialStrip, applyTutorialSpotlight, locateTutorialTarget, onTutAction, resetTutorial } from './ui/tutorial.js';
 import { showConquest } from './ui/conquest.js';
 
 let S = null;
@@ -39,6 +40,7 @@ const UI = {
   showTitleOpts: false,
   favoriteTitleCg: loadMeta().favoriteTitleCg ?? null,
   showMetaGallery: false,
+  showQuickGuide: false,
   metaReplay: null, // { heroineId, step, style }
   helpReturnModal: null, // P0-2 모달 보호 스택
   ageConfirmed: (typeof localStorage !== 'undefined' && localStorage.getItem('bloodline_v3_age_ok') === '1'),
@@ -231,7 +233,8 @@ function renderApp() {
   if (!S) {
     const titleModal = UI.metaReplay
       ? renderModalOverlay({ modal: { type: 'night', heroineId: UI.metaReplay.heroineId, step: UI.metaReplay.step, style: UI.metaReplay.style, replay: true }, heroines: Array.from({ length: 10 }, (_, i) => ({ id: i })), cities: [] })
-      : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : '');
+      : (UI.showQuickGuide ? renderModalOverlay({ modal: { type: 'quick_guide', isTitle: true }, heroines: [], cities: [] })
+      : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : ''));
     document.body.style.overflow = titleModal ? 'hidden' : '';
     document.documentElement.style.overflow = titleModal ? 'hidden' : '';
     document.body.classList.toggle('has-modal', Boolean(titleModal));
@@ -249,7 +252,7 @@ function renderApp() {
   const coach = coachText();
   const courtReady = S.nightAP > 0 && S.heroines.some((h) => h.open && !h.estranged && (h.desire >= 52 || h.jealousy >= 55));
   const hasUnequippedWp = !S.equippedWeapon && S.relics.some((id) => id.startsWith('wp_'));
-  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine')) tEl.textContent = ''; }
+  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine' || S.modal.type === 'quick_guide')) tEl.textContent = ''; }
 
   const body = S.activeTab === 'map' ? renderMapView(S, UI.mapVT, UI.mobileInsOpen, UI.moveFromCity)
     : S.activeTab === 'battle' ? renderBattleView(S)
@@ -289,10 +292,10 @@ function renderApp() {
       </nav>
 
       <div class="hud-stats">
-        <span class="hstat gold">${ico('gold', 13)} ${S.gold.toLocaleString()}</span>
-        <span class="hstat">${ico('food', 13)} ${S.food.toLocaleString()}</span>
-        <span class="hstat">${ico('troops', 13)} ${pnState.troops.toLocaleString()}</span>
-        <span class="hstat ap">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
+        <span class="hstat gold" title="금: 징병 · 성곽 보수 · 여인 선물에 사용">${ico('gold', 13)} ${S.gold.toLocaleString()}</span>
+        <span class="hstat" title="식량(군량): 출정 및 병력 유지에 사용">${ico('food', 13)} ${S.food.toLocaleString()}</span>
+        <span class="hstat" title="주둔 병력: 공성 · 수성 전투 전력">${ico('troops', 13)} ${pnState.troops.toLocaleString()}</span>
+        <span class="hstat ap" title="행동력: 낮(전쟁·내정) · 밤(궁정 접견·밀회)">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
         ${(() => {
           const ap = ensureAutopilot(S);
           const lbl = ap.mode === 'manual' ? t('apManual') : ap.mode === 'decree' ? `${t('apDecree')}${apPaused ? ' ⏸' : ' ▶'}` : `${t('apWatch')}${apPaused ? ' ⏸' : ' ▶'}`;
@@ -303,7 +306,7 @@ function renderApp() {
       </div>
     </header>
 
-    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
+    ${renderTutorialStrip(S) || (coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : '')}
     ${(() => {
       const ap = ensureAutopilot(S);
       if (ap.mode !== 'watch' && ap.mode !== 'decree') return '';
@@ -364,6 +367,7 @@ function renderApp() {
   const cineHost = document.querySelector('[data-cine-fx]');
   if (cineHost) syncCineFx(cineHost.getAttribute('data-cine-fx') || 'embers');
   else stopCineFx();
+  applyTutorialSpotlight(S);
 }
 
 function triggerCurrentBattleFx(cmd) {
@@ -493,8 +497,22 @@ function handleAction(el) {
   if (act === 'pick-diff') { UI.pickDiff = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
   if (act === 'toggle-title-opts') { UI.showTitleOpts = !UI.showTitleOpts; renderApp(); return; }
   if (act === 'toggle-audio' && !S) { sound.setEnabled(!sound.enabled); renderApp(); return; }
-  if (act === 'open-meta-gallery') { UI.showMetaGallery = true; renderApp(); return; }
+  if (act === 'open-meta-gallery') { UI.showMetaGallery = true; UI.showQuickGuide = false; renderApp(); return; }
   if (act === 'close-meta-gallery') { UI.showMetaGallery = false; UI.metaReplay = null; renderApp(); return; }
+  if (act === 'open-tut-guide' && !S) { UI.showQuickGuide = true; UI.showMetaGallery = false; sound.sfx('click'); renderApp(); return; }
+  if (act === 'close-tut-guide' && !S) { UI.showQuickGuide = false; renderApp(); return; }
+  if (act === 'start-tut-walk' && !S) {
+    backupAutoSave();
+    const inp = document.getElementById('inp-ruler');
+    const name = inp ? inp.value.trim() : UI.rulerInput;
+    S = ensureV6State(createInitialState(UI.pickNation, UI.pickDiff, name));
+    resetTutorial(S, true);
+    UI.showQuickGuide = false; UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null; UI.mobileInsOpen = false; UI.moveFromCity = null;
+    UI.mapVT = { zoom: 1, panX: 0, panY: 0 };
+    sound.sfx('bell');
+    toast('입문 가이드 시작! 황금 테두리 버튼을 따라 누르시면 금+400·군량+400 보상!');
+    saveWarn(autoSave(S)); renderApp(); return;
+  }
   if (act === 'replay-cg' && !S) { UI.metaReplay = { heroineId: Number(el.dataset.id), step: 0, style: 'tender' }; sound.sfx('night'); renderApp(); return; }
   if (act === 'night-pick' && !S && UI.metaReplay) { UI.metaReplay = { ...UI.metaReplay, step: 1, style: el.dataset.style }; sound.sfx('silk'); renderApp(); return; }
   if (act === 'close-modal' && !S) { UI.metaReplay = null; renderApp(); return; }
@@ -582,12 +600,18 @@ function handleAction(el) {
   if (act === 'capital-fall-next') { proceedAfterCapitalFall(S); renderApp(); scheduleAutopilot(); return; }
   if (act === 'siege-pick') { const r = resolveIncomingSiege(S, el.dataset.choice); if (!r.ok && r.msg) toast(r.msg); renderApp(); scheduleAutopilot(); return; }
   if (act === 'youth-pick') { resolveHeirYouthEvent(S, Number(el.dataset.kid), Number(el.dataset.age), el.dataset.pick); renderApp(); scheduleAutopilot(); return; }
-  if (act === 'skip-coach') { S.coachStep = 3; renderApp(); return; }
+  if (act === 'skip-coach') { S.coachStep = 3; if (S.tut) { S.tut.active = false; S.tut.done = true; } saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'skip-tut') { resetTutorial(S, false); toast('튜토리얼을 건너뛰었습니다. 상단 [?]에서 언제든 다시 볼 수 있습니다.'); saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'restart-tut') { resetTutorial(S, true); S.modal = null; UI.helpReturnModal = null; S.activeTab = 'map'; toast('단계별 튜토리얼을 처음부터 시작합니다!'); saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'open-tut-guide') { UI.helpReturnModal = null; S.modal = { type: 'quick_guide', isTitle: false }; sound.sfx('click'); renderApp(); return; }
+  if (act === 'close-tut-guide') { S.modal = null; renderApp(); return; }
+  if (act === 'tut-locate') { if (!locateTutorialTarget(S)) toast('현재 화면의 안내 버튼이 보이지 않습니다.'); return; }
   if (act === 'go-tab') {
     if (S.activeTab === 'battle' && el.dataset.tab !== 'battle') stopBattleFx();
     if (el.dataset.tab !== 'map') UI.moveFromCity = null;
     S.activeTab = el.dataset.tab;
     if (el.dataset.tab === 'court') S.courtUnread = 0;
+    onTutAction(S, 'go-tab', { tab: S.activeTab });
     sound.sfx('click'); renderApp(); return;
   }
   if (act === 'toggle-ins') { UI.mobileInsOpen = !UI.mobileInsOpen; renderApp(); return; }
@@ -596,7 +620,7 @@ function handleAction(el) {
     clampPan(); updateMapTransformDom(); sound.sfx('click'); return;
   }
   if (act === 'archive-sub') { S.archiveSub = el.dataset.sub; renderApp(); return; }
-  if (act === 'select-city') { UI.moveFromCity = null; S.selectedCity = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
+  if (act === 'select-city') { UI.moveFromCity = null; S.selectedCity = Number(el.dataset.id); onTutAction(S, 'select-city'); sound.sfx('click'); renderApp(); return; }
   if (act === 'start-move') { UI.moveFromCity = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
   if (act === 'cancel-move') { UI.moveFromCity = null; renderApp(); return; }
   if (act === 'move-to') {
@@ -617,9 +641,10 @@ function handleAction(el) {
     else UI.mapVT.zoom = Math.max(1, Math.min(3.6, UI.mapVT.zoom + (dir === 'in' ? 0.35 : -0.35)));
     clampPan(); updateMapTransformDom(); return;
   }
-  if (act === 'recruit') { const r = doRecruit(S, S.selectedCity); toast(r.ok ? `징병 완료 +${r.add}명` : r.msg); renderApp(); return; }
+  if (act === 'recruit') { const r = doRecruit(S, S.selectedCity); if (r.ok) onTutAction(S, 'recruit'); toast(r.ok ? `징병 완료 +${r.add}명` : r.msg); renderApp(); return; }
   if (act === 'recruit-unit') {
     const r = doRecruitUnit(S, Number(el.dataset.id), el.dataset.unit);
+    if (r.ok) onTutAction(S, 'recruit-unit');
     toast(r.ok ? `${r.label} +${r.add} 징병 완료` : r.msg);
     renderApp(); return;
   }
@@ -696,7 +721,7 @@ function handleAction(el) {
     if (!r.ok && r.msg) toast(r.msg);
     renderApp(); return;
   }
-  if (act === 'start-battle') { UI.moveFromCity = null; const r = startBattle(S, Number(el.dataset.id)); if (r.ok) sound.sfx('horn'); else toast(r.msg); renderApp(); return; }
+  if (act === 'start-battle') { UI.moveFromCity = null; const r = startBattle(S, Number(el.dataset.id)); if (r.ok) { onTutAction(S, 'start-battle'); sound.sfx('horn'); } else toast(r.msg); renderApp(); return; }
   if (act === 'battle-speed') { S.battleSpeed = S.battleSpeed === 2 ? 1 : 2; renderApp(); return; }
   if (act === 'set-formation') {
     const r = applyFormation(S, el.dataset.preset);
@@ -749,6 +774,8 @@ function handleAction(el) {
     }
     const r = executeTactic(S, cmd);
     if (!r.ok && r.msg) toast(r.msg);
+    else if (S.battle) onTutAction(S, 'tactic', { cmd });
+    else onTutAction(S, 'battle-end');
     renderApp();
     triggerCurrentBattleFx(cmd);
     return;
@@ -766,38 +793,41 @@ function handleAction(el) {
     }
     return;
   }
-  if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); renderApp(); return; }
+  if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); onTutAction(S, 'retreat'); renderApp(); return; }
   if (act === 'report-gen') { resolveGeneralFate(S, el.dataset.choice, { stayOnReport: true }); renderApp(); return; }
-  if (act === 'report-heroine') { openHeroineFromReport(S); renderApp(); return; }
+  if (act === 'report-heroine') { openHeroineFromReport(S); onTutAction(S, 'report-heroine'); renderApp(); return; }
   if (act === 'report-next-front') {
     S.modal = null;
     S.activeTab = 'map';
+    onTutAction(S, 'close-report');
     const next = getAttackableTargets(S, S.playerNation)[0];
     if (next) { S.selectedCity = next.city.id; toast(`다음 전선: ${next.city.name}`); }
     saveWarn(autoSave(S)); renderApp(); return;
   }
-  if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
+  if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; onTutAction(S, 'close-report'); saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
   if (act === 'next-season') {
     UI.moveFromCity = null;
     const ns = nextSeason(S);
+    const tt = onTutAction(S, 'next-season');
     const L = S.lastLedger;
     const mDone = ns?.missionsDone?.length ? ` · ★ 임무 완료(${ns.missionsDone.map((m) => m.title).join(', ')})` : '';
-    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}${mDone}`);
+    if (tt) toast(tt);
+    else if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}${mDone}`);
     renderApp(); return;
   }
 
   // 궁정 액션
   if (act === 'select-heroine') { S.selectedHeroine = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
-  if (act === 'talk') { const r = talkHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
-  if (act === 'feast') { const r = feastHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
-  if (act === 'bribe') { const r = bribeHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
+  if (act === 'talk') { const r = talkHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'talk'); if (tt) toast(tt); } renderApp(); return; }
+  if (act === 'feast') { const r = feastHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'feast'); if (tt) toast(tt); } renderApp(); return; }
+  if (act === 'bribe') { const r = bribeHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'bribe'); if (tt) toast(tt); } renderApp(); return; }
   if (act === 'night') { const r = enterNightChamber(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'marry') { const r = marryHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'conceive') { const r = conceiveHeir(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'start-arc') { const r = startHeroineArc(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'arc-pick') { resolveHeroineArc(S, Number(el.dataset.hid), el.dataset.pick); renderApp(); return; }
   if (act === 'general-fate') { resolveGeneralFate(S, el.dataset.choice); renderApp(); return; }
-  if (act === 'gift') { const r = giftHeroine(S, Number(el.dataset.hid), el.dataset.rid); if (!r.ok) toast(r.msg); renderApp(); return; }
+  if (act === 'gift') { const r = giftHeroine(S, Number(el.dataset.hid), el.dataset.rid); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'gift'); if (tt) toast(tt); } renderApp(); return; }
 
   // 보물창고 / 혈통
   if (act === 'equip-weapon') { const r = equipWeapon(S, el.dataset.id); toast(r.ok ? '병기 장착 완료!' : r.msg); renderApp(); return; }
@@ -811,6 +841,7 @@ function handleAction(el) {
   if (act === 'capture-pact' && S.modal?.type === 'capture' && Number(el.dataset.hid) === S.modal.heroineId) {
     stopApTimer();
     resolveCapturePact(S, S.modal.heroineId, el.dataset.choice);
+    onTutAction(S, 'capture-pact');
     renderApp(); scheduleAutopilot(); return;
   }
   if (act === 'gate-pick') { resolveGateChoice(S, el.dataset.choice); renderApp(); return; }

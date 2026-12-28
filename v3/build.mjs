@@ -275,6 +275,7 @@ const moduleOrder = [
   'ui/dynastyView.js',
   'ui/archiveView.js',
   'ui/modals.js',
+  'ui/tutorial.js',
   'main.js',
 ];
 
@@ -295,7 +296,7 @@ const wrappedJs = `(() => {\n'use strict';\n${bundleBody}\n})();\n`;
 new Script(wrappedJs, { filename: 'bloodline_v3_bundle.js' });
 console.log('[OK] Classic script syntax passed!');
 
-const css = ['main.css', 'conquest.css'].map(name => fs.readFileSync(path.join(SRC, 'styles', name), 'utf8')).join('\n');
+const css = ['main.css', 'conquest.css', 'tutorial.css'].map(name => fs.readFileSync(path.join(SRC, 'styles', name), 'utf8')).join('\n');
 
 // Only mastered clips listed here enter either build. Compare the recording script to live dialogue.
 const lines = JSON.parse(fs.readFileSync(path.join(ASSETS_SRC, 'audio/lines.json'), 'utf8'));
@@ -335,7 +336,7 @@ function buildHtml(assetsObj, isDist = false) {
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0b0f" />${pwaHead}
-<title>제국의 혈통 V7.2 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V7.3 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 ${fontFaceCss}${css}
 </style>

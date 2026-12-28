@@ -10,6 +10,7 @@ import { t } from '../data/i18n.js';
 import { esc, getAttackableTargets } from '../engine/state.js';
 import { DOCTRINES, getFactionGimmick, hasDoctrine, getOwnedGeneralRoster, getGeneralTrait, getGeneralVet, getGovernorCityMap, getRegionalProgress, getEmpireRankings, computeCampaignScore } from '../engine/v6.js';
 import { getOrientMode, isFullscreenActive } from '../engine/platform.js';
+import { renderQuickGuideModal } from './tutorial.js';
 import { ico } from './icons.js';
 
 const COURT_MOTIF_FX = {
@@ -729,6 +730,11 @@ export function renderModalOverlay(s) {
     </div>`;
   }
 
+  // 9.75 30초 빠른 입문 요약 모달
+  if (m.type === 'quick_guide') {
+    return renderQuickGuideModal(!!m.isTitle);
+  }
+
   // 9.8 단축키 & 핵심 공략 가이드 모달
   if (m.type === 'help') {
     return `
@@ -740,6 +746,10 @@ export function renderModalOverlay(s) {
             <h2>${esc(t('helpTitle'))}</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
+        </div>
+        <div class="tut-help-actions">
+          <button class="btn gold sm" data-act="restart-tut">${ico('compass', 14)} 단계별 튜토리얼 다시 시작</button>
+          <button class="btn ghost sm" data-act="open-tut-guide">${ico('scroll', 14)} 30초 그림 요약 보기</button>
         </div>
         <div class="mixer-row" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(226,189,109,0.22);flex-wrap:wrap;gap:6px;">
           <label style="font-size:12px;color:var(--gold-soft);font-weight:700;">${ico('rotate', 13)} ${esc(t('orientLabel'))}</label>

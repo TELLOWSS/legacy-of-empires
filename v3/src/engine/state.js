@@ -4,7 +4,7 @@ import { HEROINES, HEIR_TRAITS } from '../data/heroines.js';
 import { DIFFICULTIES } from '../data/events.js';
 import { unlockPlatformAchievement, cloudMirrorSave } from './platform.js';
 
-export const APP_VERSION = 'V7.2';
+export const APP_VERSION = 'V7.3';
 export const SAVE_VERSION = 3;
 export const AUTOSAVE_KEY = 'bloodline_v3_autosave';
 export const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
@@ -131,6 +131,7 @@ export function migrateState(v) {
   if (!v.generalXP || typeof v.generalXP !== 'object') v.generalXP = {};
   if (!Array.isArray(v.completedRegions)) v.completedRegions = [];
   if (typeof v.winStreak !== 'number') v.winStreak = 0;
+  if (!v.tut || typeof v.tut !== 'object') v.tut = { active: false, step: 0, done: true, rewarded: false, recruited: false, talked: false, wallBroken: false };
   if (typeof v.activeCommander !== 'string' || !v.activeCommander) {
     v.activeCommander = NATIONS[v.playerNation || 0]?.generals?.[0] || '';
   }
@@ -392,6 +393,7 @@ export function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     goldenStreak: 0,
     lastLedger: null,
     coachStep: 0,
+    tut: { active: true, step: 0, done: false, rewarded: false, recruited: false, talked: false, wallBroken: false },
     favoriteTitleCg: null,
     chronicle: [{ t: 0, kind: 'era', text: `제1대 ${nation.rulerTitle} ${rulerName || nation.defaultRuler}, ${nation.name}의 유라시아 패업을 열다.` }],
     gallery: { heroinesMet: [nationId], nightCgs: [] },

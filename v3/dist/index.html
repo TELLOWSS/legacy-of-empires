@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
-<title>제국의 혈통 V7.2 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
+<title>제국의 혈통 V7.3 — LEGACY OF EMPIRES : THRONE &amp; DESIRE</title>
 <style>
 
 @font-face { font-family: "Noto Serif KR"; src: url("fonts/NotoSerifKR-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -2310,6 +2310,84 @@ kbd {
   .conquest * {animation:none!important; transition:none!important}
 }
 
+/* 제국의 혈통 V7.3 — 비차단 인터랙티브 튜토리얼 & 30초 그림 요약 모달 */
+.tut-strip {
+  position: relative; z-index: 35;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 14px;
+  background: linear-gradient(90deg, rgba(226,189,109,0.22), rgba(20,23,33,0.92) 48%, rgba(226,189,109,0.14));
+  border-bottom: 1px solid rgba(242,208,125,0.48);
+  font-size: 12px; color: #fbf3de;
+}
+.tut-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.tut-badge {
+  flex-shrink: 0; padding: 2px 8px; border-radius: 999px;
+  background: linear-gradient(135deg, #e2bd6d, #b88a35); color: #161006;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap;
+}
+.tut-copy { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.tut-copy strong { font-size: 12.5px; color: #fff4d2; white-space: nowrap; }
+.tut-copy span { font-size: 11.5px; color: #e2dccb; }
+.tut-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.tut-dots { display: flex; gap: 4px; align-items: center; margin-right: 4px; }
+.tut-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.2); display: inline-block; }
+.tut-dot.done { background: #5ec9a7; }
+.tut-dot.now { background: #f7dd97; box-shadow: 0 0 8px #f7dd97; transform: scale(1.2); }
+.mini-pill.dim { opacity: 0.78; }
+body:has(.tut-strip) .toast { top: 98px; }
+
+/* 실제 클릭 가능한 버튼 위 비차단 황금 맥동 하이라이트 */
+.tut-target-glow {
+  position: relative;
+  outline: 2.5px solid #f7dd97 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(247,221,151,0.28), 0 0 24px rgba(247,221,151,0.78) !important;
+  animation: tutPulseGlow 1.35s ease-in-out infinite !important;
+  z-index: 25 !important;
+}
+@keyframes tutPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(247,221,151,0.26), 0 0 14px rgba(247,221,151,0.62); }
+  50% { box-shadow: 0 0 0 7px rgba(247,221,151,0.42), 0 0 28px rgba(247,221,151,0.95); }
+}
+
+/* 30초 빠른 입문 요약 모달 */
+.quick-guide-modal { width: min(860px, 96vw); max-height: 90vh; overflow-y: auto; padding: 22px; }
+.qg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.qg-card {
+  padding: 14px; border-radius: 12px;
+  background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.12);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.qg-card.rose { border-color: rgba(217,114,132,0.42); background: rgba(140,42,60,0.12); }
+.qg-card.gold { border-color: rgba(226,189,109,0.45); background: rgba(180,138,52,0.12); }
+.qg-num { font-family: var(--font-serif); font-size: 20px; color: #f7dd97; line-height: 1; }
+.qg-card h3 { font-size: 16px; color: #fff; margin: 0; }
+.qg-lead { font-size: 12px; color: #d8d0be; margin: 0; }
+.qg-card ol { margin: 4px 0 0; padding-left: 17px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #ece5d5; line-height: 1.48; }
+.qg-card code { padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.12); font-size: 11px; }
+.qg-tip {
+  margin-top: 12px; padding: 9px 12px; border-radius: 9px;
+  background: rgba(12,14,22,0.72); border: 1px solid rgba(226,189,109,0.28);
+  font-size: 12px; color: #e2dccb; text-align: center;
+}
+.qg-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.tut-help-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 820px) {
+  .tut-strip { flex-direction: column; align-items: stretch; gap: 5px; padding: 6px 10px; }
+  .tut-copy { gap: 4px; }
+  .tut-copy strong { font-size: 12px; }
+  .tut-copy span { font-size: 11px; line-height: 1.35; }
+  .tut-right { justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .qg-grid { grid-template-columns: 1fr; gap: 9px; }
+  .quick-guide-modal { padding: 14px; }
+  .toast, body:has(.tut-strip) .toast { top: auto; bottom: 74px; max-width: calc(100vw - 24px); font-size: 11.5px; padding: 7px 14px; text-align: center; }
+}
+@media (max-height: 820px) and (min-width: 821px) {
+  .tut-strip { padding: 4px 12px; font-size: 11px; }
+  .tut-copy span { font-size: 11px; }
+}
+
 </style>
 </head>
 <body>
@@ -3132,7 +3210,7 @@ const DICT = {
     decreeWatch: '감상 오토',
     closeBtn: '닫기',
     applyClose: '설정 적용하고 돌아가기',
-    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V7.2)',
+    footerNote: '19+ 성인 전용 정복 · 치정 · 관능 드라마 (Steam PC · Mobile PWA V7.3)',
     regionBtnEast: '동방',
     regionBtnSilk: '비단길',
     regionBtnWest: '서방',
@@ -3174,7 +3252,7 @@ const DICT = {
     noPromises: '이번 세대에 체결된 서약이 없습니다.',
     navDynastyShort: '혈통',
     skipCoach: '닫기',
-    helpTitle: '제국의 혈통 V7.2 조작 안내',
+    helpTitle: '제국의 혈통 V7.3 조작 안내',
     orientLabel: '화면 방향',
     orientAuto: '자동',
     orientPort: '세로',
@@ -3238,7 +3316,7 @@ const DICT = {
     decreeWatch: 'Watch Mode',
     closeBtn: 'Close',
     applyClose: 'Apply & Return',
-    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V7.2)',
+    footerNote: '19+ Adult Conquest · Intrigue · Romance (Steam PC · Mobile PWA V7.3)',
     regionBtnEast: 'East',
     regionBtnSilk: 'Silk Rd',
     regionBtnWest: 'West',
@@ -3280,7 +3358,7 @@ const DICT = {
     noPromises: 'No vows made in this reign yet.',
     navDynastyShort: 'Line',
     skipCoach: 'Dismiss',
-    helpTitle: 'Legacy of Empires V7.2 Controls',
+    helpTitle: 'Legacy of Empires V7.3 Controls',
     orientLabel: 'Orientation',
     orientAuto: 'Auto',
     orientPort: 'Portrait',
@@ -3288,27 +3366,22 @@ const DICT = {
     fsEnter: 'Fullscreen',
     fsExit: 'Exit FS',
   },
-};
-function getLang() {
+};function getLang() {
   if (typeof localStorage === 'undefined') return 'ko';
   const v = localStorage.getItem(LANG_KEY);
   return v === 'en' ? 'en' : 'ko';
-}
-function setLang(lang) {
+}function setLang(lang) {
   const next = lang === 'en' ? 'en' : 'ko';
   if (typeof localStorage !== 'undefined') {
     try { localStorage.setItem(LANG_KEY, next); } catch {}
   }
   return next;
-}
-function t(key, fallback = '') {
+}function t(key, fallback = '') {
   const lang = getLang();
   return DICT[lang]?.[key] ?? DICT.ko[key] ?? fallback ?? key;
-}
-function nationLabel(id, koFallback) {
+}function nationLabel(id, koFallback) {
   return getLang() === 'en' ? (NATION_EN[id] || koFallback) : koFallback;
-}
-function heroineLabel(id, koFallback) {
+}function heroineLabel(id, koFallback) {
   return getLang() === 'en' ? (HEROINE_EN[id] || koFallback) : koFallback;
 }
 
@@ -3751,21 +3824,18 @@ class SoundEngine {
     fade.gain.linearRampToValueAtTime(0, now + seconds);
     node.stop(now + seconds);
   }
-}
-const sound = new SoundEngine();
+}const sound = new SoundEngine();
 
 
 /* === engine/platform.js === */
-// 제국의 혈통 V3.6 — 크로스 플랫폼 어댑터 (Steam Bridge · 모바일 진동 · Steam Deck 패드 폴링)
-function unlockPlatformAchievement(id) {
+// 제국의 혈통 V3.6 — 크로스 플랫폼 어댑터 (Steam Bridge · 모바일 진동 · Steam Deck 패드 폴링)function unlockPlatformAchievement(id) {
   if (typeof window === 'undefined') return;
   try {
     if (window.STEAM_BRIDGE?.unlockAchievement) {
       Promise.resolve(window.STEAM_BRIDGE.unlockAchievement(id)).catch(() => {});
     }
   } catch {}
-}
-function cloudMirrorSave(key, json) {
+}function cloudMirrorSave(key, json) {
   if (typeof window === 'undefined') return;
   try {
     if (window.STEAM_BRIDGE?.cloudSave) {
@@ -3774,13 +3844,11 @@ function cloudMirrorSave(key, json) {
         .catch(() => console.warn('Desktop mirror unavailable:', key));
     }
   } catch {}
-}
-function haptic(pattern = [35, 25, 45]) {
+}function haptic(pattern = [35, 25, 45]) {
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
     try { navigator.vibrate(pattern); } catch {}
   }
-}
-function startGamepadLoop(onBtn) {
+}function startGamepadLoop(onBtn) {
   if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
   const prev = {};
   const map = {
@@ -3802,31 +3870,26 @@ function startGamepadLoop(onBtn) {
   }, 120);
 }
 
-const ORIENT_KEY = 'bloodline_v3_orient';
-function getOrientMode() {
+const ORIENT_KEY = 'bloodline_v3_orient';function getOrientMode() {
   if (typeof localStorage === 'undefined') return 'auto';
   try {
     const v = localStorage.getItem(ORIENT_KEY);
     return v === 'portrait' || v === 'landscape' ? v : 'auto';
   } catch { return 'auto'; }
-}
-function setOrientMode(mode) {
+}function setOrientMode(mode) {
   const next = mode === 'portrait' || mode === 'landscape' ? mode : 'auto';
   if (typeof localStorage !== 'undefined') {
     try { localStorage.setItem(ORIENT_KEY, next); } catch {}
   }
   return next;
-}
-function isFullscreenActive() {
+}function isFullscreenActive() {
   if (typeof document === 'undefined') return false;
   return !!(document.fullscreenElement || document.webkitFullscreenElement);
-}
-function canUseFullscreen() {
+}function canUseFullscreen() {
   if (typeof document === 'undefined') return false;
   const el = document.documentElement;
   return !!(el.requestFullscreen || el.webkitRequestFullscreen);
-}
-async function toggleFullscreen() {
+}async function toggleFullscreen() {
   if (typeof document === 'undefined') return { ok: false, active: false };
   try {
     if (isFullscreenActive()) {
@@ -3847,8 +3910,7 @@ async function toggleFullscreen() {
   } catch {
     return { ok: false, active: isFullscreenActive() };
   }
-}
-async function applyOrientLock(mode, { requestFs = false } = {}) {
+}async function applyOrientLock(mode, { requestFs = false } = {}) {
   const next = setOrientMode(mode);
   const so = typeof screen !== 'undefined' ? screen.orientation : null;
   if (next === 'auto') {
@@ -3876,8 +3938,7 @@ async function applyOrientLock(mode, { requestFs = false } = {}) {
     }
     return { ok: false, locked: false, mode: next, reason: 'needs_fullscreen_or_pwa' };
   }
-}
-function bindOrientAutoSync(onChange) {
+}function bindOrientAutoSync(onChange) {
   if (typeof document === 'undefined') return;
   const reapply = () => {
     const mode = getOrientMode();
@@ -3894,18 +3955,9 @@ function bindOrientAutoSync(onChange) {
 
 
 /* === engine/state.js === */
-// 제국의 혈통 V3.5 — 상태 스키마 · 저장/손상격리 · 마이그레이션 · 5턴 롤백 · 영구 메타 갤러리
-const APP_VERSION = 'V7.2';
-const SAVE_VERSION = 3;
-const AUTOSAVE_KEY = 'bloodline_v3_autosave';
-const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';
-const SLOT_KEYS = ['bloodline_v3_slot_0', 'bloodline_v3_slot_1', 'bloodline_v3_slot_2'];
-const META_KEY = 'bloodline_v3_meta';
-const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, v));
-const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
+// 제국의 혈통 V3.5 — 상태 스키마 · 저장/손상격리 · 마이그레이션 · 5턴 롤백 · 영구 메타 갤러리const APP_VERSION = 'V7.3';const SAVE_VERSION = 3;const AUTOSAVE_KEY = 'bloodline_v3_autosave';const PREV_AUTO_KEY = 'bloodline_v3_prev_auto';const SLOT_KEYS = ['bloodline_v3_slot_0', 'bloodline_v3_slot_1', 'bloodline_v3_slot_2'];const META_KEY = 'bloodline_v3_meta';const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, v));const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[c]));
-function loadMeta() {
+}[c]));function loadMeta() {
   const empty = { heroinesMet: [], nightCgs: [], collectedRelics: [], achievements: [], favoriteTitleCg: null, hallOfFame: [] };
   if (typeof localStorage === 'undefined') return empty;
   try {
@@ -3919,24 +3971,20 @@ function loadMeta() {
       hallOfFame: Array.isArray(raw.hallOfFame) ? raw.hallOfFame : [],
     };
   } catch { return empty; }
-}
-function saveMeta(meta) {
+}function saveMeta(meta) {
   if (typeof localStorage === 'undefined') return;
   try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {}
-}
-function setFavoriteTitleCg(id) {
+}function setFavoriteTitleCg(id) {
   const meta = loadMeta();
   meta.favoriteTitleCg = Number.isInteger(id) ? id : null;
   saveMeta(meta);
-}
-function recordMeta(bucket, id) {
+}function recordMeta(bucket, id) {
   const meta = loadMeta();
   if (Array.isArray(meta[bucket]) && !meta[bucket].includes(id)) {
     meta[bucket].push(id);
     saveMeta(meta);
   }
-}
-function syncMetaFromState(s) {
+}function syncMetaFromState(s) {
   if (!s) return;
   const meta = loadMeta();
   let dirty = false;
@@ -3945,8 +3993,7 @@ function syncMetaFromState(s) {
   for (const id of (s.collectedRelics || [])) if (!meta.collectedRelics.includes(id)) { meta.collectedRelics.push(id); dirty = true; }
   for (const id of (s.achievements || [])) if (!meta.achievements.includes(id)) { meta.achievements.push(id); dirty = true; }
   if (dirty) saveMeta(meta);
-}
-function defaultAutopilot(favId = 0) {
+}function defaultAutopilot(favId = 0) {
   return {
     mode: 'manual',
     speed: 1,
@@ -3967,8 +4014,7 @@ function defaultAutopilot(favId = 0) {
   };
 }
 
-// 하위 호환 V3.0~V3.6 저장 상태 마이그레이션
-function migrateState(v) {
+// 하위 호환 V3.0~V3.6 저장 상태 마이그레이션function migrateState(v) {
   if (!v || typeof v !== 'object') return v;
   if (!Array.isArray(v.promises)) v.promises = [];
   if (!Array.isArray(v.pastEraRecords)) v.pastEraRecords = [];
@@ -4015,6 +4061,7 @@ function migrateState(v) {
   if (!v.generalXP || typeof v.generalXP !== 'object') v.generalXP = {};
   if (!Array.isArray(v.completedRegions)) v.completedRegions = [];
   if (typeof v.winStreak !== 'number') v.winStreak = 0;
+  if (!v.tut || typeof v.tut !== 'object') v.tut = { active: false, step: 0, done: true, rewarded: false, recruited: false, talked: false, wallBroken: false };
   if (typeof v.activeCommander !== 'string' || !v.activeCommander) {
     v.activeCommander = NATIONS[v.playerNation || 0]?.generals?.[0] || '';
   }
@@ -4031,27 +4078,23 @@ function migrateState(v) {
     }
   }
   return v;
-}
-function armyTotal(a) {
+}function armyTotal(a) {
   if (!a) return 0;
   return Math.max(0, (a.inf || 0) + (a.cav || 0) + (a.arc || 0) + (a.siege || 0));
-}
-function splitArmyByMix(total, mix = [0.35, 0.25, 0.28, 0.12]) {
+}function splitArmyByMix(total, mix = [0.35, 0.25, 0.28, 0.12]) {
   const t = Math.max(0, Math.round(total || 0));
   const inf = Math.floor(t * mix[0]);
   const cav = Math.floor(t * mix[1]);
   const arc = Math.floor(t * mix[2]);
   const siege = Math.max(0, t - inf - cav - arc);
   return { inf, cav, arc, siege };
-}
-function addArmy(dst, delta) {
+}function addArmy(dst, delta) {
   dst.inf = Math.max(0, Math.round((dst.inf || 0) + (delta.inf || 0)));
   dst.cav = Math.max(0, Math.round((dst.cav || 0) + (delta.cav || 0)));
   dst.arc = Math.max(0, Math.round((dst.arc || 0) + (delta.arc || 0)));
   dst.siege = Math.max(0, Math.round((dst.siege || 0) + (delta.siege || 0)));
   return dst;
-}
-function scaleArmy(a, ratio) {
+}function scaleArmy(a, ratio) {
   const r = Math.max(0, ratio);
   return {
     inf: Math.max(0, Math.round((a.inf || 0) * r)),
@@ -4059,16 +4102,14 @@ function scaleArmy(a, ratio) {
     arc: Math.max(0, Math.round((a.arc || 0) * r)),
     siege: Math.max(0, Math.round((a.siege || 0) * r)),
   };
-}
-function syncNationTroopsFromCities(s, nationId) {
+}function syncNationTroopsFromCities(s, nationId) {
   const n = s.nations[nationId];
   if (!n) return 0;
   let sum = 0;
   for (const c of s.cities) if (c.owner === nationId) sum += armyTotal(c.army);
   n.troops = sum;
   return sum;
-}
-function distributeTotalToCities(s, nationId, total) {
+}function distributeTotalToCities(s, nationId, total) {
   const owned = s.cities.filter((c) => c.owner === nationId);
   if (!owned.length) return;
   const prof = NATIONS[nationId] || NATIONS[0];
@@ -4088,8 +4129,7 @@ function distributeTotalToCities(s, nationId, total) {
   if (s.nations[nationId]) s.nations[nationId].troops = owned.reduce((acc, c) => acc + armyTotal(c.army), 0);
 }
 
-// Legacy compatibility: if tests/scripts mutate s.nations[i].troops directly, sync delta into city garrisons
-function reconcileNationArmy(s, nationId) {
+// Legacy compatibility: if tests/scripts mutate s.nations[i].troops directly, sync delta into city garrisonsfunction reconcileNationArmy(s, nationId) {
   const n = s.nations[nationId];
   if (!n) return;
   const owned = s.cities.filter((c) => c.owner === nationId);
@@ -4104,8 +4144,7 @@ function reconcileNationArmy(s, nationId) {
   const ratio = Math.max(0, (cur + diff) / cur);
   for (const c of owned) c.army = scaleArmy(c.army, ratio);
   syncNationTroopsFromCities(s, nationId);
-}
-function isCitySupplied(s, cityId) {
+}function isCitySupplied(s, cityId) {
   const c = s.cities[cityId];
   if (!c) return false;
   const owned = s.cities.filter((x) => x.owner === c.owner);
@@ -4126,8 +4165,7 @@ function isCitySupplied(s, cityId) {
     }
   }
   return false;
-}
-function getCityPincerInfo(s, targetCityId, nationId = s.playerNation) {
+}function getCityPincerInfo(s, targetCityId, nationId = s.playerNation) {
   const edges = (ADJ[targetCityId] || [])
     .map((e) => s.cities[e.to])
     .filter((c) => c && c.owner === nationId);
@@ -4143,8 +4181,7 @@ function getCityPincerInfo(s, targetCityId, nationId = s.playerNation) {
     bonusPct: (count >= 3 ? 28 : count === 2 ? 20 : 0) + extra,
     moraleHit: count >= 3 ? 20 : count === 2 ? 15 : 0,
   };
-}
-function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
+}function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
   const nation = NATIONS[nationId] || NATIONS[0];
   const diff = DIFFICULTIES[diffId] || DIFFICULTIES[1];
 
@@ -4267,6 +4304,7 @@ function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     goldenStreak: 0,
     lastLedger: null,
     coachStep: 0,
+    tut: { active: true, step: 0, done: false, rewarded: false, recruited: false, talked: false, wallBroken: false },
     favoriteTitleCg: null,
     chronicle: [{ t: 0, kind: 'era', text: `제1대 ${nation.rulerTitle} ${rulerName || nation.defaultRuler}, ${nation.name}의 유라시아 패업을 열다.` }],
     gallery: { heroinesMet: [nationId], nightCgs: [] },
@@ -4278,31 +4316,24 @@ function createInitialState(nationId = 0, diffId = 1, rulerName = '') {
     nextKidId: 1,
     activeTab: 'map',
   };
-}
-function yearSeason(t) {
+}function yearSeason(t) {
   return `${1184 + Math.floor(t / 4)}년 ${['봄', '여름', '가을', '겨울'][t % 4]}`;
-}
-function pushLog(s, text) {
+}function pushLog(s, text) {
   s.log.unshift(text);
   if (s.log.length > 24) s.log.length = 24;
-}
-function pushChronicle(s, kind, text) {
+}function pushChronicle(s, kind, text) {
   s.chronicle.unshift({ t: s.t, kind, text });
   if (s.chronicle.length > 100) s.chronicle.length = 100;
-}
-function unlockGallery(s, bucket, id) {
+}function unlockGallery(s, bucket, id) {
   if (!s.gallery[bucket].includes(id)) s.gallery[bucket].push(id);
   recordMeta(bucket, id);
-}
-function grantAchievement(s, achId) {
+}function grantAchievement(s, achId) {
   if (!s.achievements.includes(achId)) s.achievements.push(achId);
   recordMeta('achievements', achId);
   unlockPlatformAchievement(achId);
-}
-function getOwnedCities(s, nationId) {
+}function getOwnedCities(s, nationId) {
   return s.cities.filter((c) => c.owner === nationId);
-}
-function getAttackableTargets(s, nationId) {
+}function getAttackableTargets(s, nationId) {
   const ownedIds = s.cities.filter((c) => c.owner === nationId).map((c) => c.id);
   const ownedSet = new Set(ownedIds);
   const out = new Map();
@@ -4320,33 +4351,28 @@ function getAttackableTargets(s, nationId) {
     }
   }
   return [...out.values()];
-}
-function getRulerBonus(s) {
+}function getRulerBonus(s) {
   const t = HEIR_TRAITS.find((x) => x.key === s.ruler.trait) || HEIR_TRAITS[0];
   return t.bonus;
-}
-function pushRollbackSnapshot(s) {
+}function pushRollbackSnapshot(s) {
   try {
     const clone = { ...s, rollbackStack: [] };
     const snap = JSON.stringify(clone);
     s.rollbackStack = [snap, ...(s.rollbackStack || [])].slice(0, 5);
   } catch {}
-}
-function rollbackTurn(s) {
+}function rollbackTurn(s) {
   if (!s.rollbackStack?.length) return null;
   const [snap, ...rest] = s.rollbackStack;
   const restored = migrateState(JSON.parse(snap));
   restored.rollbackStack = rest;
   return restored;
-}
-function validateState(v) {
+}function validateState(v) {
   if (!v || typeof v !== 'object' || v.version !== SAVE_VERSION) throw new Error('지원하지 않는 V3 저장 형식입니다.');
   if (!Array.isArray(v.cities) || v.cities.length !== CITIES.length) throw new Error('도시 데이터 오류');
   if (!Array.isArray(v.nations) || v.nations.length !== NATIONS.length) throw new Error('세력 데이터 오류');
   if (!Array.isArray(v.heroines) || v.heroines.length !== HEROINES.length) throw new Error('인물 데이터 오류');
   return true;
-}
-function serializeState(s) { return JSON.stringify(s); }
+}function serializeState(s) { return JSON.stringify(s); }
 
 function parseMirror(raw) {
   if (typeof raw !== 'string') return null;
@@ -4363,8 +4389,7 @@ function parseMirror(raw) {
   } catch { return null; }
 }
 
-// No wall-clock guesses for legacy files. A changed local slot always wins a startup race.
-async function restoreCloudSaves(bridge, timeoutMs = 2500) {
+// No wall-clock guesses for legacy files. A changed local slot always wins a startup race.async function restoreCloudSaves(bridge, timeoutMs = 2500) {
   if (!bridge?.cloudLoad || typeof localStorage === 'undefined') return [];
   const restored = [];
   await Promise.all([AUTOSAVE_KEY, ...SLOT_KEYS].map(async key => {
@@ -4392,15 +4417,13 @@ async function restoreCloudSaves(bridge, timeoutMs = 2500) {
     finally { clearTimeout(timer); }
   }));
   return restored;
-}
-function backupAutoSave() {
+}function backupAutoSave() {
   if (typeof localStorage === 'undefined') return;
   try {
     const cur = localStorage.getItem(AUTOSAVE_KEY);
     if (cur) localStorage.setItem(PREV_AUTO_KEY, cur);
   } catch {}
-}
-function autoSave(s) {
+}function autoSave(s) {
   if (typeof localStorage === 'undefined') return { ok: true };
   try {
     const raw = serializeState({ ...s, savedAt: Date.now() });
@@ -4410,8 +4433,7 @@ function autoSave(s) {
   } catch (err) {
     return { ok: false, error: err?.message || '저장 공간 부족' };
   }
-}
-function saveToSlot(s, idx = 0) {
+}function saveToSlot(s, idx = 0) {
   if (typeof localStorage === 'undefined') return { ok: true };
   try {
     const key = SLOT_KEYS[idx] || SLOT_KEYS[0];
@@ -4423,12 +4445,10 @@ function saveToSlot(s, idx = 0) {
   } catch (err) {
     return { ok: false, error: err?.message || '슬롯 저장 실패' };
   }
-}
-function deleteSlotKey(key) {
+}function deleteSlotKey(key) {
   if (typeof localStorage === 'undefined') return;
   try { localStorage.removeItem(key); } catch {}
-}
-function loadFromKey(key) {
+}function loadFromKey(key) {
   if (typeof localStorage === 'undefined') return null;
   const raw = localStorage.getItem(key);
   if (!raw) return null;
@@ -4437,8 +4457,7 @@ function loadFromKey(key) {
   return migrateState(parsed);
 }
 
-// P0-1 복구 완료: readMeta에서 초기 도감 갱신 코드 제거 + empty/ok/corrupt 3상태 정밀 구분!
-function listSaves() {
+// P0-1 복구 완료: readMeta에서 초기 도감 갱신 코드 제거 + empty/ok/corrupt 3상태 정밀 구분!function listSaves() {
   if (typeof localStorage === 'undefined') return [];
   const readMeta = (key, label) => {
     let raw = null;
@@ -4469,8 +4488,7 @@ function listSaves() {
 
 /* === engine/v6.js === */
 // 제국의 혈통 V6.0 — 「한 턴만 더」 핵심 루프 엔진
-// (10세력 고유 기믹 · 거점 4대 특화 · 6노드 제국 교리 트리 · 장수 특성/배치 · 단기 임무 · 위협 시계 · 명예의 전당)
-const FACTION_GIMMICKS = {
+// (10세력 고유 기믹 · 거점 4대 특화 · 6노드 제국 교리 트리 · 장수 특성/배치 · 단기 임무 · 위협 시계 · 명예의 전당)const FACTION_GIMMICKS = {
   0: { id: 'chungya', name: '산성 청야', short: '수성 적사기−15 · 산악 +12%', defMoraleHit: 15, mountainBonus: 0.12 },
   1: { id: 'nomad', name: '약탈 기동', short: '고립 면제 · 점령 +350금·기병+160', immuneSupply: true, lootGold: 350, lootCav: 160 },
   2: { id: 'iron', name: '철갑 제련', short: '기병 징병비−25% · 중앙 돌격 +14%', cavCostMult: 0.75, centerChargeBonus: 0.14 },
@@ -4481,22 +4499,19 @@ const FACTION_GIMMICKS = {
   7: { id: 'gfire', name: '그리스 화염', short: '화공 상시 해금 · 성벽 타격 +25%', freeFire: true, wallMult: 1.25 },
   8: { id: 'crusade', name: '십자 돌파', short: '측면 포위 피해 +15% 추가', flankExtra: 0.15 },
   9: { id: 'chivalry', name: '기사단 작위', short: '협공 보너스 +10% · 점령 명성+5', pincerExtra: 10, capturePrestige: 5 },
-};
-const CITY_SPECS = {
+};const CITY_SPECS = {
   fort: { id: 'fort', label: '요새', badge: '성', color: '#8ab4f8', gold: 700, desc: '성벽 회복+8 · 수성 방어+18% · 적사기−10' },
   barracks: { id: 'barracks', label: '병영', badge: '병', color: '#5ec9a7', gold: 650, desc: '계절 주둔+110 · 징병량+28%' },
   market: { id: 'market', label: '상단', badge: '상', color: '#f2c15d', gold: 600, desc: '거점 세수+38% · 계절 금+90' },
   foundry: { id: 'foundry', label: '공방', badge: '공', color: '#f07160', gold: 850, desc: '계절 공성+28 · 출정 공성력+20%' },
-};
-const DOCTRINES = [
+};const DOCTRINES = [
   { id: 'siege_1', branch: '공성', tier: 1, name: '개량 화포', tech: 10, gold: 800, req: null, desc: '성벽 타격+25% · 공방 생산+40% · 낙석 해금' },
   { id: 'siege_2', branch: '공성', tier: 2, name: '화공 전술', tech: 18, gold: 1350, req: 'siege_1', desc: '전장 화공 상시 해금 · 화공 피해+25%' },
   { id: 'mob_1', branch: '기동', tier: 1, name: '역참 보급망', tech: 10, gold: 750, req: null, desc: '군단 이동 2칸 허용 · 고립 소모 절반' },
   { id: 'mob_2', branch: '기동', tier: 2, name: '철기 포위', tech: 18, gold: 1300, req: 'mob_1', desc: '협공 보너스+10% · 측면포위 +35%→+48%' },
   { id: 'esp_1', branch: '첩보', tier: 1, name: '수문 공작', tech: 10, gold: 750, req: null, desc: '공성 개전 시 적 성벽 −18 · 임무 보상+25%' },
   { id: 'esp_2', branch: '첩보', tier: 2, name: '비단길 독점', tech: 18, gold: 1350, req: 'esp_1', desc: '제국 세수+22% · 상단 거점 효과 ×1.5' },
-];
-const GENERAL_TRAITS = {
+];const GENERAL_TRAITS = {
   charge: { id: 'charge', label: '돌격장', desc: '중앙 돌격+20%', govDesc: '병영 징병+15%', centerMult: 1.20 },
   flank: { id: 'flank', label: '기동장', desc: '좌·우익 우회+22%', govDesc: '인접 보급 강화', flankMult: 1.22 },
   volley: { id: 'volley', label: '궁술장', desc: '사격+22% · 피해−15%', govDesc: '궁병 증원+25%', volleyMult: 1.22, volleyDef: 0.85 },
@@ -4505,8 +4520,7 @@ const GENERAL_TRAITS = {
   tactician: { id: 'tactician', label: '책사', desc: '투지+25% · 계략 강화', govDesc: '세수+22%', spiritMult: 1.25 },
 };
 
-const TRAIT_ORDER = ['charge', 'flank', 'volley', 'siege', 'guard', 'tactician'];
-function getGeneralTrait(name) {
+const TRAIT_ORDER = ['charge', 'flank', 'volley', 'siege', 'guard', 'tactician'];function getGeneralTrait(name) {
   const s = String(name || '');
   if (!s || s === '무명 수비대장' || s === '침공군 선봉장') return GENERAL_TRAITS.guard;
   // Hand-tuned famous archetype mapping
@@ -4526,28 +4540,23 @@ function getGeneralTrait(name) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return GENERAL_TRAITS[TRAIT_ORDER[h % TRAIT_ORDER.length]];
-}
-function hasDoctrine(s, id) {
+}function hasDoctrine(s, id) {
   return Array.isArray(s?.doctrines) && s.doctrines.includes(id);
-}
-function getFactionGimmick(nationId) {
+}function getFactionGimmick(nationId) {
   return FACTION_GIMMICKS[nationId] || FACTION_GIMMICKS[0];
-}
-const REGIONAL_SETS = [
+}const REGIONAL_SETS = [
   { id: 'liao_korea', name: '한반도·만주', cities: [0, 1, 2, 3, 9, 10], need: 5, bonusTxt: '방어+12% · 계절 군략+3', defBonus: 0.12, seasonTech: 3 },
   { id: 'zhongyuan', name: '중원·강남', cities: [8, 11, 12, 13, 14, 15], need: 5, bonusTxt: '세수+20% · 징병+15%', taxBonus: 0.20, recruitBonus: 0.15 },
   { id: 'east_sea', name: '동해·열도', cities: [16, 17, 18, 19], need: 3, bonusTxt: '사격·일기토+14% · 교역+18%', volleyBonus: 0.14, duelBonus: 0.14, tradeBonus: 0.18 },
   { id: 'silk_road', name: '비단길 패권', cities: [20, 21, 22, 23], need: 3, bonusTxt: '계절 금+260 · 고립 면역', seasonGold: 260, immuneSupply: true },
   { id: 'europe_crown', name: '유럽·로마 왕관', cities: [24, 28, 32, 34, 36, 38], need: 4, bonusTxt: '공격+15% · 계절 명성+4', atkBonus: 0.15, seasonPrestige: 4 },
-];
-const GEN_RANKS = [
+];const GEN_RANKS = [
   { lv: 1, title: '신참', req: 0, atk: 0, def: 0, spirit: 0, gambit: 0, shock: 0 },
   { lv: 2, title: '역전', req: 2, atk: 0.05, def: 0.05, spirit: 0, gambit: 0, shock: 0 },
   { lv: 3, title: '명장', req: 5, atk: 0.10, def: 0.10, spirit: 0.10, gambit: 0.08, shock: 0 },
   { lv: 4, title: '대장군', req: 9, atk: 0.16, def: 0.15, spirit: 0.16, gambit: 0.15, shock: 8 },
   { lv: 5, title: '전설', req: 14, atk: 0.22, def: 0.20, spirit: 0.22, gambit: 0.25, shock: 12 },
-];
-function ensureV6State(s) {
+];function ensureV6State(s) {
   if (!s || typeof s !== 'object') return s;
   if (typeof s.techPts !== 'number') s.techPts = 6;
   if (!Array.isArray(s.doctrines)) s.doctrines = [];
@@ -4571,8 +4580,7 @@ function ensureV6State(s) {
     refillMissions(s);
   }
   return s;
-}
-function getGeneralVet(s, name) {
+}function getGeneralVet(s, name) {
   const rec = (s?.generalXP && name) ? s.generalXP[name] : null;
   const wins = rec?.wins || 0;
   let cur = GEN_RANKS[0];
@@ -4591,8 +4599,7 @@ function getGeneralVet(s, name) {
     atkMult: 1 + cur.atk, defMult: 1 - cur.def,
     spiritAdd: cur.spirit, gambitMult: 1 + cur.gambit, shock: cur.shock,
   };
-}
-function recordGeneralWin(s, name, kills = 0) {
+}function recordGeneralWin(s, name, kills = 0) {
   ensureV6State(s);
   if (!name || name === '무명 수비대장' || name === '침공군 선봉장') return { leveledUp: false, lv: 1, title: '신참', wins: 0 };
   const prev = getGeneralVet(s, name);
@@ -4605,8 +4612,7 @@ function recordGeneralWin(s, name, kills = 0) {
     pushLog(s, `★ 명장 승급! ${name} → Lv.${after.lv} ${after.title}`);
   }
   return { leveledUp: after.lv > prev.lv, lv: after.lv, title: after.title, wins: after.wins };
-}
-function getRegionalProgress(s) {
+}function getRegionalProgress(s) {
   const pid = s?.playerNation ?? 0;
   return REGIONAL_SETS.map((rs) => {
     const ownedIds = rs.cities.filter((id) => s?.cities?.[id]?.owner === pid);
@@ -4620,8 +4626,7 @@ function getRegionalProgress(s) {
       missingName: missingId != null ? (s?.cities?.[missingId]?.name || '') : '',
     };
   });
-}
-function getRegionalBonuses(s) {
+}function getRegionalBonuses(s) {
   const b = { atkBonus: 0, defBonus: 0, taxBonus: 0, recruitBonus: 0, volleyBonus: 0, duelBonus: 0, tradeBonus: 0, seasonTech: 0, seasonGold: 0, seasonPrestige: 0, immuneSupply: false };
   for (const r of getRegionalProgress(s)) {
     if (!r.done) continue;
@@ -4638,8 +4643,7 @@ function getRegionalBonuses(s) {
     if (r.immuneSupply) b.immuneSupply = true;
   }
   return b;
-}
-function syncCompletedRegions(s) {
+}function syncCompletedRegions(s) {
   ensureV6State(s);
   const newly = [];
   for (const r of getRegionalProgress(s)) {
@@ -4652,8 +4656,7 @@ function syncCompletedRegions(s) {
     }
   }
   return newly;
-}
-function getEmpireRankings(s) {
+}function getEmpireRankings(s) {
   const list = (s?.nations || [])
     .filter((n) => n.alive)
     .map((n) => {
@@ -4666,11 +4669,9 @@ function getEmpireRankings(s) {
   const rival = list.find((x) => !x.isPlayer);
   if (rival) rival.isHegemon = true;
   return list;
-}
-function getHegemonId(s) {
+}function getHegemonId(s) {
   return getEmpireRankings(s).find((x) => x.isHegemon)?.id ?? null;
-}
-function rallyToFrontline(s, targetCityId) {
+}function rallyToFrontline(s, targetCityId) {
   if (!s || s.ended || s.battle) return { ok: false, msg: '전투 중 집결 불가' };
   const tgt = s.cities?.[targetCityId];
   if (!tgt || tgt.owner !== s.playerNation) return { ok: false, msg: '아군 거점에서만 집결 가능' };
@@ -4709,8 +4710,7 @@ function rallyToFrontline(s, targetCityId) {
   if (!movedTotal) return { ok: false, msg: '이동 가능한 예비 병력이 부족합니다.' };
   pushLog(s, `전선 집결: ${count}거점 → ${tgt.name} (+${movedTotal.toLocaleString()}명)`);
   return { ok: true, moved: movedTotal, count };
-}
-function getOwnedGeneralRoster(s) {
+}function getOwnedGeneralRoster(s) {
   const pn = NATIONS[s.playerNation || 0];
   const own = (pn?.generals || []).map((name) => ({ name, source: '본국', trait: getGeneralTrait(name) }));
   const rec = (s.recruitedGenerals || []).map((g) => ({
@@ -4724,16 +4724,14 @@ function getOwnedGeneralRoster(s) {
     seen.add(g.name);
     return true;
   });
-}
-function assignCommander(s, name) {
+}function assignCommander(s, name) {
   ensureV6State(s);
   const roster = getOwnedGeneralRoster(s);
   if (!roster.some((g) => g.name === name)) return { ok: false, msg: '보유한 장수가 아닙니다.' };
   s.activeCommander = name;
   pushLog(s, `사령관 임명: ${name} (${getGeneralTrait(name).label})`);
   return { ok: true, name, trait: getGeneralTrait(name) };
-}
-function assignGovernor(s, cityId, name) {
+}function assignGovernor(s, cityId, name) {
   ensureV6State(s);
   const c = s.cities[cityId];
   if (!c || c.owner !== s.playerNation) return { ok: false, msg: '아군 거점에만 배치 가능' };
@@ -4743,8 +4741,7 @@ function assignGovernor(s, cityId, name) {
   c.governor = name;
   pushLog(s, `${c.name} 태수 임명: ${name} (${getGeneralTrait(name).label})`);
   return { ok: true, name, trait: getGeneralTrait(name) };
-}
-function setCitySpec(s, cityId, specId) {
+}function setCitySpec(s, cityId, specId) {
   ensureV6State(s);
   const c = s.cities[cityId];
   const sp = CITY_SPECS[specId];
@@ -4762,8 +4759,7 @@ function setCitySpec(s, cityId, specId) {
   pushLog(s, `${c.name} [${sp.label}] 특화 완공!`);
   checkMissions(s);
   return { ok: true, spec: sp };
-}
-function unlockDoctrine(s, docId) {
+}function unlockDoctrine(s, docId) {
   ensureV6State(s);
   const d = DOCTRINES.find((x) => x.id === docId);
   if (!d) return { ok: false, msg: '교리 없음' };
@@ -4777,8 +4773,7 @@ function unlockDoctrine(s, docId) {
   pushLog(s, `제국 교리 해금: [${d.name}]`);
   checkMissions(s);
   return { ok: true, doctrine: d };
-}
-function canMoveBetweenCities(s, fromId, toId) {
+}function canMoveBetweenCities(s, fromId, toId) {
   if (fromId === toId) return false;
   const maxHop = hasDoctrine(s, 'mob_1') ? 2 : 1;
   const q = [{ id: fromId, d: 0 }];
@@ -4795,8 +4790,7 @@ function canMoveBetweenCities(s, fromId, toId) {
     }
   }
   return false;
-}
-function getMoveReachableCities(s, fromId) {
+}function getMoveReachableCities(s, fromId) {
   const maxHop = hasDoctrine(s, 'mob_1') ? 2 : 1;
   const out = [];
   const q = [{ id: fromId, d: 0 }];
@@ -4813,23 +4807,20 @@ function getMoveReachableCities(s, fromId) {
     }
   }
   return out;
-}
-function isFlankGovernorNearby(s, city) {
+}function isFlankGovernorNearby(s, city) {
   if (!city || city.owner !== s.playerNation) return false;
   if (city.governor && getGeneralTrait(city.governor).id === 'flank') return true;
   return (ADJ[city.id] || []).some((e) => {
     const nb = s.cities[e.to];
     return nb && nb.owner === s.playerNation && nb.governor && getGeneralTrait(nb.governor).id === 'flank';
   });
-}
-function getGovernorCityMap(s) {
+}function getGovernorCityMap(s) {
   const map = {};
   for (const c of (s.cities || [])) {
     if (c.owner === s.playerNation && c.governor) map[c.governor] = c.name;
   }
   return map;
-}
-function getAvailableGambits(s, battle) {
+}function getAvailableGambits(s, battle) {
   if (!battle) return [];
   const g = getFactionGimmick(s.playerNation);
   const fireOk = !!(g.freeFire || hasDoctrine(s, 'siege_2') || s.equippedWeapon === 'wp_greekfire' || ['평원', '사막', '성곽'].includes(battle.terrain));
@@ -4839,8 +4830,7 @@ function getAvailableGambits(s, battle) {
     { id: 'rock', label: '낙석', ok: rockOk && !battle.gambitUsed, desc: '적 16% 타격 · 성벽−16' },
     { id: 'rally', label: '독전', ok: !battle.gambitUsed, desc: '사기+24 · 보급+20 · 공격+25%' },
   ];
-}
-function getThreatClock(s) {
+}function getThreatClock(s) {
   if (s.pendingInvasion) {
     return { level: 'high', text: `침공 임박: ${s.pendingInvasion.cityName}` };
   }
@@ -4854,8 +4844,7 @@ function getThreatClock(s) {
   if (s.coalitionStage === 1) return { level: 'med', text: '반격 동맹 경계 중' };
   if (owned >= 6) return { level: pct >= 80 ? 'med' : 'low', text: `반격 동맹 위기 ${pct}%` };
   return null;
-}
-function refillMissions(s) {
+}function refillMissions(s) {
   if (!Array.isArray(s.missions)) s.missions = [];
   const activeKinds = new Set(s.missions.map((m) => m.kind));
   const owned = getOwnedCities(s, s.playerNation);
@@ -4898,8 +4887,7 @@ function refillMissions(s) {
       break;
     }
   }
-}
-function checkMissions(s) {
+}function checkMissions(s) {
   if (!Array.isArray(s.missions)) return [];
   const completed = [];
   const owned = getOwnedCities(s, s.playerNation);
@@ -4937,8 +4925,7 @@ function checkMissions(s) {
   s.missions = keep;
   refillMissions(s);
   return completed;
-}
-function computeCampaignScore(s) {
+}function computeCampaignScore(s) {
   const owned = getOwnedCities(s, s.playerNation).length;
   const diffMult = [0.85, 1.0, 1.25, 1.55][s.diffId || 0] || 1;
   const raw = owned * 120
@@ -4949,8 +4936,7 @@ function computeCampaignScore(s) {
     + (s.collectedRelics?.length || 0) * 70
     + Math.max(0, 60 - (s.t || 0)) * 8;
   return Math.round(raw * diffMult);
-}
-function recordHallOfFame(s, reason = '패권 달성') {
+}function recordHallOfFame(s, reason = '패권 달성') {
   const meta = loadMeta();
   const hof = Array.isArray(meta.hallOfFame) ? meta.hallOfFame : [];
   const score = computeCampaignScore(s);
@@ -4969,8 +4955,7 @@ function recordHallOfFame(s, reason = '패권 달성') {
   meta.hallOfFame = hof.slice(0, 6);
   saveMeta(meta);
   return entry;
-}
-function applyCitySpecsOnSeason(s) {
+}function applyCitySpecsOnSeason(s) {
   const owned = getOwnedCities(s, s.playerNation);
   const g = getFactionGimmick(s.playerNation);
   const esp2 = hasDoctrine(s, 'esp_2');
@@ -5016,8 +5001,7 @@ function applyCitySpecsOnSeason(s) {
   s.gold += bonusGold;
   s.techPts = (s.techPts || 0) + techGain;
   return { bonusGold, bonusTroops, techGain };
-}
-function getCityTaxBonusMult(s, c) {
+}function getCityTaxBonusMult(s, c) {
   const g = getFactionGimmick(s.playerNation);
   const esp2 = hasDoctrine(s, 'esp_2');
   const gov = c.governor ? getGeneralTrait(c.governor) : null;
@@ -5030,11 +5014,7 @@ function getCityTaxBonusMult(s, c) {
 
 /* === engine/promises.js === */
 // 제국의 혈통 V3.5 — 통합 약속 · 계약 · 연화의 붉은 인장 (고려·금 첫 4계절 시제품)
-
-
-
-// 나머지 9인 여인 고유 서사 약속 스펙 (연화 yeona_pow와 동일한 3갈래 파급 구조!)
-const HEROINE_PROMISE_SPECS = {
+// 나머지 9인 여인 고유 서사 약속 스펙 (연화 yeona_pow와 동일한 3갈래 파급 구조!)const HEROINE_PROMISE_SPECS = {
   0: {
     kind: 'seoyeon_archive',
     title: '서연의 봉인 실록 — 비밀 사관의 맹세',
@@ -5125,8 +5105,7 @@ const HEROINE_PROMISE_SPECS = {
       { key: 'c', label: '서신 반송·거리 두기', desc: '카밀라 경계 +14', ap: 0, guard: 14, status: 'broken' },
     ],
   },
-};
-function offerHeroinePromise(s, heroineId, pactChoice = 'bargain') {
+};function offerHeroinePromise(s, heroineId, pactChoice = 'bargain') {
   const spec = HEROINE_PROMISE_SPECS[heroineId];
   if (!spec) return null;
   const pid = `g${s.era}_h${heroineId}_prom`;
@@ -5149,12 +5128,10 @@ function offerHeroinePromise(s, heroineId, pactChoice = 'bargain') {
   s.promises.push(p);
   pushChronicle(s, 'court', `[서약] ${spec.title} (${status === 'refused' ? '거절' : '결단 대기'})`);
   return p;
-}
-function getPendingHeroinePromise(s, heroineId) {
+}function getPendingHeroinePromise(s, heroineId) {
   if (!s || !Array.isArray(s.promises)) return null;
   return s.promises.find((p) => p.heroineId === heroineId && p.era === s.era && !p.rewardClaimed && (p.status === 'offered' || p.status === 'refused')) || null;
-}
-function resolveHeroinePromise(s, heroineId, pathKey) {
+}function resolveHeroinePromise(s, heroineId, pathKey) {
   if (heroineId === 2) {
     return resolveYeonhwaPromise(s, pathKey === 'a' ? 'return_pows' : pathKey === 'b' ? 'give_to_seoyeon' : 'march_zhongdu');
   }
@@ -5199,8 +5176,7 @@ function resolveHeroinePromise(s, heroineId, pathKey) {
   sound.sfx(p.status === 'broken' ? 'horn' : 'seal');
   autoSave(s);
   return { ok: true, promise: p };
-}
-function offerYeonhwaPowPromise(s, pactChoice) {
+}function offerYeonhwaPowPromise(s, pactChoice) {
   // 중복 방지: 같은 세대에 이미 생성되어 있으면 재발급 금지
   const exists = s.promises.find((p) => p.id === `g${s.era}_yeona_pow`);
   if (exists) return exists;
@@ -5233,8 +5209,7 @@ function offerYeonhwaPowPromise(s, pactChoice) {
   return p;
 }
 
-// 3갈래 선택: 'return_pows' | 'give_to_seoyeon' | 'march_zhongdu'
-function resolveYeonhwaPromise(s, pathKey) {
+// 3갈래 선택: 'return_pows' | 'give_to_seoyeon' | 'march_zhongdu'function resolveYeonhwaPromise(s, pathKey) {
   const p = s.promises.find((x) => x.kind === 'yeona_pow' && x.era === s.era && !x.rewardClaimed);
   if (!p) return { ok: false, msg: '진행 중인 포로 명부 약속이 없습니다.' };
   const yeon = s.heroines[2];
@@ -5328,8 +5303,7 @@ function applyWatergateReward(s, p) {
   yeon.desire = clamp(yeon.desire + 14);
   yeon.trust = clamp(yeon.trust + 12);
   sound.sfx('chime');
-}
-function tickPromises(s) {
+}function tickPromises(s) {
   if (!Array.isArray(s.promises)) return;
   for (const p of s.promises) {
     if (p.era !== s.era || p.rewardClaimed) continue;
@@ -5347,8 +5321,7 @@ function tickPromises(s) {
       pushLog(s, `[서약 만료] ${p.title}`);
     }
   }
-}
-function getActivePromiseSummary(s) {
+}function getActivePromiseSummary(s) {
   if (!s) return '';
   if (s.raidAlert) {
     const left = Math.max(0, s.raidAlert.dueAt - s.t);
@@ -5370,20 +5343,17 @@ function getActivePromiseSummary(s) {
 
 
 /* === engine/relationship.js === */
-// 제국의 혈통 V3.0 — 10인 통합 19+ 성인 관계·치정·밀회·독잔(해독 영약 자동 방어!) 엔진
-function spendNightAP(s, goldCost = 0) {
+// 제국의 혈통 V3.0 — 10인 통합 19+ 성인 관계·치정·밀회·독잔(해독 영약 자동 방어!) 엔진function spendNightAP(s, goldCost = 0) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 사용할 수 없습니다.' };
   if (s.nightAP <= 0) return { ok: false, msg: '오늘 밤 행동력을 모두 썼습니다. 다음 계절로 넘기세요.' };
   if (s.gold < goldCost) return { ok: false, msg: `국고가 부족합니다. (금 ${goldCost.toLocaleString()} 필요)` };
   s.nightAP--; s.gold -= goldCost;
   return { ok: true };
-}
-function addMemory(h, s, text) {
+}function addMemory(h, s, text) {
   h.sceneNote = text;
   h.memories.unshift(`${1184 + Math.floor(s.t / 4)}년 ${['봄', '여름', '가을', '겨울'][s.t % 4]} · ${text}`);
   if (h.memories.length > 24) h.memories.length = 24;
-}
-function resolveCapturePact(s, heroineId, choice) {
+}function resolveCapturePact(s, heroineId, choice) {
   const h = s.heroines[heroineId];
   const city = s.cities.find((c) => c.name === h.pactCity) || s.cities[s.selectedCity];
   if (!h) return;
@@ -5424,8 +5394,7 @@ function resolveCapturePact(s, heroineId, choice) {
     s.activeTab = 'court';
   }
   autoSave(s);
-}
-function startHeroineArc(s, id) {
+}function startHeroineArc(s, id) {
   const h = s.heroines[id];
   if (!h || !h.open || h.estranged || h.arcDone) return { ok: false, msg: '진행할 서사 막이 없습니다.' };
   const nextAct = (h.act || 1) + 1;
@@ -5435,8 +5404,7 @@ function startHeroineArc(s, id) {
   sound.sfx('heartbeat'); sound.playVoice(id, `act_${nextAct}`);
   s.modal = { type: 'cine_arc', heroineId: id, act: nextAct };
   autoSave(s); return { ok: true };
-}
-function resolveHeroineArc(s, id, pick) {
+}function resolveHeroineArc(s, id, pick) {
   const h = s.heroines[id];
   const act = s.modal?.act || 2;
   const arc = getHeroineArc(id, act, h.name, NATIONS[h.origin].name);
@@ -5466,8 +5434,7 @@ function resolveHeroineArc(s, id, pick) {
     deltas: realDeltas, stamp: act >= 3 ? '운명 결속' : '제2막 돌파',
   };
   autoSave(s);
-}
-function talkHeroine(s, id, openModal = true) {
+}function talkHeroine(s, id, openModal = true) {
   const h = s.heroines[id];
   if (!h || !h.open || h.estranged) return { ok: false, msg: '만날 수 없는 상태입니다.' };
   const res = spendNightAP(s, 0); if (!res.ok) return res;
@@ -5476,8 +5443,7 @@ function talkHeroine(s, id, openModal = true) {
   sound.sfx('silk');
   s.modal = { type: 'cine_banter', kind: 'talk', heroineId: id, step: 0 };
   autoSave(s); return { ok: true };
-}
-function feastHeroine(s, id, openModal = true) {
+}function feastHeroine(s, id, openModal = true) {
   const h = s.heroines[id];
   if (!h || !h.open || h.estranged) return { ok: false, msg: '만날 수 없는 상태입니다.' };
   const res = spendNightAP(s, 350); if (!res.ok) return res;
@@ -5487,8 +5453,7 @@ function feastHeroine(s, id, openModal = true) {
   sound.sfx('heartbeat'); sound.playVoice(id, 'feast');
   s.modal = { type: 'cine_banter', kind: 'feast', heroineId: id, step: 0, jealousNames };
   autoSave(s); return { ok: true };
-}
-function resolveBanterChoice(s, heroineId, kind, pick) {
+}function resolveBanterChoice(s, heroineId, kind, pick) {
   const h = s.heroines[heroineId];
   const sc = getBanterScene(heroineId)[kind];
   const opt = pick === 'b' ? sc.b : sc.a;
@@ -5519,8 +5484,7 @@ function resolveBanterChoice(s, heroineId, kind, pick) {
   sound.sfx(kind === 'feast' ? 'night' : 'silk');
   s.modal = { type: 'cine_banter', kind, heroineId, step: 1, reply: opt.reply, mood: opt.mood, deltas: { desire: dDesire, trust: dTrust, guard: dGuard }, jealousNames: s.modal?.jealousNames || [], loverUp };
   autoSave(s);
-}
-function bribeHeroine(s, id) {
+}function bribeHeroine(s, id) {
   const h = s.heroines[id];
   if (!h || !h.open || h.estranged) return { ok: false, msg: '만날 수 없는 상태입니다.' };
   const res = spendNightAP(s, 550); if (!res.ok) return res;
@@ -5534,11 +5498,9 @@ function bribeHeroine(s, id) {
     deltas: { desire: 10, trust: 12, guard: -24, jealousy: -25 }, stamp: '밀약 성사',
   };
   autoSave(s); return { ok: true };
-}
-function canEnterNightChamber(h) {
+}function canEnterNightChamber(h) {
   return h.open && !h.estranged && h.desire >= 52;
-}
-function enterNightChamber(s, id) {
+}function enterNightChamber(s, id) {
   const h = s.heroines[id];
   if (!h || !canEnterNightChamber(h)) return { ok: false, msg: '욕망 52 이상이 필요합니다.' };
   const res = spendNightAP(s, 180); if (!res.ok) return res;
@@ -5581,8 +5543,7 @@ function enterNightChamber(s, id) {
   s.modal = { type: 'night', heroineId: id, step: 0 };
   autoSave(s);
   return { ok: true };
-}
-function chooseNightOutcome(s, heroineId, style) {
+}function chooseNightOutcome(s, heroineId, style) {
   const h = s.heroines[heroineId]; const tpl = HEROINES[heroineId];
   h.lastNightSeason = s.t; h.intimacyCount++;
   const deltas = style === 'wild' ? { desire: 20, trust: 6, guard: 6, heat: 26 } : { desire: 13, trust: 16, guard: -12, heat: 14 };
@@ -5599,8 +5560,7 @@ function chooseNightOutcome(s, heroineId, style) {
   sound.sfx('silk'); sound.playVoice(heroineId, style === 'wild' ? 'night_wild' : 'night_tender');
   s.modal = { type: 'night', heroineId, step: 1, style, deltas, rivals, loverUp };
   autoSave(s);
-}
-function marryHeroine(s, id) {
+}function marryHeroine(s, id) {
   const h = s.heroines[id];
   if (!h || !h.open || h.estranged || h.married) return { ok: false, msg: '혼인 불가' };
   if (h.desire < 75 || h.trust < 70) return { ok: false, msg: '욕망 75 · 신뢰 70 이상 필요' };
@@ -5617,8 +5577,7 @@ function marryHeroine(s, id) {
     deltas: { guard: -20, prestige: 12 }, jealousNames: rivals, stamp: '정실 책봉',
   };
   autoSave(s); return { ok: true };
-}
-function conceiveHeir(s, id) {
+}function conceiveHeir(s, id) {
   const h = s.heroines[id];
   if (!h || (!h.married && !h.lover) || h.hasChildWithEra) return { ok: false, msg: '후계자를 잉태할 수 없는 상태입니다.' };
   const res = spendNightAP(s, 0); if (!res.ok) return res;
@@ -5644,16 +5603,14 @@ function conceiveHeir(s, id) {
     deltas: legitimate ? { prestige: realPrestige } : { scandal: realScandal }, stamp: legitimate ? '적통 혈통' : '비밀 사생아',
   };
   autoSave(s); return { ok: true, kid };
-}
-function tickRelationships(s) {
+}function tickRelationships(s) {
   s.scandalHeat = Math.max(0, s.scandalHeat - 6);
   for (const h of s.heroines) {
     h.age += 0.25;
     if (h.jealousy > 0) h.jealousy = Math.max(0, h.jealousy - 7);
     if (h.jealousy >= 78) s.stability = clamp(s.stability - 3);
   }
-}
-function checkNightDramaTrigger(s) {
+}function checkNightDramaTrigger(s) {
   const canRumor = s.scandalHeat >= 48 && (s.t - (s.lastRumorSeason ?? -10) >= 6);
   const canJealous = (s.t - (s.lastJealousySeason ?? -10) >= 6);
   const tryRumor = () => {
@@ -5680,8 +5637,7 @@ function checkNightDramaTrigger(s) {
   if (canRumor) return tryRumor();
   if (canJealous) return tryJealous();
   return null;
-}
-function resolveScandal(s, data, choiceKey) {
+}function resolveScandal(s, data, choiceKey) {
   if (data.kind === 'rumor') {
     const h = s.heroines[data.heroineId];
     s.lastRumorSeason = s.t;
@@ -5824,14 +5780,12 @@ function giftHeroine(s, heroineId, relicId) {
 
 
 /* === engine/dynasty.js === */
-// 제국의 혈통 V3.0 — 혈통 가계도 · 후계자 교육 · 왕조 가보 상속 · 피의 왕좌 내전 엔진
-function tickHeirs(s) {
+// 제국의 혈통 V3.0 — 혈통 가계도 · 후계자 교육 · 왕조 가보 상속 · 피의 왕좌 내전 엔진function tickHeirs(s) {
   for (const k of s.kids) {
     k.age += 0.25;
     if (k.age < 18) k.skill = Math.min(100, k.skill + 0.8);
   }
-}
-function getYouthEventData(ageMark, kidName, motherName) {
+}function getYouthEventData(ageMark, kidName, motherName) {
   if (ageMark === 6) return {
     title: `${kidName}의 여섯 번째 봄`,
     body: `여섯 살이 된 ${kidName}이(가) 궁정 회랑에서 목검과 죽간을 번갈아 집어 들었다. 어떤 교육을 먼저 시키시겠습니까?`,
@@ -5853,8 +5807,7 @@ function getYouthEventData(ageMark, kidName, motherName) {
     b: { label: '제국 율법과 외교 전수', desc: '정통성 +14 · 지지 +14' },
     c: { label: '엄격한 시련으로 자질 검증', desc: '역량 +18 · 안정 −4' },
   };
-}
-function checkHeirYouthEvent(s) {
+}function checkHeirYouthEvent(s) {
   for (const k of s.kids) {
     k.youthEvents = k.youthEvents || [];
     for (const mark of [6, 12, 16]) {
@@ -5864,8 +5817,7 @@ function checkHeirYouthEvent(s) {
     }
   }
   return null;
-}
-function resolveHeirYouthEvent(s, kidId, ageMark, pick) {
+}function resolveHeirYouthEvent(s, kidId, ageMark, pick) {
   const k = s.kids.find((x) => x.id === kidId);
   if (!k) { s.modal = null; return { ok: false }; }
   k.youthEvents = k.youthEvents || [];
@@ -5893,8 +5845,7 @@ function resolveHeirYouthEvent(s, kidId, ageMark, pick) {
   pushLog(s, `${k.name}(${ageMark}세) 성장 이벤트 반영 · 역량 ${Math.round(k.skill)} / 지지 ${k.support}`);
   s.modal = null; sound.sfx('chime'); autoSave(s);
   return { ok: true };
-}
-function educateHeir(s, kidId, trait) {
+}function educateHeir(s, kidId, trait) {
   const k = s.kids.find((x) => x.id === kidId);
   if (!k || k.age >= 18) return { ok: false, msg: '성년 이전 후계자만 교육할 수 있습니다.' };
   const res = spendDayAP(s, 240, 0);
@@ -5903,8 +5854,7 @@ function educateHeir(s, kidId, trait) {
   pushLog(s, `후계자 ${k.name} · [${trait}] 교육 완료 (역량 ${Math.round(k.skill)})`);
   sound.sfx('click'); autoSave(s);
   return { ok: true };
-}
-function sponsorHeir(s, kidId) {
+}function sponsorHeir(s, kidId) {
   const k = s.kids.find((x) => x.id === kidId);
   if (!k) return { ok: false };
   const res = spendDayAP(s, 360, 0);
@@ -5913,8 +5863,7 @@ function sponsorHeir(s, kidId) {
   pushLog(s, `${k.name} 파벌 후원 · 지지 +18, 정통성 +6`);
   sound.sfx('coin'); autoSave(s);
   return { ok: true };
-}
-function appointHeir(s, kidId) {
+}function appointHeir(s, kidId) {
   const k = s.kids.find((x) => x.id === kidId);
   if (!k || k.age < 12) return { ok: false, msg: '12세 이상부터 지명할 수 있습니다.' };
   s.kids.forEach((x) => { x.appointed = x.id === kidId; });
@@ -5923,16 +5872,14 @@ function appointHeir(s, kidId) {
   pushLog(s, `[${k.name}] 후계자 지명 완료!`);
   sound.sfx('bell'); autoSave(s);
   return { ok: true };
-}
-function checkSuccessionTrigger(s) {
+}function checkSuccessionTrigger(s) {
   if (s.ruler.age < 58) return null;
   const adults = s.kids.filter((k) => k.age >= 18);
   if (!adults.length) return s.ruler.age >= 68 ? { kind: 'emergency', heir: null, rival: null } : null;
   const heir = adults.find((k) => k.id === s.heirId) || adults[0];
   const rival = adults.filter((k) => k.id !== heir.id).sort((a, b) => (b.support + b.claim) - (a.support + a.claim))[0] || null;
   return { kind: 'crisis', heir, rival };
-}
-function triggerManualSuccession(s) {
+}function triggerManualSuccession(s) {
   const adults = s.kids.filter((k) => k.age >= 18);
   if (!adults.length) return { ok: false, msg: '18세 이상 성년 후계자가 있어야 양위할 수 있습니다.' };
   const heir = adults.find((k) => k.id === s.heirId) || adults[0];
@@ -5941,8 +5888,7 @@ function triggerManualSuccession(s) {
   sound.sfx('scandal');
   autoSave(s);
   return { ok: true };
-}
-function executeSuccession(s, mode, heirId, rivalId) {
+}function executeSuccession(s, mode, heirId, rivalId) {
   pushRollbackSnapshot(s);
   const prevRuler = s.ruler.name;
   const chosen = s.kids.find((k) => k.id === heirId && k.age >= 18) || s.kids.filter((k) => k.age >= 18)[0] || null;
@@ -6010,8 +5956,7 @@ function executeSuccession(s, mode, heirId, rivalId) {
   return { ok: true };
 }
 
-// P1-4: 다음 주요 사건(경보·약속·교육·성년·스캔들·계절 사건)까지 동일 nextSeason()으로 스마트 자동 진행!
-function fastForwardToEvent(s, maxSteps = 12) {
+// P1-4: 다음 주요 사건(경보·약속·교육·성년·스캔들·계절 사건)까지 동일 nextSeason()으로 스마트 자동 진행!function fastForwardToEvent(s, maxSteps = 12) {
   let stepped = 0;
   let reason = '12계절 경과';
   for (let i = 0; i < maxSteps; i++) {
@@ -6035,8 +5980,7 @@ function fastForwardToEvent(s, maxSteps = 12) {
 
 
 /* === engine/combat.js === */
-// 제국의 혈통 V5.0 — 3레인 전술 전투 엔진 (야전/공성 분리 · 진짜 4병종 손실 · 협공/보급 · 자동지휘/즉시결산 · 1장 결산)
-const FACTION_ULTS = [
+// 제국의 혈통 V5.0 — 3레인 전술 전투 엔진 (야전/공성 분리 · 진짜 4병종 손실 · 협공/보급 · 자동지휘/즉시결산 · 1장 결산)const FACTION_ULTS = [
   { name: '산성 역습', desc: '적 피해 폭발 · 아군 사기 +18 · 성벽 보존' },
   { name: '천리 기습', desc: '우회 대폭발 · 적 병력 24% 궤멸' },
   { name: '철갑 대돌격', desc: '성문 분쇄 돌격 · 성벽 −32' },
@@ -6047,8 +5991,7 @@ const FACTION_ULTS = [
   { name: '그리스 화염 해일', desc: '초록 화염 해일 · 성벽 −55!' },
   { name: '붉은 창기병 해일', desc: '중장 돌파 · 적 병력 26% 궤멸' },
   { name: '성기사의 심판', desc: '성검 섬광 · 적 사기 −38 · 대피해' },
-];
-const TACTICS = [
+];const TACTICS = [
   { id: '돌격', label: '돌격', sub: '전열 돌파', key: 'Q' },
   { id: '우회', label: '우회', sub: '후열 기습', key: 'W' },
   { id: '화살', label: '사격', sub: '원거리 제압', key: 'E' },
@@ -6056,8 +5999,7 @@ const TACTICS = [
   { id: '방어', label: '방진', sub: '피해 감쇠', key: 'D' },
   { id: '보급', label: '보급', sub: '식−260·사기+', key: 'F' },
   { id: '일기토', label: '일기토', sub: '1회 VS', key: 'X' },
-];
-const FORMATIONS = [
+];const FORMATIONS = [
   { id: 'balance', label: '균형진', weights: { inf: [0.34, 0.32, 0.34], cav: [0.40, 0.20, 0.40], arc: [0.25, 0.50, 0.25], siege: [0, 1, 0] } },
   { id: 'wedge', label: '돌파진', weights: { inf: [0.20, 0.60, 0.20], cav: [0.20, 0.60, 0.20], arc: [0.25, 0.50, 0.25], siege: [0, 1, 0] } },
   { id: 'wings', label: '학익진', weights: { inf: [0.20, 0.60, 0.20], cav: [0.48, 0.04, 0.48], arc: [0.42, 0.16, 0.42], siege: [0, 1, 0] } },
@@ -6175,8 +6117,7 @@ function rallyPlayerAttackArmy(s, cityId) {
     return { army: splitArmyByMix(totalNation, NATIONS[s.playerNation].mix), pincer };
   }
   return { army: pooled, pincer };
-}
-function predictIntent(b) {
+}function predictIntent(b) {
   if (b.spamCount >= 1 && b.prevCmd) {
     const counter = { 돌격: '화살', 우회: '방어', 화살: '우회', 공성: '돌격', 방어: '공성' }[b.prevCmd] || '방어';
     return { cmd: counter, countered: true, hint: `반복 간파 → [${counter}] 역습` };
@@ -6184,8 +6125,7 @@ function predictIntent(b) {
   const pool = ['돌격', '우회', '화살', '방어'];
   const cmd = b.wall > 45 && b.round % 2 === 0 ? '화살' : pool[(b.round + b.enemyNationId) % pool.length];
   return { cmd, countered: false, hint: `적 예고: [${cmd}]` };
-}
-function canStartBattle(s, cityId) {
+}function canStartBattle(s, cityId) {
   if (s.ended || s.battle) return { ok: false, msg: '출정 불가' };
   const valid = getAttackableTargets(s, s.playerNation).find((x) => x.city.id === cityId);
   if (!valid) return { ok: false, msg: '인접 적 거점만 출정 가능' };
@@ -6193,8 +6133,7 @@ function canStartBattle(s, cityId) {
   if (s.food < 850) return { ok: false, msg: '군량 850 부족' };
   if (s.nations[s.playerNation].troops < 600) return { ok: false, msg: '병력 600+ 필요' };
   return { ok: true, edge: valid };
-}
-function applyFormation(s, presetId) {
+}function applyFormation(s, presetId) {
   const b = s.battle;
   if (!b || b.round > 0) return { ok: false, msg: '개전 전 진형만 변경 가능' };
   const preset = FORMATIONS.find((f) => f.id === presetId);
@@ -6205,8 +6144,7 @@ function applyFormation(s, presetId) {
   sound.sfx('click');
   autoSave(s);
   return { ok: true };
-}
-function setLaneOrder(s, laneIdx, order) {
+}function setLaneOrder(s, laneIdx, order) {
   const b = s.battle;
   if (!b || !b.lanes?.[laneIdx]) return { ok: false };
   if (!['advance', 'flank', 'volley', 'siege', 'hold'].includes(order)) return { ok: false };
@@ -6215,8 +6153,7 @@ function setLaneOrder(s, laneIdx, order) {
   sound.sfx('click');
   autoSave(s);
   return { ok: true };
-}
-function unifyLanes(s, order = null) {
+}function unifyLanes(s, order = null) {
   const b = s.battle;
   if (!b || !Array.isArray(b.lanes)) return { ok: false };
   b.customLanes = false;
@@ -6226,8 +6163,7 @@ function unifyLanes(s, order = null) {
   sound.sfx('click');
   autoSave(s);
   return { ok: true };
-}
-function startBattle(s, cityId) {
+}function startBattle(s, cityId) {
   const chk = canStartBattle(s, cityId); if (!chk.ok) return chk;
   ensureV6State(s);
   const city = s.cities[cityId];
@@ -6300,8 +6236,7 @@ function startBattle(s, cityId) {
   sound.sfx('war'); sound.setScene('battle', s.playerNation);
   autoSave(s);
   return { ok: true };
-}
-function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
+}function startDefenseBattle(s, cityId, attackerId, enemyTroopsOverride = 0) {
   if (s.ended || s.battle) return { ok: false };
   ensureV6State(s);
   const city = s.cities[cityId];
@@ -6552,8 +6487,7 @@ function resolveTacticalRound(s, cmd, laneOrders = null) {
   if (b.round >= 20) return finishBattle(s, b.b < b.a * 0.72);
   autoSave(s);
   return { ok: true };
-}
-function executeTactic(s, cmd) {
+}function executeTactic(s, cmd) {
   const b = s.battle; if (!b) return { ok: false };
   const pn = NATIONS[s.playerNation];
 
@@ -6628,8 +6562,7 @@ function executeTactic(s, cmd) {
     ? b.lanes.map((ln) => (b.mode === 'field' && ln.order === 'siege' ? 'advance' : ln.order))
     : null;
   return resolveTacticalRound(s, cmd, customOrders);
-}
-function executeGambit(s, gambitId) {
+}function executeGambit(s, gambitId) {
   const b = s.battle;
   if (!b) return { ok: false, msg: '진행 중인 전투 없음' };
   if (b.gambitUsed) return { ok: false, msg: '계략은 전투당 1회만 사용 가능' };
@@ -6687,8 +6620,7 @@ function executeGambit(s, gambitId) {
   if (b.b < 300 || b.em <= 0) return finishBattle(s, true);
   autoSave(s);
   return { ok: true, gambitId, d, wDmg };
-}
-function executeCustomLanes(s) {
+}function executeCustomLanes(s) {
   const b = s.battle; if (!b || !Array.isArray(b.lanes)) return { ok: false };
   const rev = { advance: '돌격', flank: '우회', volley: '화살', siege: '공성', hold: '방어' };
   const counts = {};
@@ -6699,8 +6631,7 @@ function executeCustomLanes(s) {
   const domOrder = Object.entries(counts).sort((a, c) => c[1] - a[1])[0]?.[0] || 'advance';
   const domCmd = rev[domOrder] || '돌격';
   return resolveTacticalRound(s, domCmd, b.lanes.map((ln) => (b.mode === 'field' && ln.order === 'siege' ? 'advance' : ln.order)));
-}
-function executeAutoRound(s) {
+}function executeAutoRound(s) {
   const b = s.battle; if (!b) return { ok: false };
   if (!b.ultUsed && (b.spirit || 0) >= 100) return executeTactic(s, '필살기');
   const ai = b.nextIntent?.cmd || '방어';
@@ -6718,14 +6649,12 @@ function executeAutoRound(s) {
     return ORDER_MAP[best] || 'advance';
   });
   return resolveTacticalRound(s, best, laneOrders);
-}
-function autoResolveBattle(s) {
+}function autoResolveBattle(s) {
   let guard = 0;
   let last = { ok: false };
   while (s.battle && guard++ < 22) last = executeAutoRound(s);
   return last;
-}
-function retreatBattle(s) { if (s.battle) finishBattle(s, false, true); }
+}function retreatBattle(s) { if (s.battle) finishBattle(s, false, true); }
 
 function applyLossToCityPool(cities, primaryCity, lossAmount, primaryShare, minKeep) {
   let rem = Math.max(0, Math.round(lossAmount));
@@ -6936,8 +6865,7 @@ function finishBattle(s, win, retreated = false) {
     if (s.warFirst) s.modal = { type: 'battle_report' };
   }
   autoSave(s); return { ok: true, win };
-}
-function proceedAfterCapitalFall(s) {
+}function proceedAfterCapitalFall(s) {
   const meta = s.pendingCaptureMeta;
   if (!meta) { s.modal = null; return; }
   const city = s.cities[meta.cityId];
@@ -6949,16 +6877,14 @@ function proceedAfterCapitalFall(s) {
     s.modal = { type: 'capture', ...meta };
   }
   autoSave(s);
-}
-function openHeroineFromReport(s) {
+}function openHeroineFromReport(s) {
   const meta = s.pendingCaptureMeta;
   if (!meta) { s.modal = null; return; }
   s.modal = meta.isReunion
     ? { type: 'capture_reunion', ...meta, lootName: s.pendingLoot?.name || '' }
     : { type: 'capture', ...meta };
   autoSave(s);
-}
-function resolveGateChoice(s, choice) {
+}function resolveGateChoice(s, choice) {
   const meta = s.pendingCaptureMeta;
   const city = meta ? s.cities[meta.cityId] : null;
   if (choice === 'breach') {
@@ -6975,8 +6901,7 @@ function resolveGateChoice(s, choice) {
   else if (meta) s.modal = { type: 'capture', ...meta, entry: choice === 'breach' ? 'force' : 'negotiate' };
   else s.modal = null;
   autoSave(s);
-}
-function resolveGeneralFate(s, choice, { stayOnReport = false } = {}) {
+}function resolveGeneralFate(s, choice, { stayOnReport = false } = {}) {
   const g = s.pendingGeneral || (stayOnReport ? s.lastBattleReport?.general : null);
   if (!g) {
     if (stayOnReport) { if (s.lastBattleReport) s.lastBattleReport.generalResolved = true; autoSave(s); return; }
@@ -7036,8 +6961,7 @@ function resolveGeneralFate(s, choice, { stayOnReport = false } = {}) {
 
 
 /* === engine/economy.js === */
-// 제국의 혈통 V3.0 — 내정 · 외교 · AI 확장 · 계절 진행 · 5턴 롤백 스냅샷 · 5대 대업 엔진
-const UNIT_RECRUIT_SPECS = {
+// 제국의 혈통 V3.0 — 내정 · 외교 · AI 확장 · 계절 진행 · 5턴 롤백 스냅샷 · 5대 대업 엔진const UNIT_RECRUIT_SPECS = {
   inf: { label: '보병', gain: 860, gold: 420, food: 340 },
   cav: { label: '기병', gain: 620, gold: 560, food: 400 },
   arc: { label: '궁병', gain: 720, gold: 460, food: 320 },
@@ -7051,23 +6975,20 @@ function targetOwnedCity(s, cid) {
   if (sel && sel.owner === s.playerNation) return sel;
   const owned = getOwnedCities(s, s.playerNation);
   return owned.find((x) => x.capital) || owned[0] || null;
-}
-function spendDayAP(s, goldCost = 0, foodCost = 0) {
+}function spendDayAP(s, goldCost = 0, foodCost = 0) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 사용할 수 없습니다.' };
   if (s.dayAP <= 0) return { ok: false, msg: '행동력 소진 · 다음 계절로 넘기세요.' };
   if (s.gold < goldCost) return { ok: false, msg: `금 ${goldCost.toLocaleString()} 부족` };
   if (s.food < foodCost) return { ok: false, msg: `식량 ${foodCost.toLocaleString()} 부족` };
   s.dayAP--; s.gold -= goldCost; s.food -= foodCost;
   return { ok: true };
-}
-function getExpectedRecruit(s, cityId = null) {
+}function getExpectedRecruit(s, cityId = null) {
   const pn = NATIONS[s.playerNation];
   const c = cityId != null ? targetOwnedCity(s, cityId) : null;
   const specMult = c?.spec === 'barracks' ? 1.28 : 1.0;
   const regBonus = getRegionalBonuses(s).recruitBonus || 0;
   return Math.round(920 * pn.econ.recruit * specMult * (1 + getRulerBonus(s).atk * 0.4 + regBonus));
-}
-function doRecruit(s, cityId = null) {
+}function doRecruit(s, cityId = null) {
   const res = spendDayAP(s, 480, 380); if (!res.ok) return res;
   const c = targetOwnedCity(s, cityId);
   const add = getExpectedRecruit(s, c?.id ?? null);
@@ -7080,8 +7001,7 @@ function doRecruit(s, cityId = null) {
   }
   pushLog(s, `${c ? c.name + ' ' : ''}징병 +${add.toLocaleString()}`);
   sound.sfx('click'); autoSave(s); return { ok: true, add };
-}
-function doRecruitUnit(s, cityId, unitKey) {
+}function doRecruitUnit(s, cityId, unitKey) {
   const spec = UNIT_RECRUIT_SPECS[unitKey];
   const c = s.cities[cityId];
   if (!spec || !c || c.owner !== s.playerNation) return { ok: false, msg: '아군 거점에서만 편성 가능' };
@@ -7097,8 +7017,7 @@ function doRecruitUnit(s, cityId, unitKey) {
   pushLog(s, `${c.name} ${spec.label} +${add.toLocaleString()}`);
   sound.sfx('click'); autoSave(s);
   return { ok: true, add, unitKey, label: spec.label };
-}
-function moveGarrison(s, fromId, toId, ratio = 0.65) {
+}function moveGarrison(s, fromId, toId, ratio = 0.65) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중 이동 불가' };
   const fa = s.cities[fromId];
   const tb = s.cities[toId];
@@ -7123,23 +7042,20 @@ function moveGarrison(s, fromId, toId, ratio = 0.65) {
   pushLog(s, `군단 이동: ${fa.name} → ${tb.name} (${sentTotal.toLocaleString()}명)`);
   sound.sfx('horn'); autoSave(s);
   return { ok: true, moved: sentTotal };
-}
-function doFarm(s) {
+}function doFarm(s) {
   const res = spendDayAP(s, 300, 0); if (!res.ok) return res;
   const gain = Math.round(1380 * NATIONS[s.playerNation].econ.harvest);
   s.food += gain;
   const c = s.cities[s.selectedCity]; if (c?.owner === s.playerNation) c.farm = Math.min(220, c.farm + 6);
   pushLog(s, `둔전 개간 · 식량 +${gain.toLocaleString()}`); sound.sfx('click'); autoSave(s); return { ok: true };
-}
-function doTrade(s) {
+}function doTrade(s) {
   const res = spendDayAP(s, 0, 500); if (!res.ok) return res;
   const g = getFactionGimmick(s.playerNation);
   const reg = getRegionalBonuses(s);
   const gain = Math.round(800 * NATIONS[s.playerNation].econ.tax * (1 + getRulerBonus(s).eco + getHeirloomBonus(s).tax + (s.permanentTaxBonus || 0) + (g.tradeBonus || 0) + (reg.tradeBonus || 0)));
   s.gold += gain;
   pushLog(s, `상단 교역 · 금 +${gain.toLocaleString()}`); sound.sfx('coin'); autoSave(s); return { ok: true };
-}
-function computeProgressiveUpkeep(troops, cityCount, nationUpkeep = 1, diffId = 1) {
+}function computeProgressiveUpkeep(troops, cityCount, nationUpkeep = 1, diffId = 1) {
   const t1 = Math.min(troops, 12000);
   const t2 = Math.min(Math.max(0, troops - 12000), 16000);
   const t3 = Math.max(0, troops - 28000);
@@ -7147,8 +7063,7 @@ function computeProgressiveUpkeep(troops, cityCount, nationUpkeep = 1, diffId = 
   const distFactor = Math.min(1.28, 1 + Math.max(0, cityCount - 6) * 0.015);
   const diffMult = diffId === 0 ? 0.50 : 1.0;
   return Math.round(raw * nationUpkeep * distFactor * diffMult);
-}
-function doGrandBanquet(s) {
+}function doGrandBanquet(s) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 열 수 없습니다.' };
   const cost = 1800;
   const res = spendDayAP(s, cost, 0); if (!res.ok) return res;
@@ -7162,8 +7077,7 @@ function doGrandBanquet(s) {
   pushChronicle(s, 'court', '황실 대연회 거행! 궁정 질투·소문 진정 및 사기 고양.');
   pushLog(s, '황실 대연회(−1,800금) · 질투 −16 · 소문 −28 · 욕망 +6 · 안정 +8');
   sound.sfx('chime'); autoSave(s); return { ok: true };
-}
-function doHireMercenaries(s, cityId = null) {
+}function doHireMercenaries(s, cityId = null) {
   if (s.ended || s.battle) return { ok: false, msg: '전투 중에는 고용할 수 없습니다.' };
   const res = spendDayAP(s, 2200, 600); if (!res.ok) return res;
   const add = 1900;
@@ -7179,8 +7093,7 @@ function doHireMercenaries(s, cityId = null) {
   pushChronicle(s, 'war', `외인 용병단 +${add.toLocaleString()}명 (${c ? c.name : '본영'}) 편성.`);
   pushLog(s, `용병 +${add.toLocaleString()} (${c ? c.name : '본영'}) · 안정 −2`);
   sound.sfx('horn'); autoSave(s); return { ok: true, add };
-}
-function doUpgradeWonder(s, cid) {
+}function doUpgradeWonder(s, cid) {
   const c = s.cities[cid];
   if (!c || c.owner !== s.playerNation || !c.capital) return { ok: false, msg: '아군 수도 불가사의만 증축 가능합니다.' };
   s.wonderLevels = s.wonderLevels || {};
@@ -7197,14 +7110,12 @@ function doUpgradeWonder(s, cid) {
   pushChronicle(s, 'era', `${c.name} 불가사의 Lv.${nextLv} 증축 완료! (패시브 효과 대폭 상승)`);
   pushLog(s, `${c.name} 불가사의 Lv.${nextLv} 증축 · 금 −${cost.toLocaleString()} · 경제 +20 · 명성 +6`);
   sound.sfx('bell'); autoSave(s); return { ok: true, level: nextLv };
-}
-function doFortify(s, cid) {
+}function doFortify(s, cid) {
   const c = s.cities[cid]; if (!c || c.owner !== s.playerNation) return { ok: false, msg: '아군 거점만 가능' };
   const res = spendDayAP(s, 350, 0); if (!res.ok) return res;
   c.maxWall = Math.min(125, c.maxWall + 6); c.wall = Math.min(c.maxWall, c.wall + 24); c.loyal = clamp(c.loyal + 6);
   pushLog(s, `${c.name} 성곽 보수 · 성벽 ${c.wall}/${c.maxWall}`); sound.sfx('click'); autoSave(s); return { ok: true };
-}
-function doEnvoy(s, targetId) {
+}function doEnvoy(s, targetId) {
   const tn = s.nations[targetId]; if (!tn || !tn.alive || targetId === s.playerNation) return { ok: false, msg: '외교 불가' };
   const res = spendDayAP(s, 380, 0); if (!res.ok) return res;
   const delta = Math.round(18 + getRulerBonus(s).allure * 30);
@@ -7216,20 +7127,17 @@ function doEnvoy(s, targetId) {
     pushChronicle(s, 'court', `${NATIONS[targetId].name}의 ${h.name}와 사적 교류 해금!`);
   }
   pushLog(s, `${NATIONS[targetId].name} 사절 파견 · 관계 +${delta} (${tn.relation})`); sound.sfx('coin'); autoSave(s); return { ok: true };
-}
-function doAlliance(s, targetId) {
+}function doAlliance(s, targetId) {
   const tn = s.nations[targetId];
   if (!tn || !tn.alive || tn.ally || tn.relation < 78) return { ok: false, msg: '외교 관계 78+ 필요' };
   const res = spendDayAP(s, 450, 0); if (!res.ok) return res;
   tn.ally = true; s.prestige = clamp(s.prestige + 6);
   pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name}와 동맹 체결.`); sound.sfx('bell'); autoSave(s); return { ok: true };
-}
-function doBreakAlliance(s, targetId) {
+}function doBreakAlliance(s, targetId) {
   const tn = s.nations[targetId]; if (!tn?.ally) return { ok: false };
   tn.ally = false; tn.relation = clamp(tn.relation - 35); s.prestige = clamp(s.prestige - 8);
   pushChronicle(s, 'diplomacy', `${NATIONS[targetId].name} 동맹 파기.`); sound.sfx('scandal'); autoSave(s); return { ok: true };
-}
-function doSowDiscord(s, targetId) {
+}function doSowDiscord(s, targetId) {
   const tn = s.nations[targetId]; if (!tn || !tn.alive || targetId === s.playerNation) return { ok: false, msg: '첩보 불가' };
   const res = spendDayAP(s, 420, 0); if (!res.ok) return res;
   const cut = Math.round(Math.min(tn.troops * 0.14, 480));
@@ -7241,8 +7149,7 @@ function doSowDiscord(s, targetId) {
   pushLog(s, `${NATIONS[targetId].name} 내부 분열 공작 성공 · 적 병력 −${cut}, 상대 경계 약화!`);
   sound.sfx('scandal'); autoSave(s);
   return { ok: true, cut };
-}
-function doTruce(s, targetId) {
+}function doTruce(s, targetId) {
   const tn = s.nations[targetId]; if (!tn || !tn.alive || targetId === s.playerNation) return { ok: false, msg: '정전 불가' };
   if (tn.truceUntil > s.t) return { ok: false, msg: '이미 정전 협정 중입니다.' };
   const res = spendDayAP(s, 520, 0); if (!res.ok) return res;
@@ -7251,16 +7158,14 @@ function doTruce(s, targetId) {
   pushLog(s, `${NATIONS[targetId].name}와 4계절 정전 체결! 한쪽 전선에 집중하십시오.`);
   sound.sfx('chime'); autoSave(s);
   return { ok: true };
-}
-function revealWestFrontier(s) {
+}function revealWestFrontier(s) {
   if (!s.revealedRegions.includes('west')) {
     s.revealedRegions.push('west');
     grantAchievement(s, 'ACH_REACH_WEST');
     pushLog(s, '서방 정찰대 귀환! 러시아 · 비잔티움 · 유럽 대륙이 지도 위에 열렸다!');
     sound.sfx('bell'); autoSave(s);
   }
-}
-function resolveRaidDefense(s, mode) {
+}function resolveRaidDefense(s, mode) {
   const ra = s.raidAlert;
   if (!ra) return { ok: false, msg: '현재 반격 예고가 없습니다.' };
   if (mode === 'fortify') {
@@ -7287,9 +7192,7 @@ function resolveRaidDefense(s, mode) {
     sound.sfx('silk'); autoSave(s); return { ok: true };
   }
   return { ok: false, msg: '알 수 없는 방어 선택입니다.' };
-}
-function setTax(s, level) { if ([0, 1, 2].includes(level)) { s.tax = level; autoSave(s); } }
-function pacifyCity(s, cid, mode) {
+}function setTax(s, level) { if ([0, 1, 2].includes(level)) { s.tax = level; autoSave(s); } }function pacifyCity(s, cid, mode) {
   const c = s.cities[cid]; if (!c || c.owner !== s.playerNation) return { ok: false };
   const cost = mode === 2 ? 320 : 0;
   const res = spendDayAP(s, cost, 0); if (!res.ok) return res;
@@ -7304,8 +7207,7 @@ function pacifyCity(s, cid, mode) {
     s.heroines[c.origin].trust = clamp(s.heroines[c.origin].trust + 8);
   }
   sound.sfx('click'); autoSave(s); return { ok: true };
-}
-function applySeasonEventChoice(s, eid, choice) {
+}function applySeasonEventChoice(s, eid, choice) {
   if (choice === 'perfume') { if (s.gold < 300) return { ok: false, msg: '금 300 필요' }; s.gold -= 300; s.heroines.filter((h) => h.open).forEach((h) => { h.desire = clamp(h.desire + 8); }); s.prestige = clamp(s.prestige + 4); }
   else if (choice === 'arms') { s.nations[s.playerNation].troops += 750; s.stability = clamp(s.stability - 4); }
   else if (choice === 'tax') { s.gold += 620; }
@@ -7399,8 +7301,7 @@ function tickAI(s, diff) {
       }
     }
   }
-}
-function resolveIncomingSiege(s, choice) {
+}function resolveIncomingSiege(s, choice) {
   const inv = s.pendingInvasion || (s.modal?.type === 'incoming_siege' ? s.modal.data : null);
   s.pendingInvasion = null;
   if (!inv) { s.modal = null; return { ok: false }; }
@@ -7438,8 +7339,7 @@ function resolveIncomingSiege(s, choice) {
     pushLog(s, `수도 사수 · 병력 −${loss.toLocaleString()}`);
   }
   s.modal = null; sound.sfx('lose'); autoSave(s); return { ok: true, lost: true };
-}
-function checkEraGoals(s) {
+}function checkEraGoals(s) {
   const owned = getOwnedCities(s, s.playerNation).length;
   const lovers = s.heroines.filter((h) => h.married || h.lover).length;
   const wins = [];
@@ -7460,8 +7360,7 @@ function checkEraGoals(s) {
   if (!s.awards.includes(4) && s.collectedRelics.length >= 10) { s.awards.push(4); wins.push(ERA_GOALS[4]); }
   if (wins.length) { s.modal = { type: 'victory', goals: wins }; sound.sfx('win'); }
   if (owned === 0) { s.ended = true; s.endReason = '모든 거점을 상실했습니다.'; recordHallOfFame(s, '멸망'); s.modal = { type: 'defeat' }; sound.sfx('lose'); }
-}
-function nextSeason(s, { limitRecruits = false } = {}) {
+}function nextSeason(s, { limitRecruits = false } = {}) {
   if (s.battle || s.ended) return { ok: false };
   ensureV6State(s);
   pushRollbackSnapshot(s);
@@ -7613,8 +7512,7 @@ function nextSeason(s, { limitRecruits = false } = {}) {
 
 
 /* === engine/autoPilot.js === */
-// 제국의 혈통 V3.6 — 「군주 칙령 반자동 & 감상 오토」 의사결정 엔진
-function ensureAutopilot(s) {
+// 제국의 혈통 V3.6 — 「군주 칙령 반자동 & 감상 오토」 의사결정 엔진function ensureAutopilot(s) {
   if (!s.autopilot || typeof s.autopilot !== 'object') {
     s.autopilot = defaultAutopilot(s.playerNation || 0);
   }
@@ -7622,8 +7520,7 @@ function ensureAutopilot(s) {
     s.autopilot.pauses = defaultAutopilot(s.playerNation || 0).pauses;
   }
   return s.autopilot;
-}
-function pickBattleTactic(s) {
+}function pickBattleTactic(s) {
   const b = s.battle;
   if (!b) return '돌격';
   const ap = ensureAutopilot(s);
@@ -7694,8 +7591,7 @@ function chooseTargetHeroine(s, ap) {
   return [...openList].sort((a, b) => (a.intimacyCount - b.intimacyCount) || (b.desire - a.desire))[0];
 }
 
-// 1틱 수행: { acted: boolean, paused: boolean, reason: string, fxCmd?: string, vibrate?: boolean }
-function stepAutopilot(s) {
+// 1틱 수행: { acted: boolean, paused: boolean, reason: string, fxCmd?: string, vibrate?: boolean }function stepAutopilot(s) {
   if (!s || s.ended) return { acted: false, paused: true, reason: '캠페인 종료' };
   const ap = ensureAutopilot(s);
   if (ap.mode === 'manual') return { acted: false, paused: true, reason: '수동 모드' };
@@ -8055,16 +7951,14 @@ const ICON_PATHS = {
   rotate: '<rect x="5" y="7" width="10" height="14" rx="2"/><path d="M13 3h3a4 4 0 0 1 4 4v4m0 0l-2.5-2.5M20 11l2.5-2.5"/>',
   fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   exitFs: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-};
-function ico(name, size = 16, cls = '') {
+};function ico(name, size = 16, cls = '') {
   const path = ICON_PATHS[name] || ICON_PATHS.star;
   return `<svg class="ico ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }
 
 
 /* === ui/titleView.js === */
-// 제국의 혈통 V3.0 — 100vh 제로 스크롤 히어로 타이틀 (동방 6 · 서방 4 전 세력 대등 주인공!)
-function renderTitleView(ui) {
+// 제국의 혈통 V3.0 — 100vh 제로 스크롤 히어로 타이틀 (동방 6 · 서방 4 전 세력 대등 주인공!)function renderTitleView(ui) {
   const picked = NATIONS[ui.pickNation] || NATIONS[0];
   const heroine = HEROINES[ui.pickNation] || HEROINES[0];
   const saves = listSaves().filter((x) => !x.empty && !x.corrupt);
@@ -8091,6 +7985,7 @@ function renderTitleView(ui) {
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
       <div class="title-top-actions">
+        <button class="btn gold sm" data-act="open-tut-guide">${ico('compass', 13)} 30초 입문</button>
         <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 13)} <span class="tact-full">${esc(t('metaGallery'))}</span><span class="tact-short">갤러리</span> (${meta.nightCgs.length}/10)</button>
         <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 13)} <span class="tact-full">${esc(t('titleOpts'))}</span><span class="tact-short">설정</span></button>
         <button class="btn ghost sm" data-act="cycle-orient" title="${esc(t('orientLabel'))}: ${esc(orientLbl)}">${ico('rotate', 13)} ${esc(orientLbl)}</button>
@@ -8124,6 +8019,7 @@ function renderTitleView(ui) {
           </div>
           <div class="hero-cta-row">
             <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 16)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
+            <button class="btn ghost sm" data-act="open-tut-guide">${ico('compass', 14)} 30초 요약</button>
             ${saves.length ? `<button class="btn ghost lg continue-cta" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 15)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)}<span class="cont-when"> (${esc(saves[0].when)})</span></button>` : ''}
           </div>
         </div>
@@ -8189,16 +8085,6 @@ function renderTitleView(ui) {
 
 /* === ui/mapView.js === */
 // 제국의 혈통 V3.5 — 대유라시아 전략 지도 (보로노이 국경 · 곡선 실크로드 · 건축 성곽 마커 · 도시에 인스펙터)
-
-
-
-
-
-
-
-
-
-
 const TERRAIN_FIELD_MAP = { 평원: 'plain', 산악: 'mountain', 사막: 'desert', 설원: 'snow', 고딕성: 'gothic', 성곽: 'gothic' };
 
 // 비단길 주간선(이중 금선 + 흐르는 교역 글로우)
@@ -8471,8 +8357,7 @@ function atlasFrameSvg() {
       ${corners}
     </g>
   `;
-}
-function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = false, moveFromCity = null) {
+}function renderMapView(s, vt = { zoom: 1, panX: 0, panY: 0 }, mobileInsOpen = false, moveFromCity = null) {
   const pn = NATIONS[s.playerNation];
   const pnState = s.nations[s.playerNation];
   const sel = s.cities[s.selectedCity] || s.cities[0];
@@ -9079,8 +8964,7 @@ function ensureCanvas() {
     c.height = Math.round(r.height);
   }
   return c;
-}
-function syncBattlefieldState(opts = {}) {
+}function syncBattlefieldState(opts = {}) {
   const nextKey = opts.battleKey ?? fxAction.battleKey;
   if (nextKey && nextKey !== fxAction.battleKey) {
     fxDecals = [];
@@ -9096,8 +8980,7 @@ function syncBattlefieldState(opts = {}) {
     drawFrame(c, 0);
     if (!fxRaf) startFxLoop();
   }
-}
-function triggerBattleFx(cmd, opts = {}) {
+}function triggerBattleFx(cmd, opts = {}) {
   const c = ensureCanvas();
   if (!c) return;
   if (opts.allyColor) fxAction.allyColor = opts.allyColor;
@@ -9774,8 +9657,7 @@ function startFxLoop() {
     fxRaf = requestAnimationFrame(tick);
   };
   fxRaf = requestAnimationFrame(tick);
-}
-function stopBattleFx() {
+}function stopBattleFx() {
   if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
   fxParticles = []; fxSlashes = []; fxRings = []; fxDust = []; fxAction.timer = 0;
 }
@@ -9802,8 +9684,7 @@ function seedParticles(w, h, kind) {
     ang: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 0.05,
   }));
-}
-function syncCineFx(kind = 'embers') {
+}function syncCineFx(kind = 'embers') {
   const c = document.getElementById('cine-fx-canvas');
   if (!c) { stopCineFx(); return; }
   if (cineKind !== kind || !cinePts.length) {
@@ -9853,8 +9734,7 @@ function syncCineFx(kind = 'embers') {
     };
     cineRaf = requestAnimationFrame(loop);
   }
-}
-function stopCineFx() {
+}function stopCineFx() {
   if (cineRaf) { cancelAnimationFrame(cineRaf); cineRaf = null; }
   cinePts = [];
 }
@@ -10083,13 +9963,6 @@ function showConquest(root, s, m, preview, onReady, onExit) {
 
 /* === ui/battleView.js === */
 // 제국의 혈통 V3.0 — 키네틱 전술 전투 UI (적 의도 텔레그래프 · 12블록 붕괴 성벽 · 그리스의 불 초록 VFX!)
-
-
-
-
-
-
-
 const ORDER_LABEL = { advance: '돌격', flank: '우회', volley: '사격', siege: '공성', hold: '방진' };
 
 function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
@@ -10205,8 +10078,7 @@ function renderCastleFortressSvg(wall, maxWall, enemyColor, isCrumbled) {
       <rect x="26" y="108" width="208" height="5" rx="2.5" fill="rgba(0,0,0,0.72)"/>
       <rect x="26" y="108" width="${Math.round(ratio * 208)}" height="5" rx="2.5" fill="${breached ? '#ff6b6b' : damaged ? '#f2b84b' : '#e2bd6d'}"/>
     </svg>`;
-}
-function renderBattleView(s) {
+}function renderBattleView(s) {
   const b = s.battle;
   if (!b) {
     return `
@@ -10440,14 +10312,6 @@ function renderBattleView(s) {
 
 /* === ui/courtView.js === */
 // 제국의 혈통 V3.0 — 풀블리드 VN 궁정 · 4축 SVG 긴장도 다이아몬드 · 선물 서랍 · 19+ 밀회
-
-
-
-
-
-
-
-
 function renderTensionDiamond(h, accent) {
   // 4축: 상=욕망, 우=신뢰, 하=경계, 좌=질투 (SVG 정밀 좌표, 라벨 잘림 방지 여유폭)
   const cx = 106, cy = 74, R = 44;
@@ -10475,8 +10339,7 @@ function renderTensionDiamond(h, accent) {
       <text x="${cx}" y="${cy + R + 16}" text-anchor="middle" class="td-lbl">${esc(t('axisGuard'))} ${h.guard}</text>
       <text x="${cx - R - 8}" y="${cy + 4}" text-anchor="end" class="td-lbl">${esc(t('axisJealousy'))} ${h.jealousy}</text>
     </svg>`;
-}
-function renderCourtView(s) {
+}function renderCourtView(s) {
   const h = s.heroines[s.selectedHeroine] || s.heroines[s.playerNation];
   const tpl = HEROINES[h.id];
   const nation = NATIONS[tpl.nation];
@@ -10650,13 +10513,6 @@ function renderCourtView(s) {
 
 /* === ui/dynastyView.js === */
 // 제국의 혈통 V3.0 — 혈통 가계도(SVG) · 전리품/보물창고 · 5대 대업 · Steam 도전과제
-
-
-
-
-
-
-
 function renderBloodlineTree(s) {
   const hist = s.bloodlineHistory || [];
   const kids = s.kids || [];
@@ -10696,8 +10552,7 @@ function renderBloodlineTree(s) {
   }).join('');
 
   return `<div class="tree-scroll"><svg class="bloodline-svg" viewBox="0 0 ${totalW} ${svgH}" width="${totalW}" height="${svgH}">${rulerNodes}${kidNodes}</svg></div>`;
-}
-function renderDynastyView(s) {
+}function renderDynastyView(s) {
   const hl = getHeirloomBonus(s);
   const wb = computeWonderBonuses(s);
   const adults = s.kids.filter((k) => k.age >= 18);
@@ -10860,8 +10715,7 @@ function renderDynastyView(s) {
 
 
 /* === ui/archiveView.js === */
-// 제국의 혈통 V3.0 — 서고 · 갤러리 · 19+ CG 리플레이 · 3채널 오디오 믹서 · 5턴 되감기 · 저장/복원
-function renderArchiveView(s) {
+// 제국의 혈통 V3.0 — 서고 · 갤러리 · 19+ CG 리플레이 · 3채널 오디오 믹서 · 5턴 되감기 · 저장/복원function renderArchiveView(s) {
   const saves = listSaves();
   const meta = loadMeta();
   const metSet = new Set([...(s.gallery.heroinesMet || []), ...meta.heroinesMet]);
@@ -11052,18 +10906,6 @@ function renderArchiveView(s) {
 
 /* === ui/modals.js === */
 // 제국의 혈통 V3.0 — 반응형 시네마틱 모달 (전리품 언박싱 · 19+ 암전 침전 · 밀당 · 도장 연출 · 스캔들)
-
-
-
-
-
-
-
-
-
-
-
-
 const COURT_MOTIF_FX = {
   0: 'fx-candles', 1: 'fx-embers', 2: 'fx-sparks', 3: 'fx-rain', 4: 'fx-steam',
   5: 'fx-incense', 6: 'fx-snow', 7: 'fx-petals', 8: 'fx-storm', 9: 'fx-moonlight',
@@ -11118,8 +10960,7 @@ function deltaPills(deltas = {}) {
     const good = (k === 'guard' || k === 'jealousy' || k === 'scandal') ? v < 0 : v > 0;
     return `<span class="dpill ${good ? 'good' : 'bad'}">${lbl[k] || k} ${v > 0 ? '+' : ''}${v}</span>`;
   }).join('');
-}
-function renderModalOverlay(s) {
+}function renderModalOverlay(s) {
   const m = s.modal;
   if (!m) return '';
 
@@ -11780,6 +11621,11 @@ function renderModalOverlay(s) {
     </div>`;
   }
 
+  // 9.75 30초 빠른 입문 요약 모달
+  if (m.type === 'quick_guide') {
+    return renderQuickGuideModal(!!m.isTitle);
+  }
+
   // 9.8 단축키 & 핵심 공략 가이드 모달
   if (m.type === 'help') {
     return `
@@ -11791,6 +11637,10 @@ function renderModalOverlay(s) {
             <h2>${esc(t('helpTitle'))}</h2>
           </div>
           <button class="btn ghost sm" data-act="close-modal">${ico('close', 14)} 닫기</button>
+        </div>
+        <div class="tut-help-actions">
+          <button class="btn gold sm" data-act="restart-tut">${ico('compass', 14)} 단계별 튜토리얼 다시 시작</button>
+          <button class="btn ghost sm" data-act="open-tut-guide">${ico('scroll', 14)} 30초 그림 요약 보기</button>
         </div>
         <div class="mixer-row" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(226,189,109,0.22);flex-wrap:wrap;gap:6px;">
           <label style="font-size:12px;color:var(--gold-soft);font-weight:700;">${ico('rotate', 13)} ${esc(t('orientLabel'))}</label>
@@ -11871,33 +11721,349 @@ function renderModalOverlay(s) {
 }
 
 
+/* === ui/tutorial.js === */
+// 제국의 혈통 V7.3 — 비차단 인터랙티브 튜토리얼 (6단계 하이라이트 워크스루 + 30초 그림 요약 모달)
+const TUT_TOTAL = 6;
+function ensureTutState(s) {
+  if (!s) return null;
+  if (!s.tut || typeof s.tut !== 'object') {
+    s.tut = { active: false, step: 0, done: true, rewarded: false, recruited: false, talked: false, wallBroken: false };
+  }
+  return s.tut;
+}
+function resetTutorial(s, active = true) {
+  if (!s) return;
+  s.tut = { active, step: 0, done: !active, rewarded: !!s.tut?.rewarded, recruited: false, talked: false, wallBroken: false };
+  s.coachStep = active ? 0 : 3;
+}
+
+function finishTutorial(s) {
+  const t = ensureTutState(s);
+  if (!t || t.done) return '';
+  t.done = true;
+  t.active = false;
+  t.step = TUT_TOTAL;
+  s.coachStep = 3;
+  if (!t.rewarded) {
+    t.rewarded = true;
+    s.gold += 400;
+    s.food += 400;
+    return '입문 6단계 완료! 지원 보상 금 +400 · 군량 +400 지급!';
+  }
+  return '입문 가이드를 마쳤습니다. 자유롭게 정복을 이어가십시오!';
+}
+
+// 실제 플레이어 행동에 반응해 단계 자동 진행 (클릭 차단 없음!)
+function onTutAction(s, act, extra = {}) {
+  const t = ensureTutState(s);
+  if (!t || !t.active || t.done) return '';
+
+  if (act === 'recruit' || act === 'recruit-unit') {
+    t.recruited = true;
+    if (t.step === 0) {
+      const targets = getAttackableTargets(s, s.playerNation);
+      const isAtkSel = targets.some((x) => x.city.id === s.selectedCity);
+      t.step = isAtkSel ? 2 : 1;
+    }
+    return '';
+  }
+  if (act === 'select-city') {
+    const targets = getAttackableTargets(s, s.playerNation);
+    if (t.step <= 1 && targets.some((x) => x.city.id === s.selectedCity)) {
+      t.step = 2;
+    }
+    return '';
+  }
+  if (act === 'start-battle') {
+    if (t.step <= 2) {
+      t.step = 3;
+      s.coachStep = Math.max(s.coachStep || 0, 1);
+    }
+    return '';
+  }
+  if (act === 'tactic' && s.battle) {
+    if (s.battle.mode === 'field' || s.battle.wall <= 45) t.wallBroken = true;
+    return '';
+  }
+  if (act === 'battle-end' || act === 'capture-pact' || act === 'retreat' || act === 'close-report') {
+    if (t.step <= 3) {
+      t.step = 4;
+      s.coachStep = Math.max(s.coachStep || 0, 2);
+    }
+    return '';
+  }
+  if (act === 'go-tab' && extra.tab === 'court' && t.step >= 3 && t.step <= 4) {
+    t.step = 5;
+    s.coachStep = Math.max(s.coachStep || 0, 2);
+    return '';
+  }
+  if (act === 'report-heroine' && t.step <= 4) {
+    t.step = 5;
+    s.coachStep = Math.max(s.coachStep || 0, 2);
+    return '';
+  }
+  if (act === 'talk' || act === 'feast' || act === 'bribe' || act === 'gift') {
+    t.talked = true;
+    if (t.step >= 4) return finishTutorial(s);
+  }
+  if (act === 'next-season' && (t.step >= 4 || t.talked)) {
+    return finishTutorial(s);
+  }
+  return '';
+}
+function getTutorialGuide(s) {
+  const t = ensureTutState(s);
+  if (!t || !t.active || t.done || s.autopilot?.mode !== 'manual') return null;
+
+  const targets = getAttackableTargets(s, s.playerNation);
+  const isAtkSel = targets.some((x) => x.city.id === s.selectedCity);
+  const step = (t.step === 1 && isAtkSel) ? 2 : (t.step === 4 && s.activeTab === 'court') ? 5 : t.step;
+
+  if (step === 0) {
+    return {
+      step: 0, badge: '1 / 6 내정',
+      title: '징병으로 병력 준비',
+      body: '하단 [징병]을 눌러 병력을 먼저 늘려 보십시오.',
+      selector: '[data-act="recruit"]',
+    };
+  }
+  if (step === 1) {
+    if (s.activeTab !== 'map') {
+      return {
+        step: 1, badge: '2 / 6 지도',
+        title: '지도로 이동',
+        body: '[지도] 탭으로 돌아와 적 거점을 고르십시오.',
+        selector: '[data-act="go-tab"][data-tab="map"]',
+      };
+    }
+    return {
+      step: 1, badge: '2 / 6 목표',
+      title: '공격할 적 거점 선택',
+      body: '지도 상단 [출정 후보] 또는 붉은 화살표 거점을 눌러 보십시오.',
+      selector: '.target-strip .tgt-chip',
+    };
+  }
+  if (step === 2) {
+    if (s.activeTab !== 'map') {
+      return {
+        step: 2, badge: '3 / 6 출정',
+        title: '지도로 이동',
+        body: '[지도] 탭에서 고른 적 거점으로 출정할 수 있습니다.',
+        selector: '[data-act="go-tab"][data-tab="map"]',
+      };
+    }
+    if (!isAtkSel) {
+      return {
+        step: 2, badge: '3 / 6 목표',
+        title: '인접 적 거점 선택',
+        body: '먼저 [출정 후보]에서 공격할 적 거점을 하나 선택하십시오.',
+        selector: '.target-strip .tgt-chip',
+      };
+    }
+    return {
+      step: 2, badge: '3 / 6 출정',
+      title: '첫 출정 시작!',
+      body: '붉은 [출정] 버튼을 눌러 전투를 시작하십시오.',
+      selector: '[data-act="start-battle"]',
+    };
+  }
+  if (step === 3) {
+    if (s.activeTab !== 'battle' || !s.battle) {
+      if (s.battle) {
+        return {
+          step: 3, badge: '4 / 6 전투',
+          title: '전장으로 복귀',
+          body: '[전투] 탭으로 돌아와 교전을 이어가십시오.',
+          selector: '[data-act="go-tab"][data-tab="battle"]',
+        };
+      }
+      return {
+        step: 4, badge: '5 / 6 궁정',
+        title: '밤의 궁정으로 이동',
+        body: '[밤의 궁정]을 눌러 여인을 만나 보십시오.',
+        selector: s.activeTab === 'map' ? '.night-cta' : '[data-act="go-tab"][data-tab="court"]',
+      };
+    }
+    const b = s.battle;
+    const isField = b.mode === 'field' || !b.maxWall || b.wall <= 0;
+    if (!isField && b.wall > 40) {
+      return {
+        step: 3, badge: '4 / 6 공성',
+        title: `성벽(${b.wall})을 먼저 허무십시오`,
+        body: '[화공·공성 (R)]으로 성벽을 40 이하로 낮추면 피해가 크게 늘어납니다.',
+        selector: '[data-act="tactic"][data-cmd="공성"]',
+      };
+    }
+    if (!b.ultUsed && (b.spirit || 0) >= 100) {
+      return {
+        step: 3, badge: '4 / 6 필살',
+        title: '투지 100% — 필살기 해방!',
+        body: '빛나는 [필살기 (V)] 버튼으로 전황을 가르십시오!',
+        selector: '[data-act="tactic"][data-cmd="필살기"]',
+      };
+    }
+    return {
+      step: 3, badge: isField ? '4 / 6 야전' : '4 / 6 상성',
+      title: `적 예고 [${b.nextIntent?.cmd || '방어'}] 대응`,
+      body: '[유리▲] 전술을 고르거나 3열 진형을 조정해 싸워 보십시오.',
+      selector: '.tactic-btn.t-win',
+      fallbackSelector: '[data-act="tactic"][data-cmd="화살"]',
+    };
+  }
+  if (step === 4) {
+    return {
+      step: 4, badge: '5 / 6 궁정',
+      title: '밤의 궁정으로 이동',
+      body: '[궁정]을 눌러 여인과 접견하면 입문 보상(금+400·군량+400)!',
+      selector: s.activeTab === 'map' ? '.night-cta' : '[data-act="go-tab"][data-tab="court"]',
+    };
+  }
+  if (s.activeTab !== 'court') {
+    return {
+      step: 5, badge: '6 / 6 인연',
+      title: '궁정 탭 열기',
+      body: '[궁정] 탭에서 여인을 만나 입문 보상을 받아 보십시오.',
+      selector: '[data-act="go-tab"][data-tab="court"]',
+    };
+  }
+  const selH = s.heroines[s.selectedHeroine];
+  if (!selH?.open || selH.estranged) {
+    return {
+      step: 5, badge: '6 / 6 인연',
+      title: '열린 여인 선택',
+      body: '목록에서 봉인되지 않은 여인을 먼저 눌러 보십시오.',
+      selector: '.roster-card:not(.locked)',
+    };
+  }
+  if (s.nightAP <= 0) {
+    return {
+      step: 5, badge: '6 / 6 계절',
+      title: '다음 계절로 넘기기',
+      body: '오늘 밤 행동력을 썼습니다. [다음 계절]로 넘기면 입문이 완료됩니다!',
+      selector: '[data-act="next-season"]',
+    };
+  }
+  return {
+    step: 5, badge: '6 / 6 인연',
+    title: `${selH.name}에게 심야 접견`,
+    body: '[심야 접견]으로 욕망·신뢰를 올리면 19+ 침전이 열립니다. (보상 금+400·군량+400)',
+    selector: '[data-act="talk"]',
+  };
+}
+function renderTutorialStrip(s) {
+  const g = getTutorialGuide(s);
+  if (!g) return '';
+  const dots = Array.from({ length: TUT_TOTAL }, (_, i) => (
+    `<i class="tut-dot ${i < g.step ? 'done' : i === g.step ? 'now' : ''}"></i>`
+  )).join('');
+  return `
+    <div class="tut-strip" role="region" aria-label="입문 튜토리얼 안내">
+      <div class="tut-left">
+        <span class="tut-badge">${g.badge}</span>
+        <div class="tut-copy">
+          <strong>${g.title}</strong>
+          <span>${g.body}</span>
+        </div>
+      </div>
+      <div class="tut-right">
+        <div class="tut-dots" aria-hidden="true">${dots}</div>
+        <button class="mini-pill" data-act="tut-locate" title="강조된 버튼으로 이동">위치</button>
+        <button class="mini-pill" data-act="open-tut-guide">요약</button>
+        <button class="mini-pill dim" data-act="skip-tut">건너뛰기</button>
+      </div>
+    </div>`;
+}
+function applyTutorialSpotlight(s) {
+  document.querySelectorAll('.tut-target-glow').forEach((el) => {
+    el.classList.remove('tut-target-glow');
+  });
+  if (!s || s.modal) return;
+  const g = getTutorialGuide(s);
+  if (!g || !g.selector) return;
+  const target = document.querySelector(g.selector) || (g.fallbackSelector ? document.querySelector(g.fallbackSelector) : null);
+  if (target && !target.disabled) {
+    target.classList.add('tut-target-glow');
+  }
+}
+function locateTutorialTarget(s) {
+  const g = getTutorialGuide(s);
+  if (!g) return false;
+  const target = document.querySelector(g.selector) || (g.fallbackSelector ? document.querySelector(g.fallbackSelector) : null);
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  target.classList.remove('tut-target-glow');
+  void target.offsetWidth;
+  target.classList.add('tut-target-glow');
+  return true;
+}
+function renderQuickGuideModal(isTitle = false) {
+  return `
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="30초 빠른 입문 가이드">
+    <div class="cine-modal glass-4 quick-guide-modal">
+      <div class="mg-head">
+        <div>
+          <span class="cm-kicker">${ico('compass', 13)} 처음 오신 군주님을 위한 핵심 요약</span>
+          <h2>30초 만에 익히는 제국의 혈통</h2>
+        </div>
+        <button class="btn ghost sm" data-act="close-tut-guide">${ico('close', 14)} 닫기</button>
+      </div>
+
+      <div class="qg-grid">
+        <article class="qg-card">
+          <div class="qg-num">01</div>
+          <h3>낮 · 영토 정복</h3>
+          <p class="qg-lead">돈·식량으로 군사를 모아 대륙을 넓힙니다.</p>
+          <ol>
+            <li><strong>징병</strong>·도시 <strong>특화</strong>로 병력을 키웁니다.</li>
+            <li>붉은 화살표(<strong>출정 후보</strong>) 거점을 눌러 <strong>출정</strong>합니다.</li>
+            <li>공성전은 <strong>공성(R)</strong>으로 성벽을 40 이하로 허문 뒤 <strong>유리▲</strong>·<strong>3열 진형</strong>·<strong>필살기(V)</strong>를 씁니다.</li>
+          </ol>
+        </article>
+
+        <article class="qg-card rose">
+          <div class="qg-num">02</div>
+          <h3>밤 · 궁정과 19+ 인연</h3>
+          <p class="qg-lead">정복한 나라의 여인과 밤의 밀회를 즐깁니다.</p>
+          <ol>
+            <li><strong>심야 접견·선물</strong>로 <strong>욕망·신뢰</strong>를 올리고 <strong>경계</strong>를 낮춥니다.</li>
+            <li>최애 선물은 효과 <strong>1.8배</strong>, 조건 달성 시 <strong>제2/3막 서사·19+ 침전</strong>이 열립니다.</li>
+            <li>혼인·연인 관계에서 <strong>후계자</strong>를 얻어 왕조를 잇습니다.</li>
+          </ol>
+        </article>
+
+        <article class="qg-card gold">
+          <div class="qg-num">03</div>
+          <h3>성장 · 칙령 오토</h3>
+          <p class="qg-lead">깊은 전략과 두 손 놓는 감상을 함께 지원합니다.</p>
+          <ol>
+            <li>전투 승리로 <strong>교리(Doctrine)</strong>·<strong>장수 Lv.1~5</strong>·<strong>권역 패권 세트</strong>가 해금됩니다.</li>
+            <li>상단 <strong>[칙령]</strong>(<code>P</code>)을 켜면 내정·전투가 반자동으로 돌아갑니다.</li>
+            <li><strong>수도 함락·19+ 침전·위기</strong> 순간에만 멈춰 직접 선택할 수 있습니다!</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="qg-tip">
+        <strong>한눈에 보는 상단 자원</strong> ·
+        <span><b>금</b>: 징병·보수·선물</span> ·
+        <span><b>식량</b>: 출정·병력 유지</span> ·
+        <span><b>행동력</b>: 낮(전쟁·내정) / 밤(궁정)</span>
+      </div>
+
+      <div class="qg-actions">
+        ${isTitle
+          ? `<button class="btn gold lg pulse-btn" data-act="start-tut-walk">${ico('battle', 15)} 직접 따라하기 시작 (보상 금+400·군량+400)</button>
+             <button class="btn ghost lg" data-act="close-tut-guide">타이틀로 돌아가기</button>`
+          : `<button class="btn gold lg" data-act="restart-tut">${ico('compass', 15)} 단계별 하이라이트 다시 시작</button>
+             <button class="btn ghost lg" data-act="close-tut-guide">바로 계속 플레이</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+
 /* === main.js === */
 // 제국의 혈통 V3.0 — 메인 컨트롤러 (이벤트 위임 · 타이프라이터 · 줌/팬 · 핫키 · 5턴 되감기 · 90초 코치마크)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 let S = null;
 let conquest = null;
 const UI = {
@@ -11908,6 +12074,7 @@ const UI = {
   showTitleOpts: false,
   favoriteTitleCg: loadMeta().favoriteTitleCg ?? null,
   showMetaGallery: false,
+  showQuickGuide: false,
   metaReplay: null, // { heroineId, step, style }
   helpReturnModal: null, // P0-2 모달 보호 스택
   ageConfirmed: (typeof localStorage !== 'undefined' && localStorage.getItem('bloodline_v3_age_ok') === '1'),
@@ -12100,7 +12267,8 @@ function renderApp() {
   if (!S) {
     const titleModal = UI.metaReplay
       ? renderModalOverlay({ modal: { type: 'night', heroineId: UI.metaReplay.heroineId, step: UI.metaReplay.step, style: UI.metaReplay.style, replay: true }, heroines: Array.from({ length: 10 }, (_, i) => ({ id: i })), cities: [] })
-      : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : '');
+      : (UI.showQuickGuide ? renderModalOverlay({ modal: { type: 'quick_guide', isTitle: true }, heroines: [], cities: [] })
+      : (UI.showMetaGallery ? renderModalOverlay({ modal: { type: 'meta_gallery', meta: loadMeta() }, heroines: [], cities: [] }) : ''));
     document.body.style.overflow = titleModal ? 'hidden' : '';
     document.documentElement.style.overflow = titleModal ? 'hidden' : '';
     document.body.classList.toggle('has-modal', Boolean(titleModal));
@@ -12118,7 +12286,7 @@ function renderApp() {
   const coach = coachText();
   const courtReady = S.nightAP > 0 && S.heroines.some((h) => h.open && !h.estranged && (h.desire >= 52 || h.jealousy >= 55));
   const hasUnequippedWp = !S.equippedWeapon && S.relics.some((id) => id.startsWith('wp_'));
-  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine')) tEl.textContent = ''; }
+  if (S.modal) { const tEl = document.getElementById('toast'); if (tEl && (S.modal.type === 'diplomacy' || S.modal.type === 'help' || S.modal.type === 'night' || S.modal.type === 'battle_report' || S.modal.type === 'doctrine' || S.modal.type === 'quick_guide')) tEl.textContent = ''; }
 
   const body = S.activeTab === 'map' ? renderMapView(S, UI.mapVT, UI.mobileInsOpen, UI.moveFromCity)
     : S.activeTab === 'battle' ? renderBattleView(S)
@@ -12158,10 +12326,10 @@ function renderApp() {
       </nav>
 
       <div class="hud-stats">
-        <span class="hstat gold">${ico('gold', 13)} ${S.gold.toLocaleString()}</span>
-        <span class="hstat">${ico('food', 13)} ${S.food.toLocaleString()}</span>
-        <span class="hstat">${ico('troops', 13)} ${pnState.troops.toLocaleString()}</span>
-        <span class="hstat ap">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
+        <span class="hstat gold" title="금: 징병 · 성곽 보수 · 여인 선물에 사용">${ico('gold', 13)} ${S.gold.toLocaleString()}</span>
+        <span class="hstat" title="식량(군량): 출정 및 병력 유지에 사용">${ico('food', 13)} ${S.food.toLocaleString()}</span>
+        <span class="hstat" title="주둔 병력: 공성 · 수성 전투 전력">${ico('troops', 13)} ${pnState.troops.toLocaleString()}</span>
+        <span class="hstat ap" title="행동력: 낮(전쟁·내정) · 밤(궁정 접견·밀회)">${ico('day', 12)} ${S.dayAP} · ${ico('night', 12)} ${S.nightAP}</span>
         ${(() => {
           const ap = ensureAutopilot(S);
           const lbl = ap.mode === 'manual' ? t('apManual') : ap.mode === 'decree' ? `${t('apDecree')}${apPaused ? ' ⏸' : ' ▶'}` : `${t('apWatch')}${apPaused ? ' ⏸' : ' ▶'}`;
@@ -12172,7 +12340,7 @@ function renderApp() {
       </div>
     </header>
 
-    ${coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : ''}
+    ${renderTutorialStrip(S) || (coach ? `<div class="coach-bar"><span>${coach}</span><button class="mini-pill" data-act="skip-coach">${esc(t('skipCoach'))}</button></div>` : '')}
     ${(() => {
       const ap = ensureAutopilot(S);
       if (ap.mode !== 'watch' && ap.mode !== 'decree') return '';
@@ -12233,6 +12401,7 @@ function renderApp() {
   const cineHost = document.querySelector('[data-cine-fx]');
   if (cineHost) syncCineFx(cineHost.getAttribute('data-cine-fx') || 'embers');
   else stopCineFx();
+  applyTutorialSpotlight(S);
 }
 
 function triggerCurrentBattleFx(cmd) {
@@ -12362,8 +12531,22 @@ function handleAction(el) {
   if (act === 'pick-diff') { UI.pickDiff = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
   if (act === 'toggle-title-opts') { UI.showTitleOpts = !UI.showTitleOpts; renderApp(); return; }
   if (act === 'toggle-audio' && !S) { sound.setEnabled(!sound.enabled); renderApp(); return; }
-  if (act === 'open-meta-gallery') { UI.showMetaGallery = true; renderApp(); return; }
+  if (act === 'open-meta-gallery') { UI.showMetaGallery = true; UI.showQuickGuide = false; renderApp(); return; }
   if (act === 'close-meta-gallery') { UI.showMetaGallery = false; UI.metaReplay = null; renderApp(); return; }
+  if (act === 'open-tut-guide' && !S) { UI.showQuickGuide = true; UI.showMetaGallery = false; sound.sfx('click'); renderApp(); return; }
+  if (act === 'close-tut-guide' && !S) { UI.showQuickGuide = false; renderApp(); return; }
+  if (act === 'start-tut-walk' && !S) {
+    backupAutoSave();
+    const inp = document.getElementById('inp-ruler');
+    const name = inp ? inp.value.trim() : UI.rulerInput;
+    S = ensureV6State(createInitialState(UI.pickNation, UI.pickDiff, name));
+    resetTutorial(S, true);
+    UI.showQuickGuide = false; UI.showMetaGallery = false; UI.metaReplay = null; UI.helpReturnModal = null; UI.mobileInsOpen = false; UI.moveFromCity = null;
+    UI.mapVT = { zoom: 1, panX: 0, panY: 0 };
+    sound.sfx('bell');
+    toast('입문 가이드 시작! 황금 테두리 버튼을 따라 누르시면 금+400·군량+400 보상!');
+    saveWarn(autoSave(S)); renderApp(); return;
+  }
   if (act === 'replay-cg' && !S) { UI.metaReplay = { heroineId: Number(el.dataset.id), step: 0, style: 'tender' }; sound.sfx('night'); renderApp(); return; }
   if (act === 'night-pick' && !S && UI.metaReplay) { UI.metaReplay = { ...UI.metaReplay, step: 1, style: el.dataset.style }; sound.sfx('silk'); renderApp(); return; }
   if (act === 'close-modal' && !S) { UI.metaReplay = null; renderApp(); return; }
@@ -12451,12 +12634,18 @@ function handleAction(el) {
   if (act === 'capital-fall-next') { proceedAfterCapitalFall(S); renderApp(); scheduleAutopilot(); return; }
   if (act === 'siege-pick') { const r = resolveIncomingSiege(S, el.dataset.choice); if (!r.ok && r.msg) toast(r.msg); renderApp(); scheduleAutopilot(); return; }
   if (act === 'youth-pick') { resolveHeirYouthEvent(S, Number(el.dataset.kid), Number(el.dataset.age), el.dataset.pick); renderApp(); scheduleAutopilot(); return; }
-  if (act === 'skip-coach') { S.coachStep = 3; renderApp(); return; }
+  if (act === 'skip-coach') { S.coachStep = 3; if (S.tut) { S.tut.active = false; S.tut.done = true; } saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'skip-tut') { resetTutorial(S, false); toast('튜토리얼을 건너뛰었습니다. 상단 [?]에서 언제든 다시 볼 수 있습니다.'); saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'restart-tut') { resetTutorial(S, true); S.modal = null; UI.helpReturnModal = null; S.activeTab = 'map'; toast('단계별 튜토리얼을 처음부터 시작합니다!'); saveWarn(autoSave(S)); renderApp(); return; }
+  if (act === 'open-tut-guide') { UI.helpReturnModal = null; S.modal = { type: 'quick_guide', isTitle: false }; sound.sfx('click'); renderApp(); return; }
+  if (act === 'close-tut-guide') { S.modal = null; renderApp(); return; }
+  if (act === 'tut-locate') { if (!locateTutorialTarget(S)) toast('현재 화면의 안내 버튼이 보이지 않습니다.'); return; }
   if (act === 'go-tab') {
     if (S.activeTab === 'battle' && el.dataset.tab !== 'battle') stopBattleFx();
     if (el.dataset.tab !== 'map') UI.moveFromCity = null;
     S.activeTab = el.dataset.tab;
     if (el.dataset.tab === 'court') S.courtUnread = 0;
+    onTutAction(S, 'go-tab', { tab: S.activeTab });
     sound.sfx('click'); renderApp(); return;
   }
   if (act === 'toggle-ins') { UI.mobileInsOpen = !UI.mobileInsOpen; renderApp(); return; }
@@ -12465,7 +12654,7 @@ function handleAction(el) {
     clampPan(); updateMapTransformDom(); sound.sfx('click'); return;
   }
   if (act === 'archive-sub') { S.archiveSub = el.dataset.sub; renderApp(); return; }
-  if (act === 'select-city') { UI.moveFromCity = null; S.selectedCity = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
+  if (act === 'select-city') { UI.moveFromCity = null; S.selectedCity = Number(el.dataset.id); onTutAction(S, 'select-city'); sound.sfx('click'); renderApp(); return; }
   if (act === 'start-move') { UI.moveFromCity = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
   if (act === 'cancel-move') { UI.moveFromCity = null; renderApp(); return; }
   if (act === 'move-to') {
@@ -12486,9 +12675,10 @@ function handleAction(el) {
     else UI.mapVT.zoom = Math.max(1, Math.min(3.6, UI.mapVT.zoom + (dir === 'in' ? 0.35 : -0.35)));
     clampPan(); updateMapTransformDom(); return;
   }
-  if (act === 'recruit') { const r = doRecruit(S, S.selectedCity); toast(r.ok ? `징병 완료 +${r.add}명` : r.msg); renderApp(); return; }
+  if (act === 'recruit') { const r = doRecruit(S, S.selectedCity); if (r.ok) onTutAction(S, 'recruit'); toast(r.ok ? `징병 완료 +${r.add}명` : r.msg); renderApp(); return; }
   if (act === 'recruit-unit') {
     const r = doRecruitUnit(S, Number(el.dataset.id), el.dataset.unit);
+    if (r.ok) onTutAction(S, 'recruit-unit');
     toast(r.ok ? `${r.label} +${r.add} 징병 완료` : r.msg);
     renderApp(); return;
   }
@@ -12565,7 +12755,7 @@ function handleAction(el) {
     if (!r.ok && r.msg) toast(r.msg);
     renderApp(); return;
   }
-  if (act === 'start-battle') { UI.moveFromCity = null; const r = startBattle(S, Number(el.dataset.id)); if (r.ok) sound.sfx('horn'); else toast(r.msg); renderApp(); return; }
+  if (act === 'start-battle') { UI.moveFromCity = null; const r = startBattle(S, Number(el.dataset.id)); if (r.ok) { onTutAction(S, 'start-battle'); sound.sfx('horn'); } else toast(r.msg); renderApp(); return; }
   if (act === 'battle-speed') { S.battleSpeed = S.battleSpeed === 2 ? 1 : 2; renderApp(); return; }
   if (act === 'set-formation') {
     const r = applyFormation(S, el.dataset.preset);
@@ -12618,6 +12808,8 @@ function handleAction(el) {
     }
     const r = executeTactic(S, cmd);
     if (!r.ok && r.msg) toast(r.msg);
+    else if (S.battle) onTutAction(S, 'tactic', { cmd });
+    else onTutAction(S, 'battle-end');
     renderApp();
     triggerCurrentBattleFx(cmd);
     return;
@@ -12635,38 +12827,41 @@ function handleAction(el) {
     }
     return;
   }
-  if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); renderApp(); return; }
+  if (act === 'retreat') { stopBattleFx(); sound.setBattleIntensity(false); retreatBattle(S); onTutAction(S, 'retreat'); renderApp(); return; }
   if (act === 'report-gen') { resolveGeneralFate(S, el.dataset.choice, { stayOnReport: true }); renderApp(); return; }
-  if (act === 'report-heroine') { openHeroineFromReport(S); renderApp(); return; }
+  if (act === 'report-heroine') { openHeroineFromReport(S); onTutAction(S, 'report-heroine'); renderApp(); return; }
   if (act === 'report-next-front') {
     S.modal = null;
     S.activeTab = 'map';
+    onTutAction(S, 'close-report');
     const next = getAttackableTargets(S, S.playerNation)[0];
     if (next) { S.selectedCity = next.city.id; toast(`다음 전선: ${next.city.name}`); }
     saveWarn(autoSave(S)); renderApp(); return;
   }
-  if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
+  if (act === 'close-report') { S.modal = null; S.activeTab = 'map'; onTutAction(S, 'close-report'); saveWarn(autoSave(S)); renderApp(); scheduleAutopilot(); return; }
   if (act === 'next-season') {
     UI.moveFromCity = null;
     const ns = nextSeason(S);
+    const tt = onTutAction(S, 'next-season');
     const L = S.lastLedger;
     const mDone = ns?.missionsDone?.length ? ` · ★ 임무 완료(${ns.missionsDone.map((m) => m.title).join(', ')})` : '';
-    if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}${mDone}`);
+    if (tt) toast(tt);
+    else if (L) toast(`결산 · 세수 +${L.revenue.toLocaleString()} / 수확 +${L.harvest.toLocaleString()} / 유지 −${L.upkeep.toLocaleString()} / 충원 +${L.recruits}${L.techGain ? ` / 군략 +${L.techGain}` : ''}${L.winterPenalty ? ` / 혹한 −${L.winterPenalty}` : ''}${mDone}`);
     renderApp(); return;
   }
 
   // 궁정 액션
   if (act === 'select-heroine') { S.selectedHeroine = Number(el.dataset.id); sound.sfx('click'); renderApp(); return; }
-  if (act === 'talk') { const r = talkHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
-  if (act === 'feast') { const r = feastHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
-  if (act === 'bribe') { const r = bribeHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
+  if (act === 'talk') { const r = talkHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'talk'); if (tt) toast(tt); } renderApp(); return; }
+  if (act === 'feast') { const r = feastHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'feast'); if (tt) toast(tt); } renderApp(); return; }
+  if (act === 'bribe') { const r = bribeHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'bribe'); if (tt) toast(tt); } renderApp(); return; }
   if (act === 'night') { const r = enterNightChamber(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'marry') { const r = marryHeroine(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'conceive') { const r = conceiveHeir(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'start-arc') { const r = startHeroineArc(S, Number(el.dataset.id)); if (!r.ok) toast(r.msg); renderApp(); return; }
   if (act === 'arc-pick') { resolveHeroineArc(S, Number(el.dataset.hid), el.dataset.pick); renderApp(); return; }
   if (act === 'general-fate') { resolveGeneralFate(S, el.dataset.choice); renderApp(); return; }
-  if (act === 'gift') { const r = giftHeroine(S, Number(el.dataset.hid), el.dataset.rid); if (!r.ok) toast(r.msg); renderApp(); return; }
+  if (act === 'gift') { const r = giftHeroine(S, Number(el.dataset.hid), el.dataset.rid); if (!r.ok) toast(r.msg); else { const tt = onTutAction(S, 'gift'); if (tt) toast(tt); } renderApp(); return; }
 
   // 보물창고 / 혈통
   if (act === 'equip-weapon') { const r = equipWeapon(S, el.dataset.id); toast(r.ok ? '병기 장착 완료!' : r.msg); renderApp(); return; }
@@ -12680,6 +12875,7 @@ function handleAction(el) {
   if (act === 'capture-pact' && S.modal?.type === 'capture' && Number(el.dataset.hid) === S.modal.heroineId) {
     stopApTimer();
     resolveCapturePact(S, S.modal.heroineId, el.dataset.choice);
+    onTutAction(S, 'capture-pact');
     renderApp(); scheduleAutopilot(); return;
   }
   if (act === 'gate-pick') { resolveGateChoice(S, el.dataset.choice); renderApp(); return; }

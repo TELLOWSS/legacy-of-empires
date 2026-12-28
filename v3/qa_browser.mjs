@@ -58,10 +58,17 @@ try {
   await cdp.click('[data-act="pick-nation"][data-id="7"]'); // 비잔티움
   await cdp.shot('02_title_west');
 
+  // 1.5 Quick 30-second Tutorial Guide modal from Title
+  await cdp.click('[data-act="open-tut-guide"]');
+  await cdp.shot('tut_00_quick_guide', 250);
+  assert.equal(await cdp.overflow(), false, 'Quick guide overflow on desktop');
+  await cdp.click('[data-act="close-tut-guide"]');
+
   // Switch back to East (고려) to verify Fog-of-War first
   await cdp.click('[data-act="title-region"][data-region="east"]');
   await cdp.click('[data-act="pick-nation"][data-id="0"]');
   await cdp.click('[data-act="start-game"]');
+  assert.equal(await cdp.eval('!!document.querySelector(".tut-strip") && !!document.querySelector(".tut-target-glow")'), true, 'Tutorial strip + spotlight missing on new game');
   await cdp.shot('03_map_fog');
   await cdp.checkAudio('map');
 
@@ -115,9 +122,9 @@ try {
   await cdp.click('[data-act="talk"]', 450);
   await cdp.shot('06b_court_banter_cinematic', 380);
   await cdp.checkAudio('court');
-  await cdp.click('[data-act="banter-pick"][data-pick="a"]', 420);
-  await cdp.shot('06c_court_banter_reaction', 320);
+  await cdp.click('[data-act="banter-pick"][data-pick="a"]', 100);
   await cdp.checkAudio('court', 'h0_talk_a');
+  await cdp.shot('06c_court_banter_reaction', 320);
   await cdp.click('[data-act="close-modal"]');
 
   // 5. Loot Unboxing cinematic
@@ -182,6 +189,18 @@ try {
   await cdp.click('[data-act="toggle-ins"]');
   await cdp.shot('13_mobile_map_expanded', 240);
   await cdp.click('[data-act="toggle-ins"]');
+
+  // Mobile Tutorial restart & layout check
+  await cdp.click('[data-act="open-help"]');
+  await cdp.click('[data-act="restart-tut"]');
+  await cdp.shot('tut_01_mobile_strip', 260);
+  assert.equal(await cdp.overflow(), false, 'Tutorial strip overflow on mobile 390px');
+  await cdp.click('[data-act="open-tut-guide"]');
+  await cdp.shot('tut_02_mobile_guide', 240);
+  assert.equal(await cdp.overflow(), false, 'Quick guide overflow on mobile 390px');
+  await cdp.click('[data-act="close-tut-guide"]');
+  await cdp.click('[data-act="skip-tut"]');
+  console.log('TUTORIAL: V7.3 guide modal, live spotlight, mobile strip, restart and skip passed');
 
   // Mobile Court & Royal Decree modal
   await cdp.click('[data-act="go-tab"][data-tab="court"]');

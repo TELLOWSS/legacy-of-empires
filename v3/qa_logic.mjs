@@ -544,8 +544,8 @@ test('V3.7 KR/EN i18n 전환 및 폴백 검증', () => {
   delete globalThis.localStorage;
 });
 
-test('V7.2 버전 정합성 · 확장 EN i18n · 타 여인 서약 요약 검증', () => {
-  assert.equal(APP_VERSION, 'V7.2');
+test('V7.3 버전 정합성 · 확장 EN i18n · 타 여인 서약 요약 검증', () => {
+  assert.equal(APP_VERSION, 'V7.3');
   const store = new Map();
   globalThis.localStorage = {
     getItem: (k) => (store.has(k) ? store.get(k) : null),

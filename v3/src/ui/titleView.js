@@ -36,6 +36,7 @@ export function renderTitleView(ui) {
         <p class="title-sub">${esc(t('brandSub'))}</p>
       </div>
       <div class="title-top-actions">
+        <button class="btn gold sm" data-act="open-tut-guide">${ico('compass', 13)} 30초 입문</button>
         <button class="btn ghost sm" data-act="open-meta-gallery">${ico('archive', 13)} <span class="tact-full">${esc(t('metaGallery'))}</span><span class="tact-short">갤러리</span> (${meta.nightCgs.length}/10)</button>
         <button class="btn ghost sm" data-act="toggle-title-opts">${ico('scroll', 13)} <span class="tact-full">${esc(t('titleOpts'))}</span><span class="tact-short">설정</span></button>
         <button class="btn ghost sm" data-act="cycle-orient" title="${esc(t('orientLabel'))}: ${esc(orientLbl)}">${ico('rotate', 13)} ${esc(orientLbl)}</button>
@@ -69,6 +70,7 @@ export function renderTitleView(ui) {
           </div>
           <div class="hero-cta-row">
             <button class="btn gold lg pulse-btn" data-act="start-game">${ico('battle', 16)} ${esc(t('startBtn'))} — ${esc(nationLabel(picked.id, picked.name))}</button>
+            <button class="btn ghost sm" data-act="open-tut-guide">${ico('compass', 14)} 30초 요약</button>
             ${saves.length ? `<button class="btn ghost lg continue-cta" data-act="continue-auto" data-key="${saves[0].key}">${ico('arrow', 15)} ${esc(t('continueBtn'))} · ${esc(saves[0].nation)}<span class="cont-when"> (${esc(saves[0].when)})</span></button>` : ''}
           </div>
         </div>
